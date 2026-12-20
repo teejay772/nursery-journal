@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nanny interview practice</title>
+<meta name="claude:search" content="A playful lesson game for practicing American English for nanny job interviews, with Sinhala help on every question, answer and word. You follow a path of short lessons: pick the meaning, match pairs, listen and tap, build answers from word tiles and say them out loud, earning XP, keeping a daily streak and losing hearts on mistakes. Bright purple, pink and blue language-learning app style, with a phrasebook and a mock interview.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nanny English">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f7f3ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#160f2e" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Noto+Sans+Sinhala:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f3ff,#160f2e);--panel:light-dark(#fff,#231a45);--ink:light-dark(#22163f,#f3eeff);--soft:light-dark(#6b5f8c,#b7acd9);
+--line:light-dark(#e3daf8,#3a2e66);--pur:#7c4dff;--purd:#5a2fd6;--pink:#ff4fa3;--gold:#ffae00;
+--ok:light-dark(#0f9474,#3fe0b4);--okbg:light-dark(#d9f9ee,#123b31);--bad:light-dark(#d92f53,#ff6b86);--badbg:light-dark(#ffe2e9,#41162a);
+--selbg:light-dark(#efe8ff,#33256b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:700 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.si{font-family:"Noto Sans Sinhala",Nunito,sans-serif;font-weight:400;line-height:1.7}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+svg{width:22px;height:22px;flex:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:16px;min-height:44px;padding:8px 16px;background:none}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button:disabled{cursor:default}
+.btn{background:var(--c,var(--pur));color:#fff;box-shadow:0 4px 0 var(--cd,var(--purd));font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;padding:12px 22px;min-height:52px}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--cd,var(--purd))}
+.btn:disabled{background:var(--line);color:var(--soft);box-shadow:0 4px 0 var(--line)}
+.ghost{border:2px solid var(--line);box-shadow:0 3px 0 var(--line);background:var(--panel)}
+.wide{width:100%}
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:8px max(16px,env(safe-area-inset-left));display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.brand{font-family:Fredoka,sans-serif;font-weight:700;font-size:20px;color:var(--pur);margin-right:auto}
+.stat{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;min-height:40px}
+.stat.fire{color:#ff6a2b}.stat.xp{color:var(--gold)}
+.stat b{color:var(--ink)}
+.small{font-size:15px;padding:6px 12px;min-height:40px}
+/* hero */
+.hero{background:var(--pur);color:#fff;padding:clamp(24px,4vw,44px) max(16px,5vw)}
+.hero .in{max-width:720px;margin:0 auto;display:grid;gap:14px}
+.hero h1{font-size:clamp(32px,6vw,48px)}
+.hero .si{opacity:.9;margin:0}
+.goal{background:rgba(255,255,255,.16);border-radius:18px;padding:12px 16px}
+.track{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.hero .track{background:rgba(255,255,255,.25)}
+.track i{display:block;height:100%;border-radius:7px;background:var(--gold)}
+.hero .btn{--c:#fff;--cd:#d8c9ff;color:var(--purd)}
+/* path */
+.path{max-width:720px;margin:0 auto;padding:24px 16px 60px}
+.unit{background:var(--c);color:#fff;border-radius:20px;padding:16px 18px;margin:28px 0 18px;box-shadow:0 4px 0 var(--cd)}
+.unit h2{font-size:24px}
+.unit p{margin:4px 0 0;font-size:15px;font-weight:600}
+.nodes{display:grid;gap:18px;justify-items:center}
+.nrow{display:flex;align-items:center;gap:14px;transform:translateX(var(--x));}
+.node{width:76px;height:76px;border-radius:50%;background:var(--line);color:var(--soft);box-shadow:0 6px 0 light-dark(#cbbff0,#2a2150);display:grid;place-items:center;position:relative}
+.node svg{width:34px;height:34px}
+.node.done,.node.next{background:var(--c);color:#fff;box-shadow:0 6px 0 var(--cd)}
+.node.next::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--c);opacity:.45}
+.nl{display:flex;flex-direction:column;font-size:16px;line-height:1.25}
+.nl small{color:var(--soft);font-size:14px}
+.start{display:inline-block;background:var(--c);color:#fff;border-radius:10px;padding:2px 10px;font-size:14px;margin-bottom:4px;width:max-content}
+/* lesson */
+.les{position:fixed;inset:0;z-index:10;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto}
+.ltop{display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left));max-width:760px;width:100%;margin:0 auto}
+.ltop .track{flex:1}
+.ltop .track i{background:var(--pink)}
+.hearts{display:inline-flex;align-items:center;gap:4px;color:var(--bad);font-family:Fredoka,sans-serif;font-size:20px}
+.lbody{overflow:auto;padding:12px 16px 24px}
+.lin{max-width:720px;margin:0 auto}
+.ins{font-size:clamp(24px,4vw,30px);margin:8px 0 2px}
+.ins+.si{margin:0 0 18px;color:var(--soft)}
+.prompt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}
+.bubble{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px 18px;font-size:20px;position:relative}
+.bubble .si{display:block;font-size:16px;color:var(--soft);margin-top:4px}
+.who{width:54px;height:54px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:15px;flex:none}
+.spk{width:52px;height:52px;border-radius:16px;background:var(--pur);color:#fff;box-shadow:0 4px 0 var(--purd);display:inline-grid;place-items:center;padding:0;flex:none}
+.spk.sm{width:44px;height:44px;border-radius:14px}
+.spk.slow{background:var(--pink);box-shadow:0 4px 0 #d6337f}
+.big{font-family:Fredoka,sans-serif;font-size:clamp(38px,7vw,56px);font-weight:600}
+.opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.opt{background:var(--panel);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);text-align:left;padding:14px 16px;font-size:18px;display:flex;gap:12px;align-items:center}
+.opt .n{border:2px solid var(--line);border-radius:8px;min-width:28px;height:28px;display:grid;place-items:center;font-size:14px;color:var(--soft)}
+.opt.sel{border-color:var(--pur);background:var(--selbg);box-shadow:0 4px 0 var(--pur)}
+.opt.okp{border-color:var(--ok);background:var(--okbg);color:var(--ok);box-shadow:0 4px 0 var(--ok)}
+.opt.badp{border-color:var(--bad);background:var(--badbg);color:var(--bad);box-shadow:0 4px 0 var(--bad)}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pairs .col{display:grid;gap:12px}
+.line{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:22px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{background:var(--panel);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);padding:8px 14px;font-size:18px}
+.tile.used{visibility:hidden}
+textarea{width:100%;min-height:130px;font:600 17px/1.5 Nunito,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px}
+.lfoot{border-top:2px solid var(--line);padding:16px max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-bottom))}
+.lfoot.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
+.lfoot.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
+.fin{max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.fin .msg{flex:1 1 300px}
+.fin h3{font-size:24px}
+.fin p{margin:4px 0 0;color:var(--ink);font-weight:600}
+.lfoot.ok .btn{--c:var(--ok);--cd:#0b6e56}
+.lfoot.bad .btn{--c:var(--bad);--cd:#a91f3f}
+.end{text-align:center;display:grid;gap:14px;justify-items:center;padding-top:6vh}
+.end .medal{width:130px;height:130px;color:var(--gold)}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:480px}
+.t3{border:2px solid var(--c);border-radius:16px;overflow:hidden}
+.t3 small{display:block;background:var(--c);color:#fff;font-size:14px;padding:4px}
+.t3 b{display:block;font-family:Fredoka,sans-serif;font-size:26px;padding:8px;color:var(--c)}
+/* phrasebook */
+.pb{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+.pb h2{font-size:24px;margin:26px 0 12px}
+.pq{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.pq .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.pq .a{color:var(--pur);margin-top:8px}
+.pq p{margin:2px 0 0;color:var(--soft)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){
+.node.next::after{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.2}}
+.end .medal{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.track i{transition:width .3s}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="brand">Nanny English</span>
+  <span class="stat fire" id="st-streak"></span>
+  <span class="stat xp" id="st-xp"></span>
+  <button class="ghost small" id="sitog" data-act="si">Sinhala: on</button>
+  <button class="ghost small" id="booktog" data-act="book">Phrasebook</button>
+</div>
+<div id="app"></div>
+<div id="lesson"></div>
+
+<script>
+{
+/* ---------- Content: every level, question, example answer and word ---------- */
+/* q: question, qs: Sinhala meaning, a: example answer, as: Sinhala meaning, k: key words a good answer uses */
+/* w: [English word, how to say it in Sinhala letters, Sinhala meaning] */
+const L = [
+{ t:'Hello', ts:'ආචාර කිරීම',
+  tip:['Smile, look at the person, and speak slowly. Short answers are fine here.','හිනාවෙලා, කතා කරන කෙනා දිහා බලලා, හෙමින් කතා කරන්න. මෙතන කෙටි පිළිතුරු හොඳයි.'],
+  qs:[
+  {q:'Hello! How are you?', qs:'ආයුබෝවන්! ඔබට කොහොමද?', a:"Hello! I'm fine, thank you. How are you?", as:'හෙලෝ! මම හොඳින්, ස්තූතියි. ඔබට කොහොමද?', k:['fine','thank you']},
+  {q:'What is your name?', qs:'ඔබේ නම මොකක්ද?', a:'My name is ____. You can call me ____.', as:'මගේ නම ____. ඔබට මට ____ කියලා කතා කරන්න පුළුවන්.', k:['my name is']},
+  {q:'Nice to meet you.', qs:'ඔබව හමුවීම සතුටක්.', a:'Nice to meet you too. Thank you for inviting me.', as:'ඔබව හමුවීමත් මට සතුටක්. මට ආරාධනා කළාට ස්තූතියි.', k:['nice to meet you','thank you']},
+  {q:'Where are you from?', qs:'ඔබ කොහෙන්ද?', a:'I am from Sri Lanka.', as:'මම ශ්‍රී ලංකාවෙන්.', k:['i am from']},
+  {q:'How old are you?', qs:'ඔබේ වයස කීයද?', a:'I am 20 years old.', as:'මට අවුරුදු 20යි.', k:['years old']},
+  {q:'Did you find our house easily?', qs:'අපේ ගෙදර ලේසියෙන් හොයාගත්තද?', a:'Yes, thank you. It was easy to find.', as:'ඔව්, ස්තූතියි. හොයාගන්න ලේසි වුණා.', k:['yes','easy']}
+  ],
+  w:[['hello','හෙලෝ','ආයුබෝවන්'],['fine','ෆයින්','හොඳින්'],['thank you','තැන්ක් යූ','ස්තූතියි'],['name','නේම්','නම'],['meet','මීට්','හමුවෙනවා'],['from','ෆ්‍රම්','...ඉඳන් / ...වලින්'],['years old','යියර්ස් ඕල්ඩ්','වයස අවුරුදු'],['easy','ඊසි','ලේසි'],['invite','ඉන්වයිට්','ආරාධනා කරනවා'],['house','හවුස්','ගෙදර']]
+},
+{ t:'About you', ts:'ඔබ ගැන',
+  tip:['Use the same order each time: name, age, where you are from, why you love children, your good qualities.','හැමවෙලේම එකම පිළිවෙළට කියන්න: නම, වයස, කොහෙන්ද, ළමයින්ට ආදරේ ඇයි, ඔබේ හොඳ ගුණ.'],
+  qs:[
+  {q:'Tell me about yourself.', qs:'ඔබ ගැන මට කියන්න.', a:'My name is ____. I am 20 years old and I am from Sri Lanka. I love children. I am kind, patient and hard-working. I have helped look after the children in my family.', as:'මගේ නම ____. මට අවුරුදු 20යි, මම ශ්‍රී ලංකාවෙන්. මම ළමයින්ට ගොඩක් ආදරෙයි. මම කාරුණික, ඉවසිලිවන්ත, මහන්සි වී වැඩ කරන කෙනෙක්. මම මගේ පවුලේ ළමයින් බලාගන්න උදව් කරලා තියෙනවා.', k:['name','years old','children','patient']},
+  {q:'Tell me about your family.', qs:'ඔබේ පවුල ගැන කියන්න.', a:'I live with my parents. I have brothers and sisters. I often help take care of the small children in my family.', as:'මම මගේ දෙමව්පියන් එක්ක ජීවත් වෙනවා. මට සහෝදරයෝ සහ සහෝදරියෝ ඉන්නවා. මම නිතරම පවුලේ පොඩි ළමයින් බලාගන්න උදව් කරනවා.', k:['parents','family']},
+  {q:'Why do you want to be a nanny?', qs:'ඔබට නැනී කෙනෙක් වෙන්න ඕන ඇයි?', a:'Because I love children. I like to play with them, teach them, and keep them safe and happy.', as:'මොකද මම ළමයින්ට ආදරෙයි. මම එයාලා එක්ක සෙල්ලම් කරන්න, එයාලට උගන්වන්න, එයාලව ආරක්ෂිතව සහ සතුටින් තියන්න කැමතියි.', k:['love','children','safe']},
+  {q:'Do you have experience with children?', qs:'ඔබට ළමයින් බලාගැනීමේ පළපුරුද්දක් තියෙනවද?', a:'Yes. I looked after the young children in my family. I fed them, gave them baths and played with them.', as:'ඔව්. මම මගේ පවුලේ පොඩි ළමයින්ව බලාගත්තා. මම එයාලට කෑම කැව්වා, නෑවුවා, එයාලා එක්ක සෙල්ලම් කළා.', k:['yes','looked after','children']},
+  {q:'What are your strengths?', qs:'ඔබේ හොඳ ගුණාංග (ශක්තීන්) මොනවද?', a:'I am patient and calm. I am honest, and I am always on time.', as:'මම ඉවසීමෙන් සහ සන්සුන්ව ඉන්නවා. මම අවංකයි, හැමවෙලේම වෙලාවට එනවා.', k:['patient','honest','on time']},
+  {q:'What do you like to do in your free time?', qs:'නිදහස් වෙලාවට ඔබ මොනවද කරන්න කැමති?', a:'I like cooking, drawing and listening to music.', as:'මම උයන්න, චිත්‍ර අඳින්න සහ සංගීතය අහන්න කැමතියි.', k:['i like']}
+  ],
+  w:[['yourself','යුවර්සෙල්ෆ්','ඔබ ගැන / ඔබම'],['family','ෆැමිලි','පවුල'],['love','ලව්','ආදරය කරනවා'],['kind','කයින්ඩ්','කාරුණික'],['patient','පේෂන්ට්','ඉවසිලිවන්ත'],['hard-working','හාර්ඩ් වර්කිං','මහන්සි වී වැඩ කරන'],['experience','එක්ස්පීරියන්ස්','පළපුරුද්ද'],['look after','ලුක් ඇෆ්ටර්','බලාගන්නවා'],['strength','ස්ට්‍රෙන්ත්','හොඳ ගුණය, ශක්තිය'],['honest','ආනෙස්ට්','අවංක'],['on time','ආන් ටයිම්','වෙලාවට'],['free time','ෆ්‍රී ටයිම්','නිදහස් වෙලාව']]
+},
+{ t:'Nanny skills', ts:'නැනී වැඩ',
+  tip:['Say "I can..." and give two or three real things you do. Families like clear, simple examples.','"I can..." කියලා ඔබ ඇත්තටම කරන දේවල් දෙක තුනක් කියන්න. පවුල් කැමතියි පැහැදිලි, සරල උදාහරණවලට.'],
+  qs:[
+  {q:'What can you do for the children?', qs:'ඔබට ළමයින් වෙනුවෙන් මොනවද කරන්න පුළුවන්?', a:'I can cook healthy food, feed the children, give them a bath, play with them and put them to sleep.', as:'මට සෞඛ්‍යයට හොඳ කෑම උයන්න, ළමයින්ට කෑම කවන්න, නාවන්න, එයාලා එක්ක සෙල්ලම් කරන්න, නිදි කරවන්න පුළුවන්.', k:['i can','cook','bath','play']},
+  {q:'Can you take care of a baby?', qs:'ඔබට බබෙක්ව බලාගන්න පුළුවන්ද?', a:'Yes. I can change diapers, make a bottle of milk, and help the baby sleep.', as:'ඔව්. මට ඩයපර් මාරු කරන්න, කිරි බෝතලයක් හදන්න, බබාට නිදාගන්න උදව් කරන්න පුළුවන්.', k:['yes','diapers','milk','sleep']},
+  {q:'Can you cook?', qs:'ඔබට උයන්න පුළුවන්ද?', a:'Yes. I can cook simple meals like rice, vegetables, eggs and soup. I am happy to learn the food your children like.', as:'ඔව්. මට බත්, එළවළු, බිත්තර, සුප් වගේ සරල කෑම උයන්න පුළුවන්. ඔබේ ළමයින් කැමති කෑම ඉගෙනගන්නත් මම කැමතියි.', k:['yes','cook','learn']},
+  {q:'Can you help with homework?', qs:'ළමයින්ගේ පාසල් ගෙදර වැඩවලට උදව් කරන්න පුළුවන්ද?', a:'Yes. I can help with simple homework, reading and drawing.', as:'ඔව්. මට සරල පාසල් ගෙදර වැඩ, කියවීම සහ චිත්‍ර ඇඳීමට උදව් කරන්න පුළුවන්.', k:['yes','help','reading']},
+  {q:'Can you do housework too?', qs:'ඔබට ගෙදර වැඩත් කරන්න පුළුවන්ද?', a:"Yes. I can clean the children's room, wash and iron their clothes, and keep the kitchen clean.", as:'ඔව්. මට ළමයින්ගේ කාමරය පිරිසිදු කරන්න, එයාලගේ ඇඳුම් හෝදලා මදින්න, කුස්සිය පිරිසිදුව තියන්න පුළුවන්.', k:['clean','wash']},
+  {q:'What games do you play with children?', qs:'ඔබ ළමයින් එක්ක මොන වගේ සෙල්ලම් කරනවද?', a:'We play with blocks, sing songs, read stories, draw pictures and play outside in the park.', as:'අපි කුට්ටිවලින් සෙල්ලම් කරනවා, සින්දු කියනවා, කතන්දර කියවනවා, චිත්‍ර අඳිනවා, පාර්ක් එකේ එළියේ සෙල්ලම් කරනවා.', k:['play','stories','outside']}
+  ],
+  w:[['cook','කුක්','උයනවා'],['healthy','හෙල්දි','සෞඛ්‍යයට හොඳ'],['feed','ෆීඩ්','කෑම කවනවා'],['bath','බාත්','නෑම / නාවනවා'],['diaper','ඩයපර්','ඩයපර් එක'],['bottle','බාටල්','බෝතලය'],['homework','හෝම්වර්ක්','පාසල් ගෙදර වැඩ'],['clean','ක්ලීන්','පිරිසිදු කරනවා'],['wash','වොෂ්','හෝදනවා'],['iron','අයර්න්','ඇඳුම් මදිනවා'],['story','ස්ටෝරි','කතන්දරය'],['sleep','ස්ලීප්','නිදාගන්නවා']]
+},
+{ t:'Situations', ts:'ගැටලු අවස්ථා',
+  tip:['Families want to hear three things: you stay calm, you keep the child safe, and you tell the parents.','පවුල් අහන්න කැමති දේවල් තුනක්: ඔබ සන්සුන්ව ඉන්නවා, ළමයාව ආරක්ෂිතව තියනවා, දෙමව්පියන්ට කියනවා.'],
+  qs:[
+  {q:'What would you do if the child is crying?', qs:'ළමයා අඬනවා නම් ඔබ මොකද කරන්නේ?', a:'First I stay calm. I hug the child and ask what is wrong. I check if they are hungry, tired or hurt.', as:'මුලින්ම මම සන්සුන්ව ඉන්නවා. ළමයාව බදාගෙන මොකද වුණේ කියලා අහනවා. බඩගිනිද, මහන්සිද, රිදිලාද කියලා බලනවා.', k:['calm','hungry','tired']},
+  {q:'What would you do if the child is sick?', qs:'ළමයාට අසනීප නම් ඔබ මොකද කරන්නේ?', a:"I check the child's temperature and call the parents right away. I give medicine only if the parents say yes.", as:'මම ළමයාගේ උෂ්ණත්වය (උණ) බලලා වහාම දෙමව්පියන්ට කතා කරනවා. දෙමව්පියෝ ඔව් කිව්වොත් විතරයි මම බෙහෙත් දෙන්නේ.', k:['temperature','call the parents','medicine']},
+  {q:'What if the child does not want to eat?', qs:'ළමයා කන්න කැමති නැත්නම් ඔබ මොකද කරන්නේ?', a:'I stay patient. I make the food fun, I eat together with the child, and I never force them.', as:'මම ඉවසීමෙන් ඉන්නවා. කෑම විනෝදජනක කරනවා, ළමයා එක්ක එකට කනවා, කවදාවත් බලෙන් කවන්නේ නෑ.', k:['patient','fun','never force']},
+  {q:'What would you do in an emergency?', qs:'හදිසි අවස්ථාවකදී ඔබ මොකද කරන්නේ?', a:'I keep the child safe, call the emergency number, and then call the parents.', as:'මම ළමයාව ආරක්ෂිතව තියාගෙන, හදිසි ඇමතුම් අංකයට කතා කරලා, ඊට පස්සේ දෙමව්පියන්ට කතා කරනවා.', k:['safe','emergency','parents']},
+  {q:'How do you keep children safe?', qs:'ඔබ ළමයින්ව ආරක්ෂිතව තියාගන්නේ කොහොමද?', a:'I always watch them. I keep medicine, knives and small things away from them, and I hold their hand near the road.', as:'මම හැමවෙලේම එයාලව බලාගෙන ඉන්නවා. බෙහෙත්, පිහි, පොඩි දේවල් එයාලට අල්ලන්න බැරි තැනක තියනවා, පාර ළඟදී අත අල්ලගන්නවා.', k:['watch','away','hand']},
+  {q:'What do you do if the child is naughty?', qs:'ළමයා අකීකරු වුණොත් ඔබ මොකද කරන්නේ?', a:'I speak kindly but firmly. I explain the rule, and I never hit or shout.', as:'මම කාරුණිකව, නමුත් ස්ථිරව කතා කරනවා. නීතිය පැහැදිලි කරනවා, කවදාවත් ගහන්නේවත් කෑ ගහන්නේවත් නෑ.', k:['kindly','explain','never']}
+  ],
+  w:[['crying','ක්‍රයිං','අඬනවා'],['calm','කාම්','සන්සුන්'],['hungry','හංග්‍රි','බඩගිනි'],['tired','ටයර්ඩ්','මහන්සියි'],['hurt','හර්ට්','රිදුණා, තුවාල වුණා'],['sick','සික්','අසනීප'],['temperature','ටෙම්පරේචර්','උෂ්ණත්වය (උණ)'],['medicine','මෙඩිසින්','බෙහෙත්'],['right away','රයිට් අවේ','වහාම'],['emergency','ඉමර්ජන්සි','හදිසි අවස්ථාව'],['safe','සේෆ්','ආරක්ෂිත'],['naughty','නෝටි','අකීකරු, දඟකාර'],['shout','ෂවුට්','කෑ ගහනවා']]
+},
+{ t:'Work details', ts:'රැකියාවේ විස්තර',
+  tip:['It is good to ask questions at the end. It shows you care about the children.','අන්තිමට ප්‍රශ්න අහන එක හොඳයි. ඒකෙන් පේනවා ඔබ ළමයින් ගැන සැලකිලිමත් බව.'],
+  qs:[
+  {q:'When can you start?', qs:'ඔබට වැඩ පටන් ගන්න පුළුවන් කවදද?', a:'I can start next week. I am ready to start as soon as you need me.', as:'මට ලබන සතියේ පටන් ගන්න පුළුවන්. ඔබට ඕන වෙලාවක ඉක්මනින්ම පටන් ගන්න මම ලෑස්තියි.', k:['start','ready']},
+  {q:'Can you live in our house?', qs:'ඔබට අපේ ගෙදර නැවතිලා ඉන්න පුළුවන්ද?', a:'Yes, I can live in. I am also happy to work only in the day if you prefer.', as:'ඔව්, මට ගෙදර නැවතිලා ඉන්න පුළුවන්. ඔබ කැමති නම් දවල්ට විතරක් වැඩ කරන්නත් මම කැමතියි.', k:['live in','happy']},
+  {q:'What hours can you work?', qs:'ඔබට කීයේ ඉඳන් කීය වෙනකන් වැඩ කරන්න පුළුවන්ද?', a:'I can work from 7 in the morning to 7 in the evening, Monday to Saturday.', as:'මට උදේ 7 ඉඳන් හවස 7 වෙනකන්, සඳුදා ඉඳන් සෙනසුරාදා වෙනකන් වැඩ කරන්න පුළුවන්.', k:['morning','evening']},
+  {q:'What salary do you expect?', qs:'ඔබ බලාපොරොත්තු වෙන වැටුප කීයද?', a:'I would like ____ per month, but I am happy to talk about it.', as:'මම මාසෙකට ____ ක් බලාපොරොත්තු වෙනවා, නමුත් ඒ ගැන කතා කරන්න මම කැමතියි.', k:['per month']},
+  {q:'Do you have any questions for us?', qs:'ඔබට අපෙන් අහන්න ප්‍රශ්න තියෙනවද?', a:'Yes. How old are the children? What is their daily routine? Do they have any allergies?', as:'ඔව්. ළමයින්ගේ වයස කීයද? එයාලගේ දවසේ වැඩ පිළිවෙළ මොකක්ද? එයාලට ආසාත්මිකතා (ඇලර්ජි) තියෙනවද?', k:['how old','routine','allergies']},
+  {q:'Thank you for coming. We will call you.', qs:'ආවාට ස්තූතියි. අපි ඔබට කතා කරන්නම්.', a:'Thank you for your time. I hope to hear from you soon. Have a nice day!', as:'ඔබේ කාලයට ස්තූතියි. ඉක්මනින් ඔබෙන් ආරංචියක් ලැබෙයි කියලා මම බලාපොරොත්තු වෙනවා. සුබ දවසක්!', k:['thank you','hope']}
+  ],
+  w:[['start','ස්ටාර්ට්','පටන් ගන්නවා'],['next week','නෙක්ස්ට් වීක්','ලබන සතිය'],['ready','රෙඩි','ලෑස්තියි'],['live in','ලිව් ඉන්','ගෙදර නැවතිලා ඉන්නවා'],['hours','අවර්ස්','පැය, වැඩ කරන වෙලාව'],['salary','සැලරි','වැටුප, පඩිය'],['per month','පර් මන්ත්','මාසෙකට'],['question','ක්වෙස්චන්','ප්‍රශ්නය'],['routine','රූටීන්','දවසේ වැඩ පිළිවෙළ'],['allergy','ඇලර්ජි','ආසාත්මිකතාව'],['hope','හෝප්','බලාපොරොත්තු වෙනවා'],['soon','සූන්','ඉක්මනින්']]
+}];
+
+/* Mock interview: one real interview in order, [level, question] */
+const MOCK = [[0,0],[0,2],[1,0],[1,3],[2,0],[2,1],[3,0],[3,3],[4,0],[4,2],[4,4],[4,5]];
+
+/* ---------- Feedback on a written answer ---------- */
+/* Returns {ok: true|false, en: 'message in English', si: 'message in Sinhala'} */
+/* Green when she writes at least 3 words and uses at least half of the key words (minimum one).
+   Otherwise red, naming the key words she missed so she learns them. Never costs a heart. */
+function feedbackFor(answer, q) {
+  const text = ' ' + answer.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const words = text.trim().split(' ').filter(Boolean).length;
+  const used = q.k.filter(k => text.includes(' ' + k.toLowerCase() + ' '));
+  const missed = q.k.filter(k => !used.includes(k));
+  if (words < 3) return { ok: false, en: 'Good start! Try a longer answer, at least one full sentence.', si: 'හොඳ ආරම්භයක්! දිගු පිළිතුරක් ලියන්න, අඩුම තරමේ එක සම්පූර්ණ වාක්‍යයක්.' };
+  if (used.length >= Math.max(1, Math.ceil(q.k.length / 2)))
+    return { ok: true, en: missed.length ? 'Great answer! You could also use: ' + missed.join(', ') : 'Perfect! You used all the key words.', si: missed.length ? 'හොඳ පිළිතුරක්! මේ වචනත් පාවිච්චි කරන්න පුළුවන්: ' + missed.join(', ') : 'නියමයි! ඔබ සියලු වැදගත් වචන පාවිච්චි කළා.' };
+  return { ok: false, en: 'Nice try! Try to use: ' + missed.join(', '), si: 'හොඳ උත්සාහයක්! මේ වචන පාවිච්චි කරන්න: ' + missed.join(', ') };
+}
+
+
+/* ---------- Look and game rules ---------- */
+const UC = [['#7c4dff','#5a2fd6'],['#ff4fa3','#d6337f'],['#2f80ff','#1f5fcc'],['#ff7a2f','#cf5a14'],['#12b3a0','#0b8a7a'],['#5b2bd1','#3f1a9e']];
+const LES = [['Words','වචන'],['Questions','ප්‍රශ්න'],['Answers','පිළිතුරු']];
+const GOAL = 20, HEARTS = 5;
+const PRAISE = [['Great job!','නියමයි!'],['Correct!','හරි!'],['Nice!','හොඳයි!'],['You got it!','ඔබ දන්නවා!'],['Amazing!','අපූරුයි!']];
+const IC = {
+  star:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  heart:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.6.8-1.4 2.3-2.6 4.4-2.6 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>',
+  flame:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c1 3.5 5 5.5 5 11a5 5 0 0 1-10 0c0-2.4 1.1-3.9 2.3-5 .2 1.6.9 2.8 2.2 3.4C11 8.6 11.2 5 12 2z"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  trophy:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm-1 4v1a2 2 0 0 0 1 1.7V7H6zm11 0v2.7A2 2 0 0 0 18 8V7h-1z"/></svg>',
+  spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 10.5a2.5 2.5 0 0 1 0 3"/></svg>'
+};
+
+/* ---------- Saved progress (this browser only) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('nip2.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('nip2.' + k, JSON.stringify(v)); } catch {} }
+};
+const P = { done: store.get('done', []), xp: store.get('xp', 0), streak: store.get('streak', 0), last: store.get('last', ''), day: store.get('day', { d: '', xp: 0 }) };
+let showSi = store.get('si', true);
+const save = () => { for (const k in P) store.set(k, P[k]); store.set('si', showSi); };
+const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => fmt(new Date());
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return fmt(d); };
+const streakNow = () => (P.last === today() || P.last === yesterday()) ? P.streak : 0;
+const xpToday = () => P.day.d === today() ? P.day.xp : 0;
+
+let S = { view: 'home', les: null };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const norm = s => s.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+const siP = (t, extra) => showSi ? `<span class="si" ${extra || ''}>${esc(t)}</span>` : '';
+
+/* ---------- Sound: female American voice + little dings ---------- */
+const canSpeak = 'speechSynthesis' in window;
+const FEMALE = /\b(samantha|allison|ava|susan|victoria|zira|aria|jenny|michelle|emma|joanna|salli|google us english|female)\b/i;
+function pickVoice() {
+  const us = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang));
+  return us.find(v => FEMALE.test(v.name)) || us[0] || null;
+}
+function speak(text, rate) {
+  if (!canSpeak) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/_+/g, '...'));
+    const v = pickVoice();
+    if (v) u.voice = v;
+    u.lang = 'en-US';
+    u.pitch = v && FEMALE.test(v.name) ? 1 : 1.15;
+    u.rate = rate || 0.9;
+    speechSynthesis.speak(u);
+  } catch {}
+}
+let ac;
+function ding(ok) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime;
+    (ok ? [660, 990] : [240, 180]).forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), s = t + i * 0.11;
+      o.type = ok ? 'sine' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.18, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.2);
+      o.connect(g).connect(ac.destination); o.start(s); o.stop(s + 0.22);
+    });
+  } catch {}
+}
+const spk = (t, cls) => canSpeak ? `<button class="spk ${cls || ''}" data-act="say" data-t="${esc(t)}" aria-label="Listen">${IC.spk}</button>` : '';
+const slow = t => canSpeak ? `<button class="spk slow" data-act="say" data-t="${esc(t)}" data-r="0.6" aria-label="Listen slowly">${IC.slow}</button>` : '';
+
+/* ---------- Exercise makers ---------- */
+const mk = {
+  meaning: (wd, w) => ({ t: 'meaning', en: wd[0], ans: wd[2], opts: shuffle([wd[2], ...pick(w.filter(x => x !== wd), 3).map(x => x[2])]) }),
+  listen: (wd, w) => ({ t: 'listen', en: wd[0], ans: wd[0], opts: shuffle([wd[0], ...pick(w.filter(x => x !== wd), 3).map(x => x[0])]) }),
+  pairs: w => { const ws = pick(w, 5); return { t: 'pairs', L: shuffle(ws.map(x => x[0])), R: shuffle(ws.map(x => x[2])), m: Object.fromEntries(ws.map(x => [x[0], x[2]])), okL: [], okR: [], pl: null, pr: null, bad: null }; },
+  qmean: (q, qs) => ({ t: 'qmean', q: q.q, ans: q.qs, opts: shuffle([q.qs, ...pick(qs.filter(x => x !== q), 2).map(x => x.qs)]) }),
+  reply: (q, qs) => ({ t: 'reply', q: q.q, qs: q.qs, ans: q.a, as: q.as, opts: shuffle([q.a, ...pick(qs.filter(x => x !== q), 2).map(x => x.a)]) }),
+  build: (q, qs) => {
+    /* a whole sentence of 3-12 words, or the start of a long one cut at a comma */
+    const wc = x => x.split(' ').length;
+    const clip = x => { if (wc(x) <= 12) return wc(x) >= 3 ? x : ''; let acc = ''; for (const part of x.split(/,\s*/)) { const c = acc ? acc + ', ' + part : part; if (wc(c) > 12) break; acc = c; } return wc(acc) >= 4 ? acc : ''; };
+    const s = q.a.split(/(?<=[.!?])\s+/).filter(x => !x.includes('_')).map(clip).find(Boolean);
+    if (!s) return null;
+    const tg = s.replace(/[.,!?]/g, '').split(/\s+/);
+    const low = new Set(tg.map(x => x.toLowerCase()));
+    const pool = [...new Set(qs.filter(x => x !== q).flatMap(x => x.a.replace(/[.,!?_]/g, '').split(/\s+/)).filter(x => x && !low.has(x.toLowerCase())))];
+    return { t: 'build', q: q.q, qs: q.qs, tg, full: q.a, as: q.as, tiles: shuffle([...tg, ...pick(pool, 3)]).map(w => ({ w })), b: [] };
+  },
+  speak: q => ({ t: 'speak', q: q.q, qs: q.qs, a: q.a, as: q.as }),
+  write: q => ({ t: 'write', q: q.q, qs: q.qs, item: q, text: '' })
+};
+function lessonItems(u, l) {
+  if (u === 5) return MOCK.map(([a, i], n) => n % 2 ? mk.speak(L[a].qs[i]) : mk.reply(L[a].qs[i], L[a].qs));
+  const x = L[u], w = shuffle(x.w), sq = shuffle(x.qs);
+  if (l === 0) return [mk.meaning(w[0], x.w), mk.meaning(w[1], x.w), mk.listen(w[2], x.w), mk.meaning(w[3], x.w), mk.listen(w[4], x.w), mk.pairs(x.w), mk.meaning(w[5], x.w), mk.listen(w[6], x.w)];
+  if (l === 1) return [mk.qmean(sq[0], x.qs), mk.reply(sq[0], x.qs), mk.qmean(sq[1], x.qs), mk.reply(sq[1], x.qs), mk.qmean(sq[2], x.qs), mk.reply(sq[2], x.qs), mk.listen(w[0], x.w)];
+  const b = sq.map(q => mk.build(q, x.qs)).filter(Boolean);
+  return [b[0], b[1], mk.speak(sq[4]), b[2], b[3], mk.speak(sq[5]), mk.write(sq[0])].filter(Boolean);
+}
+
+/* ---------- Home: the lesson path ---------- */
+const NODES = [...L.flatMap((x, u) => LES.map((_, l) => u + '-' + l)), '5-0'];
+const nextNode = () => NODES.find(id => !P.done.includes(id)) || '5-0';
+const nodeName = id => { const [u, l] = id.split('-').map(Number); return u === 5 ? 'Mock interview' : `Unit ${u + 1} · ${LES[l][0]}`; };
+
+function renderBar() {
+  $('st-streak').innerHTML = `${IC.flame}<b>${streakNow()}</b><span class="si" style="font-size:14px">${showSi ? 'දින' : 'days'}</span>`;
+  $('st-xp').innerHTML = `${IC.star}<b>${P.xp}</b> XP`;
+  $('sitog').textContent = 'Sinhala: ' + (showSi ? 'on' : 'off');
+  $('booktog').textContent = S.view === 'book' ? 'Lessons' : 'Phrasebook';
+}
+
+function renderHome() {
+  const nx = nextNode(), offs = [0, 70, 0, -70];
+  let n = 0;
+  const node = (id, u, l, label, sub) => {
+    const done = P.done.includes(id), next = id === nx, x = offs[n++ % 4];
+    const icon = u === 5 ? IC.trophy : done ? IC.check : IC.star;
+    return `<div class="nrow" style="--x:${x}px;--c:${UC[u][0]};--cd:${UC[u][1]}">
+      <button class="node ${done ? 'done' : ''} ${next ? 'next' : ''}" data-act="start" data-v="${id}" aria-label="${esc(label)}${done ? ', done' : ''}">${icon}</button>
+      <span class="nl">${next ? '<span class="start">Start</span>' : ''}${esc(label)}${showSi ? `<small class="si">${esc(sub)}</small>` : ''}</span></div>`;
+  };
+  const units = L.map((x, u) => `
+    <div class="unit" style="--c:${UC[u][0]};--cd:${UC[u][1]}">
+      <h2>Unit ${u + 1} · ${esc(x.t)}</h2>${showSi ? `<p class="si">${esc(x.ts)}</p>` : ''}<p>${esc(x.tip[0])}</p></div>
+    <div class="nodes">${LES.map((le, l) => node(u + '-' + l, u, l, le[0], le[1])).join('')}</div>`).join('');
+  const mock = `<div class="unit" style="--c:${UC[5][0]};--cd:${UC[5][1]}"><h2>Final · Mock interview</h2>${showSi ? '<p class="si">සම්පූර්ණ සම්මුඛ පරීක්ෂණය</p>' : ''}<p>${MOCK.length} questions in the order a real family asks them.</p></div>
+    <div class="nodes">${node('5-0', 5, 0, 'Mock interview', 'සම්මුඛ පරීක්ෂණය')}</div>`;
+  const xt = xpToday();
+  $('app').innerHTML = `
+    <section class="hero"><div class="in">
+      <h1>Nanny interview practice</h1>
+      <p class="si">නැනී රැකියා සම්මුඛ පරීක්ෂණයට ඉංග්‍රීසි පුහුණු වෙමු</p>
+      <div class="goal">Today's goal: ${Math.min(xt, GOAL)} / ${GOAL} XP${xt >= GOAL ? ' · done!' : ''}
+        <div class="track" style="margin-top:8px"><i style="width:${Math.min(100, xt / GOAL * 100)}%"></i></div></div>
+      <button class="btn wide" data-act="start" data-v="${nx}">${P.done.length ? 'Continue' : 'Start'}: ${esc(nodeName(nx))}</button>
+    </div></section>
+    <div class="path">${units}${mock}</div>`;
+}
+
+function renderBook() {
+  $('app').innerHTML = `<div class="pb"><h1 style="font-size:36px">Phrasebook</h1>
+    <p class="si" style="margin:4px 0 0">සියලු ප්‍රශ්න සහ උදාහරණ පිළිතුරු</p>
+    ${L.map((x, u) => `<h2 style="color:${UC[u][0]}">Unit ${u + 1} · ${esc(x.t)} ${siP(x.ts)}</h2>
+      ${x.qs.map(q => `<div class="pq">
+        <div class="row"><span>${esc(q.q)}</span>${spk(q.q, 'sm')}</div>${showSi ? `<p class="si">${esc(q.qs)}</p>` : ''}
+        <div class="row a"><span>${esc(q.a)}</span>${spk(q.a, 'sm')}</div>${showSi ? `<p class="si">${esc(q.as)}</p>` : ''}
+      </div>`).join('')}`).join('')}</div>`;
+}
+
+/* ---------- Lesson ---------- */
+function startLesson(id) {
+  const [u, l] = id.split('-').map(Number);
+  S.les = { id, u, l, items: lessonItems(u, l), k: 0, hearts: HEARTS, right: 0, wrong: 0, st: 'ask', sel: null, fb: null };
+  S.view = 'home';
+  renderLesson();
+  autoSpeak();
+}
+const ex = () => S.les.items[S.les.k];
+const INS = {
+  meaning: ['What does this word mean?', 'මේ වචනයේ තේරුම මොකක්ද?'],
+  listen: ['Tap what you hear', 'ඔබට ඇහෙන වචනය තෝරන්න'],
+  pairs: ['Match the pairs', 'ගැළපෙන යුගල තෝරන්න'],
+  qmean: ['The family asks this. What does it mean?', 'පවුල මේක අහනවා. තේරුම මොකක්ද?'],
+  reply: ['Choose the best answer', 'හොඳම පිළිතුර තෝරන්න'],
+  build: ['Build your answer', 'වචන ඔබලා ඔබේ පිළිතුර හදන්න'],
+  speak: ['Listen, then say it out loud', 'අහලා, ශබ්ද නඟා දෙපාරක් කියන්න'],
+  write: ['Write your own answer', 'ඔබේම පිළිතුර ලියන්න']
+};
+const family = (q, qs) => `<div class="prompt"><span class="who" aria-hidden="true">Mom</span><div class="bubble">${esc(q)}${qs ? siP(qs) : ''}</div>${spk(q)}${slow(q)}</div>`;
+function optList(e, si) {
+  const s = S.les;
+  return `<div class="opts">${e.opts.map((o, i) => {
+    let c = s.sel === i ? 'sel' : '';
+    if (s.st !== 'ask') c = o === e.ans ? 'okp' : s.sel === i ? 'badp' : '';
+    return `<button class="opt ${c}" data-act="opt" data-v="${i}" ${s.st !== 'ask' ? 'disabled' : ''}><span class="n">${i + 1}</span><span class="${si ? 'si' : ''}">${esc(o)}</span></button>`;
+  }).join('')}</div>`;
+}
+function exBody(e) {
+  const s = S.les;
+  switch (e.t) {
+    case 'meaning': return `<div class="prompt"><span class="big">${esc(e.en)}</span>${spk(e.en)}</div>${optList(e, true)}`;
+    case 'listen': return `<div class="prompt">${spk(e.en)}${slow(e.en)}</div>${optList(e, false)}`;
+    case 'qmean': return family(e.q) + optList(e, true);
+    case 'reply': return family(e.q, e.qs) + optList(e, false);
+    case 'pairs': {
+      const cell = (side, arr, ok, p) => arr.map((w, i) => {
+        const c = ok.includes(i) ? 'okp' : (s.ex_bad && s.ex_bad[side] === i) ? 'badp' : p === i ? 'sel' : '';
+        return `<button class="opt ${c} ${side === 'r' ? 'si' : ''}" data-act="${side === 'l' ? 'pl' : 'pr'}" data-v="${i}" ${ok.includes(i) ? 'disabled' : ''}>${esc(w)}</button>`;
+      }).join('');
+      return `<div class="pairs"><div class="col">${cell('l', e.L, e.okL, e.pl)}</div><div class="col">${cell('r', e.R, e.okR, e.pr)}</div></div>`;
+    }
+    case 'build': return family(e.q, e.qs) +
+      `<div class="line">${e.b.map(i => `<button class="tile" data-act="untile" data-v="${i}" ${s.st !== 'ask' ? 'disabled' : ''}>${esc(e.tiles[i].w)}</button>`).join('')}</div>
+       <div class="bank">${e.tiles.map((t, i) => `<button class="tile ${e.b.includes(i) ? 'used' : ''}" data-act="tile" data-v="${i}" ${s.st !== 'ask' ? 'disabled' : ''}>${esc(t.w)}</button>`).join('')}</div>`;
+    case 'speak': return family(e.q, e.qs) +
+      `<p style="margin:22px 0 8px">Example answer${showSi ? ' · <span class="si">උදාහරණ පිළිතුර</span>' : ''}</p>
+       <div class="prompt" style="margin-top:0"><div class="bubble" style="border-color:var(--pur)">${esc(e.a)}${siP(e.as)}</div>${spk(e.a)}${slow(e.a)}</div>`;
+    case 'write': return family(e.q, e.qs) + `<label for="wr" class="si" style="display:block;margin:6px 0">${showSi ? 'ඉංග්‍රීසියෙන් ලියන්න' : 'Write in English'}</label><textarea id="wr" ${s.st !== 'ask' ? 'disabled' : ''}>${esc(e.text)}</textarea>`;
+  }
+}
+function ready(e) {
+  const s = S.les;
+  if (e.t === 'build') return e.b.length > 0;
+  if (e.t === 'write') return e.text.trim().length > 0;
+  if (e.t === 'speak') return true;
+  return s.sel != null;
+}
+function answerText(e) {
+  if (e.t === 'meaning' || e.t === 'qmean') return `<span class="si">${esc(e.ans)}</span>`;
+  if (e.t === 'listen') return esc(e.ans);
+  if (e.t === 'reply') return esc(e.ans) + (showSi ? `<br><span class="si">${esc(e.as)}</span>` : '');
+  if (e.t === 'build' || e.t === 'speak') return esc(e.full || e.a) + (showSi ? `<br><span class="si">${esc(e.as)}</span>` : '');
+  if (e.t === 'write') return 'Example: ' + esc(e.item.a) + (showSi ? `<br><span class="si">${esc(e.item.as)}</span>` : '');
+  return '';
+}
+function footer(e) {
+  const s = S.les;
+  if (s.st === 'ask') {
+    if (e.t === 'pairs') return `<div class="lfoot"><div class="fin"><span class="msg">${showSi ? '<span class="si">වචනයක් ඔබලා, ඊට පස්සේ එහි තේරුම ඔබන්න</span>' : 'Tap a word, then its meaning'}</span></div></div>`;
+    const label = e.t === 'speak' ? 'I said it' : 'Check';
+    return `<div class="lfoot"><div class="fin"><span class="msg"></span><button class="btn" id="primary" data-act="check" ${ready(e) ? '' : 'disabled'}>${label}</button></div></div>`;
+  }
+  const ok = s.st === 'right', p = s.praise || PRAISE[0];
+  const head = e.t === 'write' && s.fb ? `<h3>${esc(s.fb.en)}</h3>${s.fb.si && showSi ? `<p class="si">${esc(s.fb.si)}</p>` : ''}`
+    : ok ? `<h3>${esc(p[0])}</h3>${showSi ? `<p class="si">${esc(p[1])}</p>` : ''}` : `<h3>Correct answer:</h3>`;
+  const body = e.t === 'pairs' ? '' : `<p>${answerText(e)}</p>`;
+  return `<div class="lfoot ${ok ? 'ok' : 'bad'}"><div class="fin"><div class="msg">${head}${body}</div><button class="btn" id="primary" data-act="cont">Continue</button></div></div>`;
+}
+function renderLesson() {
+  const s = S.les;
+  if (!s) { $('lesson').innerHTML = ''; return; }
+  const top = `<div class="ltop"><button data-act="quit" aria-label="Close lesson" style="color:var(--soft)">${IC.x}</button>
+    <div class="track"><i style="width:${(s.k + (s.st === 'ask' ? 0 : 1)) / s.items.length * 100}%"></i></div>
+    <span class="hearts">${IC.heart}${s.hearts}</span></div>`;
+  if (s.st === 'end' || s.st === 'out') {
+    const end = s.st === 'end';
+    const acc = Math.round(s.right / Math.max(1, s.right + s.wrong) * 100);
+    $('lesson').innerHTML = `<div class="les"><div></div><div class="lbody"><div class="lin end">
+      <span class="medal" style="color:${end ? 'var(--gold)' : 'var(--bad)'}">${end ? IC.star.replace('<svg', '<svg style="width:130px;height:130px"') : IC.heart.replace('<svg', '<svg style="width:130px;height:130px"')}</span>
+      <h1 style="font-size:40px">${end ? 'Lesson complete!' : 'Out of hearts'}</h1>
+      ${showSi ? `<p class="si" style="margin:0">${end ? 'පාඩම ඉවරයි! හරිම හොඳයි!' : 'හදවත් ඉවරයි. ආයෙත් උත්සාහ කරමු!'}</p>` : ''}
+      ${end ? `<div class="tiles3">
+        <div class="t3" style="--c:var(--gold)"><small>XP</small><b>+${s.gain}</b></div>
+        <div class="t3" style="--c:var(--ok)"><small>Correct</small><b>${acc}%</b></div>
+        <div class="t3" style="--c:#ff6a2b"><small>Streak</small><b>${streakNow()}</b></div></div>` : '<p>Mistakes help you learn. Try the lesson again.</p>'}
+    </div></div><div class="lfoot"><div class="fin" style="justify-content:center;gap:12px">
+      ${end ? '' : '<button class="btn" data-act="retry">Try again</button>'}
+      <button class="btn ${end ? '' : 'ghost'}" id="primary" data-act="home" ${end ? '' : 'style="--c:var(--panel);--cd:var(--line);color:var(--ink)"'}>${end ? 'Continue' : 'Back to lessons'}</button></div></div></div>`;
+    snap(); return;
+  }
+  const e = ex(), ins = INS[e.t];
+  $('lesson').innerHTML = `<div class="les">${top}<div class="lbody"><div class="lin">
+    <h2 class="ins">${esc(ins[0])}</h2>${showSi ? `<p class="si">${esc(ins[1])}</p>` : '<p></p>'}
+    ${exBody(e)}</div></div>${footer(e)}</div>`;
+  snap();
+}
+function autoSpeak() {
+  const s = S.les; if (!s || s.st !== 'ask' || !s.items[s.k]) return;
+  const e = ex();
+  if (e.t === 'listen') speak(e.en, 0.85);
+  else if (e.t === 'qmean' || e.t === 'reply' || e.t === 'build' || e.t === 'write' || e.t === 'speak') speak(e.q);
+}
+function check() {
+  const s = S.les, e = ex();
+  let ok;
+  if (e.t === 'build') ok = norm(e.b.map(i => e.tiles[i].w).join(' ')) === norm(e.tg.join(' '));
+  else if (e.t === 'speak') ok = true;
+  else if (e.t === 'write') { s.fb = feedbackFor(e.text, e.item); ok = !!s.fb.ok; }
+  else ok = e.opts[s.sel] === e.ans;
+  s.praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+  if (ok) { s.right++; s.st = 'right'; }
+  else {
+    s.st = 'wrong';
+    if (e.t !== 'write') {
+      s.wrong++; s.hearts--;
+      if (!e.again) { const c = JSON.parse(JSON.stringify(e)); c.again = true; if (c.b) c.b = []; if (c.opts) c.opts = shuffle(c.opts); s.items.push(c); }
+    }
+  }
+  ding(ok);
+  if (ok && (e.t === 'build' || e.t === 'reply')) setTimeout(() => speak(e.full || e.ans), 250);
+  renderLesson();
+}
+function cont() {
+  const s = S.les;
+  if (s.hearts <= 0) { s.st = 'out'; return renderLesson(); }
+  s.k++; s.sel = null; s.fb = null; s.ex_bad = null;
+  if (s.k >= s.items.length) return finish();
+  s.st = 'ask';
+  renderLesson(); autoSpeak();
+}
+function finish() {
+  const s = S.les, t = today();
+  s.gain = 10 + (s.wrong === 0 ? 5 : 0);
+  P.xp += s.gain;
+  if (P.day.d !== t) P.day = { d: t, xp: 0 };
+  P.day.xp += s.gain;
+  if (P.last !== t) { P.streak = (P.last === yesterday() ? P.streak : 0) + 1; P.last = t; }
+  if (!P.done.includes(s.id)) P.done.push(s.id);
+  save();
+  s.st = 'end';
+  ding(true);
+  renderLesson(); render();
+}
+function pairTap(side, i) {
+  const s = S.les, e = ex();
+  s.ex_bad = null;
+  if (side === 'l') { e.pl = i; speak(e.L[i], 0.85); } else e.pr = i;
+  if (e.pl == null || e.pr == null) return renderLesson();
+  if (e.m[e.L[e.pl]] === e.R[e.pr]) { e.okL.push(e.pl); e.okR.push(e.pr); ding(true); }
+  else { s.ex_bad = { l: e.pl, r: e.pr }; ding(false); }
+  e.pl = e.pr = null;
+  if (e.okL.length === e.L.length) { s.right++; s.st = 'right'; s.praise = PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
+  renderLesson();
+}
+
+/* ---------- Wiring ---------- */
+function snap() { window.claude?.hot?.snapshot?.(() => S); }
+function render() {
+  renderBar();
+  if (S.view === 'book') renderBook(); else renderHome();
+  snap();
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act, v = b.dataset.v, s = S.les;
+  if (a === 'say') return speak(b.dataset.t, +b.dataset.r || 0.9);
+  if (a === 'si') { showSi = !showSi; save(); render(); return renderLesson(); }
+  if (a === 'book') { S.view = S.view === 'book' ? 'home' : 'book'; scrollTo(0, 0); return render(); }
+  if (a === 'start') return startLesson(v);
+  if (a === 'quit' || a === 'home') { S.les = null; renderLesson(); return render(); }
+  if (a === 'retry') return startLesson(s.id);
+  if (a === 'check') return check();
+  if (a === 'cont') return cont();
+  if (a === 'opt') { s.sel = +v; const e = ex(); if (e.t === 'listen') speak(e.opts[+v], 0.85); return renderLesson(); }
+  if (a === 'tile') { const e = ex(); e.b.push(+v); speak(e.tiles[+v].w, 0.85); return renderLesson(); }
+  if (a === 'untile') { const e = ex(); e.b = e.b.filter(i => i !== +v); return renderLesson(); }
+  if (a === 'pl' || a === 'pr') return pairTap(a === 'pl' ? 'l' : 'r', +v);
+});
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'wr' && S.les) { ex().text = ev.target.value; const p = $('primary'); if (p) p.disabled = !ev.target.value.trim(); snap(); }
+});
+document.addEventListener('keydown', ev => {
+  if (!S.les || ev.target.tagName === 'TEXTAREA') return;
+  if (ev.key === 'Enter') { const p = $('primary'); if (p && !p.disabled) { ev.preventDefault(); p.click(); } }
+  else if (/^[1-4]$/.test(ev.key) && S.les.st === 'ask') document.querySelector(`[data-act=opt][data-v="${ev.key - 1}"]`)?.click();
+});
+addEventListener('claude:export', e => e.detail.setRows('#app', L.flatMap(x => x.qs.map(q => ({ Unit: x.t, Question: q.q, 'Question (Sinhala)': q.qs, 'Example answer': q.a, 'Answer (Sinhala)': q.as })))));
+
+function start(d) {
+  if (d && typeof d === 'object' && d.view) S = d;
+  if (S.les && (!Array.isArray(S.les.items) || !S.les.items.length)) S.les = null;
+  render(); renderLesson();
+}
+const hot = window.claude?.hot;
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+/* Home-screen app: save a copy for offline use (only works on a real web address, not inside Claude) */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.claude) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+}
+</script>
+</body>
+</html>
