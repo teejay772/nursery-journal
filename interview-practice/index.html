@@ -149,13 +149,70 @@ textarea{min-height:130px}
 .welcome{max-width:520px;margin:0 auto;padding:6vh 16px 40px;display:grid;gap:16px;justify-items:center;text-align:center}
 .welcome .kiki{width:150px;height:150px}
 .note{font-size:14px;color:var(--soft);font-weight:600}
+/* video calls */
+.calls{display:grid;gap:14px;margin-top:18px}
+.ccard{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;box-shadow:0 4px 0 var(--line)}
+.ccard .face{width:64px;height:64px}
+.ccard h3{font-size:20px}
+.ccard p{margin:2px 0 0;font-size:14px;color:var(--soft);font-weight:600}
+.ccard .btn{display:inline-flex;gap:8px;align-items:center;--c:#12b36b;--cd:#0b7d4a}
+.cstars{display:inline-flex;gap:2px;color:var(--gold)}
+.cstars svg{width:16px;height:16px}
+.cstars .off{color:var(--line)}
+@media (max-width:440px){.ccard{grid-template-columns:auto minmax(0,1fr)}.ccard .btn{grid-column:1/-1}}
+.call{position:fixed;inset:0;z-index:20;background:linear-gradient(165deg,#43209c,#170a3a);color:#fff;display:grid;grid-template-rows:auto 1fr auto}
+.ctop{display:flex;align-items:center;gap:10px;padding:12px max(16px,env(safe-area-inset-left));max-width:760px;width:100%;margin:0 auto}
+.ctop .who{margin-right:auto;font-family:Fredoka,sans-serif;font-size:20px;line-height:1.2}
+.ctop .who small{display:block;font-family:Nunito,sans-serif;font-size:13px;opacity:.75}
+.cdots{display:flex;gap:6px}
+.cdots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.25)}
+.cdots i.ok{background:#3fe0b4}.cdots i.no{background:var(--gold)}.cdots i.now{background:#fff}
+.cbody{overflow:auto;padding:6px 16px 18px}
+.cin{max-width:620px;margin:0 auto;display:grid;gap:14px;justify-items:center;text-align:center}
+.cface{position:relative;border-radius:50%;padding:6px;background:rgba(255,255,255,.14)}
+.cface .face{width:150px;height:150px;display:block}
+.cface.big .face{width:190px;height:190px}
+.cface.talk::after,.cface.ring::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--pink);opacity:.75}
+.csub{background:rgba(255,255,255,.13);border-radius:18px;padding:12px 14px;font-size:20px;width:100%;display:flex;gap:12px;align-items:center;text-align:left}
+.csub>div{flex:1}
+.csub .si{display:block;font-size:16px;opacity:.85}
+.cyou{justify-self:end;background:var(--pur);border:2px solid #b69bff;border-radius:18px 18px 4px 18px;padding:10px 14px;text-align:left;max-width:92%}
+.cyou small{display:block;font-size:13px;opacity:.75}
+.cfb{background:var(--panel);color:var(--ink);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left;width:100%;border-left:8px solid var(--gold)}
+.cfb.ok{border-left-color:var(--ok)}
+.cfb .kiki{width:56px;height:56px;flex:none}
+.cfb h3{font-size:20px}
+.cfb p{margin:4px 0 0;font-weight:600}
+.cfb .ex{color:var(--pur)}
+.cfoot{padding:12px max(16px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom));display:grid;gap:12px;justify-items:center;max-width:620px;width:100%;margin:0 auto}
+.round{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;padding:0;color:#fff}
+.round svg{width:34px;height:34px}
+.round.go{background:#12b36b;box-shadow:0 5px 0 #0b7d4a}
+.round.stop{background:#e5334f;box-shadow:0 5px 0 #a91f3f}
+.round.mic{width:88px;height:88px;background:var(--pink);box-shadow:0 5px 0 #d6337f}
+.round.mic.on{background:#e5334f;box-shadow:0 5px 0 #a91f3f}
+.round.mic:disabled{background:rgba(255,255,255,.14);box-shadow:none;color:rgba(255,255,255,.45)}
+.crow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.clab{font-size:15px;opacity:.85;text-align:center}
+.cbtn{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.28);font-size:15px;display:inline-flex;gap:6px;align-items:center}
+.cbtn svg{width:18px;height:18px}
+.hang{background:#e5334f;color:#fff;border-radius:999px;width:56px;height:44px;display:grid;place-items:center;padding:0}
+.call .note{color:rgba(255,255,255,.8)}
+.call .btn{--c:#fff;--cd:#cbb8ff;color:var(--purd)}
+.call .btn:disabled{background:rgba(255,255,255,.2);color:rgba(255,255,255,.6);box-shadow:none}
+.call textarea{min-height:96px}
+.cend .cstars svg{width:42px;height:42px}
+@media (max-height:820px){.cface:not(.big) .face{width:96px;height:96px}.csub{font-size:18px}.round.mic{width:76px;height:76px}}
+.cend .kiki{width:130px;height:130px}
+.cend .cstars .off{color:rgba(255,255,255,.22)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){
 .node.next::after{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.08);opacity:.2}}
 .end .kiki,.welcome .kiki{animation:pop .5s ease-out}
 @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
-.track i{transition:width .3s}}
+.track i{transition:width .3s}
+.cface.talk::after,.cface.ring::after,.round.mic.on{animation:pulse 1.2s ease-in-out infinite}}
 </style>
 </head>
 <body>
@@ -170,6 +227,7 @@ textarea{min-height:130px}
 </div>
 <div id="app"></div>
 <div id="lesson"></div>
+<div id="call"></div>
 
 <script>
 {
@@ -527,6 +585,11 @@ const IC = {
   x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   trophy:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm-1 4v1a2 2 0 0 0 1 1.7V7H6zm11 0v2.7A2 2 0 0 0 18 8V7h-1z"/></svg>',
   spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  phone:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>',
+  hang:'<svg viewBox="0 0 24 24"><path fill="currentColor" transform="rotate(135 12 12)" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  kbd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>',
+  help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg>',
   slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 10.5a2.5 2.5 0 0 1 0 3"/></svg>'
 };
 
@@ -536,7 +599,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('nip2.' + k, JSON.stringify(v)); } catch {} }
 };
 const P = { done: store.get('done', []), xp: store.get('xp', 0), streak: store.get('streak', 0), best: store.get('best', 0), last: store.get('last', ''),
-  day: store.get('day', { d: '', xp: 0 }), hist: store.get('hist', {}), tricky: store.get('tricky', {}), name: store.get('name', '') };
+  day: store.get('day', { d: '', xp: 0 }), hist: store.get('hist', {}), tricky: store.get('tricky', {}), name: store.get('name', ''), calls: store.get('calls', {}) };
 let showSi = store.get('si', true);
 const save = () => { for (const k in P) store.set(k, P[k]); store.set('si', showSi); };
 /* version 3: the mock interview used to be stored as '5-0'; it is now 'm' */
@@ -550,8 +613,9 @@ const streakNow = () => (P.last === today() || P.last === yesterday()) ? P.strea
 const xpToday = () => P.day.d === today() ? P.day.xp : 0;
 
 /* Her name goes into the lines that use {name} */
-let L = [];
-const applyName = () => { L = JSON.parse(JSON.stringify(SRC).split('{name}').join(P.name || '____')); };
+let L = [], CL = [];
+const withName = x => JSON.parse(JSON.stringify(x).split('{name}').join(P.name || '____'));
+const applyName = () => { L = withName(SRC); CL = withName(CALLS); };
 applyName();
 
 let S = { view: P.name ? 'home' : 'welcome', les: null };
@@ -681,9 +745,10 @@ function lessonItems(u, l) {
 /* ---------- Lesson ids: 'u-l' for units, 'm' for the mock interview ---------- */
 const unitNodes = u => LES.map((_, l) => u + '-' + l);
 const NODES = [...[0, 1, 2, 3, 4].flatMap(unitNodes), 'm', ...[5, 6, 7, 8, 9].flatMap(unitNodes)];
-const nextNode = () => NODES.find(id => !P.done.includes(id)) || 'm';
+const isCall = id => /^c\d$/.test(id);
+const nextNode = () => NODES.find(id => !P.done.includes(id)) || CALLS.find(c => !P.done.includes(c.id))?.id || 'm';
 const parseId = id => id === 'm' ? [-1, 0] : id.split('-').map(Number);
-const nodeName = id => { const [u, l] = parseId(id); return u < 0 ? 'Mock interview' : `Unit ${u + 1} · ${LES[l][0]}`; };
+const nodeName = id => { if (isCall(id)) return 'Video call · ' + CL.find(c => c.id === id).t; const [u, l] = parseId(id); return u < 0 ? 'Mock interview' : `Unit ${u + 1} · ${LES[l][0]}`; };
 const castOf = u => [...new Set(L[u].qs.map(q => q.who))];
 
 /* ---------- Top bar ---------- */
@@ -742,6 +807,11 @@ function renderHome() {
       ${[0, 1, 2, 3, 4].map(unit).join('')}${mock}
       <h2 class="part">Part 2 · On the job</h2>${showSi ? '<p class="si">දෙවන කොටස · රැකියාවේදී</p>' : ''}
       ${[5, 6, 7, 8, 9].map(unit).join('')}
+      <h2 class="part">Part 3 · Video calls</h2>${showSi ? '<p class="si">තෙවන කොටස · වීඩියෝ ඇමතුම්</p>' : ''}
+      <p class="note" style="margin:8px 0 0">Someone calls you. Listen, then answer out loud.${showSi ? ' <span class="si">කවුරුහරි ඔබට කතා කරනවා. අහලා, ශබ්ද නඟා පිළිතුරු දෙන්න.</span>' : ''}</p>
+      <div class="calls">${CL.map(c => `<div class="ccard">${face(c.who)}
+        <div><h3>${esc(c.t)}</h3>${showSi ? `<p class="si">${esc(c.ts)}</p>` : ''}<p>${esc(CAST[c.who].n)} · ${esc(CAST[c.who].r)}</p>${c.id in P.calls ? `<p>${starsHtml(P.calls[c.id])}</p>` : ''}</div>
+        <button class="btn" data-act="start" data-v="${c.id}">${IC.phone}Call</button></div>`).join('')}</div>
     </div>`;
 }
 
@@ -766,6 +836,8 @@ function renderProg() {
       return `<div class="day"><span>${d.toLocaleDateString('en-US', { weekday: 'short' })}</span><div class="track"><i style="width:${v / max * 100}%"></i></div><span>${v} XP</span></div>`; }).join('')}</div>
     <h2>Units</h2>
     <div class="ulist">${[0, 1, 2, 3, 4].map(u => urow(u, `${u + 1}. ${L[u].t}`)).join('')}${urow(-1, 'Mock interview')}${[5, 6, 7, 8, 9].map(u => urow(u, `${u + 1}. ${L[u].t}`)).join('')}</div>
+    <h2>Video calls</h2>
+    <div class="ulist">${CL.map(c => `<div class="urow"><span>${esc(c.t)}</span>${c.id in P.calls ? starsHtml(P.calls[c.id]) : '<span class="note">Not yet</span>'}</div>`).join('')}</div>
     <h2>Tricky words and lines</h2>
     ${tricky.length ? `<p class="note" style="margin-top:-6px">Tap to hear them again.</p><div class="trick">${tricky.map(([t, c]) => `<button class="chip" data-act="say" data-t="${esc(t)}">${esc(t)} · ${c}</button>`).join('')}</div>`
       : '<p class="note">Nothing yet. Words you get wrong will show up here.</p>'}
@@ -933,17 +1005,22 @@ function cont() {
   s.st = 'ask';
   renderLesson(); autoSpeak();
 }
-function finish() {
-  const s = S.les, t = today();
-  s.gain = 10 + (s.wrong === 0 ? 5 : 0);
-  P.xp += s.gain;
+/* XP, daily goal, streak and the done list: used by lessons and by calls */
+function award(id, gain) {
+  const t = today();
+  P.xp += gain;
   if (P.day.d !== t) P.day = { d: t, xp: 0 };
-  P.day.xp += s.gain;
-  P.hist[t] = (P.hist[t] || 0) + s.gain;
+  P.day.xp += gain;
+  P.hist[t] = (P.hist[t] || 0) + gain;
   if (P.last !== t) { P.streak = (P.last === yesterday() ? P.streak : 0) + 1; P.last = t; }
   P.best = Math.max(P.best, P.streak);
-  if (!P.done.includes(s.id)) P.done.push(s.id);
+  if (!P.done.includes(id)) P.done.push(id);
   save();
+}
+function finish() {
+  const s = S.les;
+  s.gain = 10 + (s.wrong === 0 ? 5 : 0);
+  award(s.id, s.gain);
   report('Complete');
   s.st = 'end';
   ding(true);
@@ -961,6 +1038,171 @@ function pairTap(side, i) {
   renderLesson();
 }
 
+/* ---------- Video call ----------
+   phase: ring (incoming) → talk (caller speaks) → mine (her turn) → hear (mic on) → graded → … → end.
+   No hearts: a weak answer gets the caller's follow-up and one more try. */
+const starsHtml = n => `<span class="cstars" aria-label="${n} of 5 stars">${[0, 1, 2, 3, 4].map(i => `<span class="${i < n ? '' : 'off'}">${IC.star}</span>`).join('')}</span>`;
+const callOf = () => CL.find(c => c.id === S.call.id);
+const turnOf = () => callOf().turns[S.call.i];
+const HEARD_NOTHING = ["Sorry, I didn't hear you. Can you say that again?", 'සමාවෙන්න, මට ඇහුණේ නෑ. ආයෙත් කියන්න පුළුවන්ද?'];
+const BLOCKED = { 'not-allowed': 1, 'service-not-allowed': 1 };
+let rec = null, ringer = null;
+function ringTone() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime;
+    [[480, 0], [620, 0.45]].forEach(([f, d]) => {
+      const o = ac.createOscillator(), g = ac.createGain(), s0 = t + d;
+      o.frequency.value = f; g.gain.setValueAtTime(0.0001, s0);
+      g.gain.exponentialRampToValueAtTime(0.12, s0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, s0 + 0.4);
+      o.connect(g).connect(ac.destination); o.start(s0); o.stop(s0 + 0.42);
+    });
+  } catch {}
+}
+function stopRing() { clearInterval(ringer); ringer = null; }
+function startCall(id) {
+  S.les = null; renderLesson();
+  S.call = { id, i: 0, phase: 'ring', tries: 0, heard: '', typed: '', good: [], said: [], typing: !canListen, help: false, fb: null, line: null, talking: false, tok: 0, note: '' };
+  renderCall();
+  ringTone(); stopRing(); let n = 0;
+  ringer = setInterval(() => { if (!S.call || S.call.phase !== 'ring' || ++n > 8) return stopRing(); ringTone(); }, 2200);
+}
+/* The caller says a line [English, Sinhala]; next() runs when the voice is done (never after a hang-up). */
+function callSay(line, next) {
+  const c = S.call, tok = ++c.tok;
+  c.line = line; c.talking = true; renderCall();
+  speak(line[0], 0, callOf().who, () => { if (S.call !== c || c.tok !== tok) return; c.talking = false; next ? next() : renderCall(); });
+}
+function askTurn() {
+  const c = S.call, t = turnOf();
+  Object.assign(c, { phase: 'talk', tries: 0, heard: '', typed: '', help: false, fb: null });
+  callSay([t.q, t.qs], () => { c.phase = 'mine'; renderCall(); });
+}
+function answerCall() {
+  stopRing();
+  const c = S.call; c.phase = 'talk';
+  callSay(callOf().hi, askTurn);
+}
+function micTap() {
+  const c = S.call;
+  if (c.phase === 'hear') return rec?.stop();
+  c.phase = 'hear'; c.heard = ''; c.note = ''; renderCall();
+  rec = listen({
+    onWords: t => { if (S.call !== c) return; c.heard = t; const y = $('cheard'); if (y) y.textContent = t; },
+    onDone: t => { if (S.call === c) gotAnswer(t); },
+    onFail: code => { if (S.call !== c) return; c.typing = true; c.phase = 'mine'; c.note = BLOCKED[code] ? 'blocked' : 'failed'; renderCall(); }
+  });
+}
+function gotAnswer(text) {
+  const c = S.call, t = turnOf(), g = gradeSpoken(text, t.k);
+  if (g.empty) { c.phase = 'talk'; return callSay(HEARD_NOTHING, () => { c.phase = 'mine'; renderCall(); }); }
+  c.heard = text.trim(); c.typed = '';
+  c.said[c.i] = c.tries ? c.said[c.i] + ' / ' + c.heard : c.heard;
+  if (g.good) {
+    c.good[c.i] = true; c.fb = { kind: 'ok', g, cheer: rnd(PRAISE) }; c.phase = 'graded'; ding(true);
+    return callSay(t.good);
+  }
+  ding(false);
+  if (!c.tries) { c.tries = 1; c.fb = { kind: 'retry', g }; c.phase = 'talk'; return callSay(t.more, () => { c.phase = 'mine'; renderCall(); }); }
+  c.good[c.i] = false; c.fb = { kind: 'last', g }; c.phase = 'graded';
+  callSay(['Okay, thank you.', 'හරි, ස්තූතියි.']);
+}
+function nextTurn() {
+  const c = S.call;
+  if (++c.i < callOf().turns.length) return askTurn();
+  endCall();
+}
+function callRow(result, stars, gain) {
+  const c = S.call, turns = callOf().turns, goodN = c.good.filter(Boolean).length;
+  track({ time: stamp(), name: P.name, lesson: 'Call: ' + callOf().t, result,
+    correct: (result === 'Complete' ? stars * 20 : Math.round(goodN / turns.length * 100)) + '%',
+    mistakes: c.good.filter(x => x === false).length, xp: gain, totalXp: P.xp, streak: streakNow(),
+    tricky: 'She said: ' + c.said.map((x, n) => (n + 1) + ') ' + (x || '-')).join(' | '), device: dev });
+}
+function endCall() {
+  const c = S.call, stars = callStars(c.good.filter(Boolean).length, callOf().turns.length), gain = callXp(stars);
+  award(c.id, gain);
+  P.calls[c.id] = Math.max(P.calls[c.id] || 0, stars); save();
+  callRow('Complete', stars, gain);
+  Object.assign(c, { phase: 'end', stars, gain, fb: null });
+  callSay(callOf().bye);
+  render();
+}
+function hangUp() {
+  const c = S.call; if (!c) return;
+  stopRing(); rec?.stop(); rec = null; c.tok++;
+  if (canSpeak) speechSynthesis.cancel();
+  if (c.phase !== 'ring' && c.phase !== 'end' && c.said.some(Boolean)) callRow('Ended early', 0, 0);
+  S.call = null; renderCall(); render();
+}
+function fbCard(c, t) {
+  const f = c.fb; if (!f) return '';
+  const si = x => showSi ? `<span class="si">${esc(x)}</span>` : '';
+  if (f.kind === 'ok') return `<div class="cfb ok">${kiki('happy')}<div><h3>${esc(f.cheer[0])}</h3>${si(f.cheer[1])}
+    ${f.g.missed.length ? `<p>You could also say: ${esc(f.g.missed.join(', '))}</p>` : ''}</div></div>`;
+  if (f.kind === 'retry') {
+    const short = f.g.words < 3;
+    return `<div class="cfb">${kiki('look')}<div><h3>${short ? 'Try a longer answer, one full sentence.' : 'Almost! Try to use: ' + esc(f.g.missed.join(', '))}</h3>
+      ${si(short ? 'දිගු පිළිතුරක් කියන්න, එක සම්පූර්ණ වාක්‍යයක්.' : 'කිට්ටුයි! මේ වචන පාවිච්චි කරන්න: ' + f.g.missed.join(', '))}</div></div>`;
+  }
+  return `<div class="cfb">${kiki('look')}<div><h3>Good try! You can say it like this:</h3>${si('හොඳ උත්සාහයක්! මෙහෙම කියන්න පුළුවන්:')}
+    <p class="ex">${esc(t.a)}</p>${si(t.as)}</div>${spk(t.a, 'sm')}</div>`;
+}
+function renderCall() {
+  const c = S.call, box = $('call');
+  if (!c) { box.innerHTML = ''; return; }
+  const call = callOf(), who = CAST[call.who], si = x => showSi ? `<span class="si">${esc(x)}</span>` : '';
+  if (c.phase === 'ring') {
+    box.innerHTML = `<div class="call" role="dialog" aria-label="Incoming call from ${esc(who.n)}"><div></div><div class="cbody"><div class="cin" style="padding-top:5vh">
+      <div class="cface big ring">${face(call.who)}</div>
+      <h1 style="font-size:34px">${esc(who.n)}</h1><p style="margin:0">${esc(who.r)} · is calling you…</p>${si(call.ts)}
+      <p class="note" style="max-width:440px">${esc(call.tip[0])}${showSi ? `<br><span class="si">${esc(call.tip[1])}</span>` : ''}</p></div></div>
+      <div class="cfoot"><div class="crow" style="gap:56px">
+        <span style="display:grid;gap:6px;justify-items:center"><button class="round stop" data-act="hang" aria-label="Decline">${IC.hang}</button><span class="clab">Decline</span></span>
+        <span style="display:grid;gap:6px;justify-items:center"><button class="round go" data-act="answer" aria-label="Answer">${IC.phone}</button><span class="clab">Answer</span></span>
+      </div></div></div>`;
+    return snap();
+  }
+  if (c.phase === 'end') {
+    box.innerHTML = `<div class="call"><div></div><div class="cbody"><div class="cin cend" style="padding-top:4vh">
+      ${kiki('happy')}<h1 style="font-size:36px">Call finished!</h1>${si('ඇමතුම ඉවරයි!')}
+      ${starsHtml(c.stars)}
+      <div class="tiles3" style="--c:#fff"><div class="t3" style="--c:var(--gold)"><small>XP</small><b>+${c.gain}</b></div>
+        <div class="t3" style="--c:#3fe0b4"><small>Good answers</small><b>${c.good.filter(Boolean).length}/${call.turns.length}</b></div>
+        <div class="t3" style="--c:#ff9a6b"><small>Streak</small><b>${streakNow()}</b></div></div>
+      <div class="csub"><span class="av">${face(call.who)}</span><div>${esc(call.bye[0])}${si(call.bye[1])}</div></div></div></div>
+      <div class="cfoot"><div class="crow"><button class="btn" data-act="start" data-v="${call.id}" style="--c:rgba(255,255,255,.18);--cd:rgba(255,255,255,.1);color:#fff">Call again</button>
+        <button class="btn" id="primary" data-act="cclose">Done</button></div></div></div>`;
+    return snap();
+  }
+  const t = turnOf(), n = call.turns.length;
+  const dots = call.turns.map((_, k) => `<i class="${k === c.i ? 'now' : c.good[k] ? 'ok' : c.good[k] === false ? 'no' : ''}"></i>`).join('');
+  const you = (c.phase === 'hear' || c.heard) ? `<div class="cyou"><small>You${c.phase === 'hear' ? ' · listening…' : ''}</small><span id="cheard">${esc(c.heard)}</span></div>` : '';
+  const help = c.help ? `<div class="cfb" style="border-left-color:var(--pur)"><div style="flex:1"><h3>You can say:</h3><p class="ex">${esc(t.a)}</p>${si(t.as)}</div>${spk(t.a, 'sm')}</div>` : '';
+  const note = c.note ? `<p class="note">${c.note === 'blocked'
+      ? 'The microphone is blocked, so type your answer. You can allow the microphone in your phone settings.' + (showSi ? '<br><span class="si">මයික්‍රෆෝනය අවහිර කරලා, ඒ නිසා පිළිතුර ටයිප් කරන්න. ඔබේ ෆෝන් එකේ settings වලින් මයික්‍රෆෝනයට අවසර දෙන්න පුළුවන්.</span>' : '')
+      : 'The phone could not hear you, so type your answer this time.' + (showSi ? '<br><span class="si">ෆෝන් එකට ඔබව ඇහුණේ නෑ, ඒ නිසා මේ පාර පිළිතුර ටයිප් කරන්න.</span>' : '')}</p>` : '';
+  let foot;
+  if (c.phase === 'graded') foot = `<button class="btn wide" id="primary" data-act="next">${c.i + 1 < n ? 'Next question' : 'Finish the call'}</button>`;
+  else if (c.typing && c.phase !== 'talk') foot = `<label for="ctype" class="clab" style="justify-self:stretch;text-align:left">Type your answer in English${showSi ? ' · <span class="si">ඉංග්‍රීසියෙන් ටයිප් කරන්න</span>' : ''}</label>
+      <textarea id="ctype">${esc(c.typed)}</textarea>
+      <div class="crow"><button class="cbtn" data-act="help">${IC.help}Help me</button>${canListen ? `<button class="cbtn" data-act="typing">${IC.mic}Use the mic</button>` : ''}
+      <button class="btn" id="primary" data-act="send" ${c.typed.trim() ? '' : 'disabled'}>Send</button></div>`;
+  else foot = `<button class="round mic ${c.phase === 'hear' ? 'on' : ''}" data-act="mic" ${c.phase === 'talk' ? 'disabled' : ''} aria-label="${c.phase === 'hear' ? 'Stop' : 'Speak'}">${IC.mic}</button>
+      <span class="clab">${c.phase === 'talk' ? 'Listen…' : c.phase === 'hear' ? 'Listening… tap when you finish' : 'Tap and answer out loud'}${showSi ? `<br><span class="si">${c.phase === 'talk' ? 'අහගෙන ඉන්න…' : c.phase === 'hear' ? 'අහගෙන ඉන්නවා… ඉවර වුණාම ඔබන්න' : 'ඔබලා ශබ්ද නඟා පිළිතුරු දෙන්න'}</span>` : ''}</span>
+      ${c.phase === 'mine' ? `<div class="crow"><button class="cbtn" data-act="help">${IC.help}Help me</button><button class="cbtn" data-act="typing">${IC.kbd}Type instead</button></div>` : ''}`;
+  box.innerHTML = `<div class="call"><div class="ctop"><span class="who">${esc(who.n)}<small>${esc(call.t)} · ${c.i + 1} of ${n}</small></span>
+      <span class="cdots" aria-hidden="true">${dots}</span><button class="hang" data-act="hang" aria-label="Hang up">${IC.hang}</button></div>
+    <div class="cbody"><div class="cin">
+      <div class="cface ${c.talking ? 'talk' : ''}">${face(call.who)}</div>
+      ${c.line ? `<div class="csub"><div>${esc(c.line[0])}${si(c.line[1])}</div>${spk(c.line[0], 'sm', call.who)}</div>` : ''}
+      ${you}${fbCard(c, t)}${help}${note}
+    </div></div>
+    <div class="cfoot">${foot}</div></div>`;
+  const body = box.querySelector('.cbody'); if (body) body.scrollTop = body.scrollHeight; /* newest message in view */
+  snap();
+}
+
 /* ---------- Wiring ---------- */
 function snap() { window.claude?.hot?.snapshot?.(() => S); }
 function render() {
@@ -972,10 +1214,17 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
   const a = b.dataset.act, v = b.dataset.v, s = S.les;
   if (a === 'say') return speak(b.dataset.t, +b.dataset.r || 0, b.dataset.w);
-  if (a === 'si') { showSi = !showSi; save(); render(); return renderLesson(); }
+  if (a === 'si') { showSi = !showSi; save(); render(); renderCall(); return renderLesson(); }
   if (a === 'view') { S.view = v === 'home' || P.name ? v : 'welcome'; scrollTo(0, 0); return render(); }
   if (a === 'setname') { const n = $('nm').value.trim().slice(0, 30); if (!n) return $('nm').focus(); P.name = n; save(); applyName(); S.view = 'home'; return render(); }
-  if (a === 'start') { if (!P.name) { S.view = 'welcome'; return render(); } return startLesson(v); }
+  if (a === 'start') { if (!P.name) { S.view = 'welcome'; return render(); } if (S.call) hangUp(); return isCall(v) ? startCall(v) : startLesson(v); }
+  if (a === 'answer') return answerCall();
+  if (a === 'hang' || a === 'cclose') return hangUp();
+  if (a === 'mic') return micTap();
+  if (a === 'help') { S.call.help = !S.call.help; return renderCall(); }
+  if (a === 'typing') { S.call.typing = !S.call.typing; S.call.note = ''; return renderCall(); }
+  if (a === 'send') { const t = S.call.typed; return gotAnswer(t); }
+  if (a === 'next') return nextTurn();
   if (a === 'quit' || a === 'home') { S.les = null; renderLesson(); return render(); }
   if (a === 'retry') return startLesson(s.id);
   if (a === 'check') return check();
@@ -986,6 +1235,7 @@ document.addEventListener('click', ev => {
   if (a === 'pl' || a === 'pr') return pairTap(a === 'pl' ? 'l' : 'r', +v);
 });
 document.addEventListener('input', ev => {
+  if (ev.target.id === 'ctype' && S.call) { S.call.typed = ev.target.value; const p = $('primary'); if (p) p.disabled = !ev.target.value.trim(); return; }
   if (ev.target.id === 'wr' && S.les) { ex().text = ev.target.value; const p = $('primary'); if (p) p.disabled = !ev.target.value.trim(); snap(); }
 });
 document.addEventListener('keydown', ev => {
@@ -1000,6 +1250,7 @@ function start(d) {
   if (d && typeof d === 'object' && d.view) S = d;
   if (!P.name) S.view = 'welcome';
   if (S.les && (!Array.isArray(S.les.items) || !S.les.items.length)) S.les = null;
+  S.call = null; /* a call can't resume after a reload */
   render(); renderLesson(); flush();
 }
 const hot = window.claude?.hot;

@@ -24,3 +24,14 @@ progress Google Sheet when `TRACK_URL` is set. Results wait on the phone until t
 | `sw.js` | Keeps the app working offline. Bump `CACHE` when `index.html` changes |
 | `icon-180.png`, `icon-192.png`, `icon-512.png` | App icons |
 | `progress-sheet.gs` | Google Apps Script that receives lesson results into a Google Sheet. Its web-app address goes in `TRACK_URL` at the top of the script in `index.html` |
+
+## Video calls (Part 3)
+
+Five scripted calls: an interview with Sarah, a first day with Lily, a call from school,
+Max is sick (Dr. Patel) and an end-of-day report to David. The caller asks each question
+out loud and she answers by speaking (the phone's speech recognition) or by typing. Each
+answer is checked for key words: a weak one gets a follow-up and one more try, and no hearts
+are lost. A call earns 0-5 stars and 15 XP (20 for 5 stars). Its row in the Google Sheet has
+"Call: ..." in the Lesson column and her answers in the Tricky words column, starting
+"She said:". The scripts are in `CALLS` in `index.html`. Tests:
+`node --test "interview-practice/tests/*.test.mjs"`.
