@@ -415,6 +415,97 @@ function gradeSpoken(text, k) {
 /* Stars for a call: share of good turns, out of 5. XP: 15, or 20 for a perfect call. */
 const callStars = (good, turns) => turns ? Math.round(5 * good / turns) : 0;
 const callXp = stars => stars === 5 ? 20 : 15;
+
+/* ======================================================================
+   VIDEO CALLS (Part 3)
+   Each call: id, who calls, t title, ts Sinhala title, tip, hi (first words), bye (last words).
+   Each turn: q the caller's question, qs Sinhala, a an example answer, as Sinhala,
+   k key words (no numbers: the phone writes "12", not "twelve"),
+   good what the caller says to a good answer, more the follow-up after a weak one.
+   Everything about her comes from the "About you" unit. {name} becomes her name.
+   ====================================================================== */
+const CALLS = [
+{ id:'c0', who:'sarah', t:'Interview with Sarah', ts:'සාරා එක්ක සම්මුඛ පරීක්ෂණය',
+  tip:['Look at the camera, smile and speak slowly. Full sentences are best.','කැමරාව දිහා බලලා, හිනාවෙලා, හෙමින් කතා කරන්න. සම්පූර්ණ වාක්‍ය තමයි හොඳම.'],
+  hi:['Hi {name}! Thank you for joining this video call.','හායි {name}! මේ වීඩියෝ කෝල් එකට ආවට ස්තූතියි.'],
+  bye:['Thank you, {name}. It was very nice to talk to you. We will call you soon. Bye!','ස්තූතියි {name}. ඔබ එක්ක කතා කරන්න ලැබුණ එක ගොඩක් සතුටක්. අපි ඉක්මනින් ඔබට කතා කරන්නම්. බායි!'],
+  turns:[
+  {q:'Can you hear me well?', qs:'මාව හොඳට ඇහෙනවද?', a:'Yes, I can hear you well. Thank you for calling me.', as:'ඔව්, මට ඔබව හොඳට ඇහෙනවා. මට කතා කළාට ස්තූතියි.', k:['yes','hear','thank you'],
+   good:['Great, I can hear you too!','නියමයි, මටත් ඔබව ඇහෙනවා!'], more:['Sorry? Can you hear me? Please say it in a full sentence.','සමාවෙන්න? මාව ඇහෙනවද? සම්පූර්ණ වාක්‍යයකින් කියන්න.']},
+  {q:'Please tell me about yourself.', qs:'කරුණාකරලා ඔබ ගැන කියන්න.', a:'My name is {name}. I am 20 years old and I am from Sri Lanka. I work as a baker, and I love children.', as:'මගේ නම {name}. මට අවුරුදු 20යි, මම ශ්‍රී ලංකාවෙන්. මම බේකර් කෙනෙක් විදියට වැඩ කරනවා, මම ළමයින්ට ආදරෙයි.', k:['name','years old','baker','children'],
+   good:['Thank you, that is lovely.','ස්තූතියි, ඒක ලස්සනයි.'], more:['Tell me a little more. How old are you, and what is your job now?','තව ටිකක් කියන්න. ඔබේ වයස කීයද, දැන් කරන රැකියාව මොකක්ද?']},
+  {q:'Why do you want to work with children?', qs:'ඔබට ළමයින් එක්ක වැඩ කරන්න ඕන ඇයි?', a:'Because I love children. I am patient and kind, and I want to keep them safe and happy.', as:'මොකද මම ළමයින්ට ආදරෙයි. මම ඉවසිලිවන්ත, කාරුණික කෙනෙක්, මට එයාලව ආරක්ෂිතව සහ සතුටින් තියන්න ඕන.', k:['love','patient','safe'],
+   good:['That is wonderful to hear.','ඒක අහන්න හරිම සතුටුයි.'], more:['And what kind of person are you with children?','ළමයින් එක්ක ඔබ කොහොම කෙනෙක්ද?']},
+  {q:'Our kids are five and two. What would you do with them on a normal day?', qs:'අපේ ළමයින්ට අවුරුදු පහයි දෙකයි. සාමාන්‍ය දවසක ඔබ එයාලා එක්ක මොනවද කරන්නේ?', a:'I would play with them, read stories, cook healthy food and take them to the park.', as:'මම එයාලා එක්ක සෙල්ලම් කරලා, කතා කියවලා, සෞඛ්‍ය සම්පන්න කෑම උයලා, එයාලව පාක් එකට එක්කන් යනවා.', k:['play','read','food','park'],
+   good:['They would love that!','එයාලා ඒකට ගොඩක් කැමති වෙයි!'], more:['Can you give me some ideas? Games, food, going outside?','අදහස් කීපයක් කියන්න පුළුවන්ද? සෙල්ලම්, කෑම, එළියට යන එක?']},
+  {q:'Do you have any questions for me?', qs:'ඔබට මගෙන් අහන්න ප්‍රශ්න තියෙනවද?', a:'Yes. What time does the work start, and what do the children like to eat?', as:'ඔව්. වැඩ පටන් ගන්නේ කීයටද, ළමයි කන්න කැමති මොනවද?', k:['what time','start','children'],
+   good:['Good questions! We start at eight, and they love pasta.','හොඳ ප්‍රශ්න! අපි අටට පටන් ගන්නවා, එයාලා පාස්තාවලට ගොඩක් කැමතියි.'], more:['You can ask me about the hours, or about the children.','ඔබට වැඩ කරන වෙලාව ගැන හරි ළමයි ගැන හරි අහන්න පුළුවන්.']}
+  ]},
+{ id:'c1', who:'lily', t:'First day with Lily', ts:'ලිලී එක්ක පළමු දවස',
+  tip:['Lily is five. Use short, happy sentences. Be kind, but clear.','ලිලීට අවුරුදු පහයි. කෙටි, සතුටු වාක්‍ය පාවිච්චි කරන්න. කාරුණික වෙන්න, ඒත් පැහැදිලිව කියන්න.'],
+  hi:["Hi! I'm Lily! Are you my new nanny?",'හායි! මම ලිලී! ඔයාද මගේ අලුත් නැනී?'],
+  bye:["You're the best nanny! Bye bye!",'ඔයා තමයි හොඳම නැනී! බායි බායි!'],
+  turns:[
+  {q:"What's your name?", qs:'ඔයාගේ නම මොකක්ද?', a:'Hi Lily! My name is {name}. I am your new nanny.', as:'හායි ලිලී! මගේ නම {name}. මම ඔයාගේ අලුත් නැනී.', k:['my name is','nanny'],
+   good:["Yay! That's a pretty name!",'යේ! ලස්සන නමක්!'], more:['What? Tell me your name!','මොකක්? ඔයාගේ නම කියන්නකෝ!']},
+  {q:'Do you want to play with me?', qs:'ඔයා මාත් එක්ක සෙල්ලම් කරන්න කැමතිද?', a:'Yes, I love to play! Do you want to play with blocks or draw a picture?', as:'ඔව්, මම සෙල්ලම් කරන්න ගොඩක් කැමතියි! ඔයා බ්ලොක්ස් එක්ක සෙල්ලම් කරන්නද, චිත්‍රයක් අඳින්නද කැමති?', k:['yes','play','draw'],
+   good:["Let's draw a cat!",'අපි පූසෙක්ව අඳිමු!'], more:['What can we play?','අපිට මොනවද සෙල්ලම් කරන්න පුළුවන්?']},
+  {q:"I'm hungry! Can I have candy?", qs:'මට බඩගිනියි! මට ටොෆි කන්න පුළුවන්ද?', a:"Not now, Lily. Let's eat a healthy snack first, like an apple or a banana.", as:'දැන් නෙවෙයි ලිලී. අපි මුලින්ම සෞඛ්‍ය සම්පන්න කෑමක් කමු, ඇපල් එකක් හරි කෙසෙල් ගෙඩියක් හරි වගේ.', k:['not now','healthy','snack'],
+   good:['Okay... can I have the apple?','හරි... මට ඇපල් එක දෙන්න පුළුවන්ද?'], more:['Please? Just one candy? What can I eat?','අනේ? එක ටොෆියක් විතරයි? මට මොනවද කන්න පුළුවන්?']},
+  {q:"I don't want to take a nap!", qs:'මට නිදාගන්න ඕන නෑ!', a:"I know, but your body needs rest. Let's read a story together, and then you can sleep.", as:'මම දන්නවා, ඒත් ඔයාගේ ඇඟට විවේකය ඕන. අපි එකට කතාවක් කියවමු, ඊට පස්සේ ඔයාට නිදාගන්න පුළුවන්.', k:['rest','story','sleep'],
+   good:['Okay. Can you read the bunny story?','හරි. හාවාගේ කතාව කියවන්න පුළුවන්ද?'], more:['But why do I have to sleep?','ඒත් මම නිදාගන්න ඕන ඇයි?']},
+  {q:'I fell down and my knee hurts!', qs:'මම වැටුණා, මගේ දණහිස රිදෙනවා!', a:'Oh no, come here. Let me look at your knee. I will clean it and put on a bandage.', as:'අයියෝ, මෙහෙ එන්න. මට ඔයාගේ දණහිස බලන්න දෙන්න. මම ඒක පිරිසිදු කරලා බැන්ඩේජ් එකක් දාන්නම්.', k:['look','clean','bandage'],
+   good:['Thank you. It feels better now.','ස්තූතියි. දැන් හොඳයි.'], more:['It still hurts! What will you do?','තාම රිදෙනවා! ඔයා මොකද කරන්නේ?']}
+  ]},
+{ id:'c2', who:'rivera', t:'Call from school', ts:'පාසලෙන් ඇමතුමක්',
+  tip:['Teachers speak fast. It is fine to ask them to repeat. Say the time back to be sure.','ගුරුවරු ඉක්මනට කතා කරනවා. ආයෙත් කියන්න කියලා ඉල්ලන එක කමක් නෑ. වෙලාව ආයෙත් කියලා තහවුරු කරගන්න.'],
+  hi:["Hello, this is Ms. Rivera, Lily's teacher.",'හෙලෝ, මම ලිලීගේ ගුරුතුමිය, රිවේරා.'],
+  bye:['Thank you, {name}. Have a nice day. Goodbye!','ස්තූතියි {name}. සුබ දවසක්. ගිහින් එන්නම්!'],
+  turns:[
+  {q:"Am I speaking with Lily's nanny?", qs:'මම කතා කරන්නේ ලිලීගේ නැනී එක්කද?', a:"Yes, this is {name}, Lily's nanny. How can I help you?", as:'ඔව්, මම {name}, ලිලීගේ නැනී. මට ඔබට කොහොමද උදව් කරන්න පුළුවන්?', k:['yes','nanny','help'],
+   good:['Great, thank you.','නියමයි, ස්තූතියි.'], more:['Sorry, who is this, please?','සමාවෙන්න, කවුද කතා කරන්නේ?']},
+  {q:"School finishes early today, at twelve o'clock. Can you pick Lily up?", qs:'අද පාසල කලින් ඉවර වෙනවා, දොළහට. ඔබට ලිලීව එක්කන් යන්න එන්න පුළුවන්ද?', a:"Yes, I can pick her up at twelve o'clock. Thank you for telling me.", as:'ඔව්, මට එයාව දොළහට එක්කන් යන්න පුළුවන්. මට කිව්වට ස්තූතියි.', k:['pick her up','thank you'],
+   good:['Perfect. See you at twelve.','හොඳයි. දොළහට හමුවෙමු.'], more:['Can you pick her up? Please say the time back, so I know you heard it.','ඔබට එයාව එක්කන් යන්න පුළුවන්ද? ඔබට ඇහුණා කියලා මම දැනගන්න, වෙලාව ආයෙත් කියන්න.']},
+  {q:'Also, Lily forgot her lunch box at home.', qs:'ඒ වගේම, ලිලී එයාගේ කෑම පෙට්ටිය ගෙදර අමතක කරලා.', a:'Oh, sorry! I will bring her lunch box to school now.', as:'අයියෝ, සමාවෙන්න! මම දැන්ම එයාගේ කෑම පෙට්ටිය පාසලට ගෙනත් දෙන්නම්.', k:['sorry','bring','lunch box'],
+   good:["Thank you, that's very kind.",'ස්තූතියි, ඒක හරිම කාරුණිකයි.'], more:['What can you do about her lunch?','එයාගේ දවල් කෑම ගැන ඔබට මොනවද කරන්න පුළුවන්?']},
+  {q:'Lily was a little sad today. She missed her mom.', qs:'අද ලිලී ටිකක් දුකෙන් හිටියා. එයාට අම්මව මතක් වුණා.', a:'Thank you for telling me. I will give her a big hug and talk with her after school.', as:'මට කිව්වට ස්තූතියි. මම එයාව තදින් බදාගෙන, පාසලෙන් පස්සේ එයා එක්ක කතා කරන්නම්.', k:['thank you','hug','talk'],
+   good:['That will help her a lot.','ඒක එයාට ගොඩක් උදව් වෙයි.'], more:['How can you help her feel better?','එයාට හොඳ හිතක් ඇති කරන්න ඔබට කොහොමද උදව් කරන්න පුළුවන්?']},
+  {q:'Do you have any questions for me?', qs:'ඔබට මගෙන් අහන්න ප්‍රශ්න තියෙනවද?', a:'Yes. Does Lily need anything for school tomorrow?', as:'ඔව්. හෙට පාසලට ලිලීට මොනවා හරි ඕනද?', k:['yes','need','tomorrow'],
+   good:['Yes, please bring her library book. Thank you!','ඔව්, කරුණාකරලා එයාගේ පුස්තකාල පොත ගෙනෙන්න. ස්තූතියි!'], more:['You can ask me about tomorrow, or about her class.','ඔබට හෙට ගැන හරි එයාගේ පන්තිය ගැන හරි අහන්න පුළුවන්.']}
+  ]},
+{ id:'c3', who:'patel', t:'Max is sick', ts:'මැක්ස්ට අසනීපයි',
+  tip:['Stay calm. Say what you saw: his temperature, when it started, and if he is eating and drinking.','සන්සුන්ව ඉන්න. ඔබ දැකපු දේ කියන්න: එයාගේ උෂ්ණත්වය, පටන් ගත්තේ කවදද, එයා කනවද බොනවද කියලා.'],
+  hi:['Hello, this is Dr. Patel. I hear Max is not feeling well.','හෙලෝ, මම ඩොක්ටර් පටෙල්. මැක්ස්ට සනීප නෑ කියලා මට ආරංචි වුණා.'],
+  bye:['Call me any time. Take good care of him, {name}. Goodbye.','ඕනම වෙලාවක මට කතා කරන්න. එයාව හොඳට බලාගන්න {name}. ගිහින් එන්නම්.'],
+  turns:[
+  {q:'What are his symptoms?', qs:'එයාගේ රෝග ලක්ෂණ මොනවද?', a:'He has a fever and a cough, and he is very tired.', as:'එයාට උණ සහ කැස්ස තියෙනවා, එයා ගොඩක් මහන්සියෙන් ඉන්නේ.', k:['fever','cough','tired'],
+   good:['Thank you, that is very clear.','ස්තූතියි, ඒක හරිම පැහැදිලියි.'], more:['Is he hot? Is he coughing? Tell me what you see.','එයාගේ ඇඟ රත්ද? කහිනවද? ඔබ දකින දේ කියන්න.']},
+  {q:'What is his temperature?', qs:'එයාගේ උෂ්ණත්වය කීයද?', a:'His temperature is one hundred and one degrees. I checked it ten minutes ago.', as:'එයාගේ උෂ්ණත්වය ඩිග්‍රි එකසිය එකයි. මම විනාඩි දහයකට කලින් බැලුවා.', k:['temperature','degrees','checked'],
+   good:['Okay, that is a small fever.','හරි, ඒක පොඩි උණක්.'], more:['Did you check it with the thermometer? What did it say?','ඔබ උෂ්ණත්වමානයෙන් බැලුවද? ඒකේ මොකක්ද පෙන්නුවේ?']},
+  {q:'When did it start?', qs:'ඒක පටන් ගත්තේ කවදද?', a:'It started this morning, after breakfast.', as:'ඒක පටන් ගත්තේ අද උදේ, උදේ කෑමෙන් පස්සේ.', k:['started','morning'],
+   good:['Thank you.','ස්තූතියි.'], more:['Was it today or yesterday? In the morning, or at night?','ඒ අද ද ඊයේ ද? උදේ ද රෑ ද?']},
+  {q:'Is he eating and drinking?', qs:'එයා කනවද බොනවද?', a:'He is drinking water, but he is not eating much.', as:'එයා වතුර බොනවා, ඒත් වැඩිය කන්නේ නෑ.', k:['drinking','water','eating'],
+   good:['Good. Water is the most important thing.','හොඳයි. වතුර තමයි වැදගත්ම දේ.'], more:['Is he drinking water? Is he eating food?','එයා වතුර බොනවද? කෑම කනවද?']},
+  {q:'Does he have any allergies?', qs:'එයාට කිසියම් අසාත්මිකතාවක් තියෙනවද?', a:'He is allergic to peanuts. He has no other allergies.', as:'එයාට රටකජු අසාත්මිකයි. වෙන අසාත්මිකතා නෑ.', k:['allergic','peanuts'],
+   good:['Thank you. Give him lots of water and rest, and call me if the fever goes up.','ස්තූතියි. එයාට වතුර ගොඩක් දීලා විවේක ගන්න දෙන්න, උණ වැඩි වුණොත් මට කතා කරන්න.'], more:['Is there any food or medicine he cannot have?','එයාට දෙන්න බැරි කෑමක් හරි බෙහෙතක් හරි තියෙනවද?']}
+  ]},
+{ id:'c4', who:'david', t:'Report to David', ts:'ඩේවිඩ්ට දවසේ වාර්තාව',
+  tip:['Parents love a short report: food, nap, fun, and any problems.','දෙමව්පියෝ කෙටි වාර්තාවකට කැමතියි: කෑම, නින්ද, විනෝදය, සහ ප්‍රශ්න තිබුණොත් ඒවා.'],
+  hi:["Hi {name}! I'm still at work. How was the day?",'හායි {name}! මම තාම වැඩ. අද දවස කොහොමද?'],
+  bye:['Have a good evening. See you tomorrow!','සුබ සන්ධ්‍යාවක්. හෙට හමුවෙමු!'],
+  turns:[
+  {q:'How were the kids today?', qs:'අද ළමයි කොහොමද හිටියේ?', a:'They were very good today. We played in the park and they were happy.', as:'අද එයාලා හරිම හොඳට හිටියා. අපි පාක් එකේ සෙල්ලම් කළා, එයාලා සතුටින් හිටියා.', k:['good','played','happy'],
+   good:['That is great to hear!','ඒක අහන්න හරිම සතුටුයි!'], more:['Tell me a little more. What did you do together?','තව ටිකක් කියන්න. ඔයාලා එකට මොනවද කළේ?']},
+  {q:'What did they eat?', qs:'එයාලා මොනවද කෑවේ?', a:'They ate rice and chicken for lunch, and fruit for a snack.', as:'එයාලා දවල්ට බත් සහ චිකන් කෑවා, කෑම අතරට පලතුරු කෑවා.', k:['lunch','snack','fruit'],
+   good:['Good, a healthy day.','හොඳයි, සෞඛ්‍ය සම්පන්න දවසක්.'], more:['What did they have for lunch?','එයාලා දවල්ට මොනවද කෑවේ?']},
+  {q:'Did Max take a nap?', qs:'මැක්ස් නිදාගත්තද?', a:'Yes, Max slept for two hours after lunch.', as:'ඔව්, මැක්ස් දවල් කෑමෙන් පස්සේ පැය දෙකක් නිදාගත්තා.', k:['yes','slept','hours'],
+   good:['Wonderful, he needed that.','නියමයි, එයාට ඒක ඕන වුණා.'], more:['Did he sleep? For how long?','එයා නිදාගත්තද? කොච්චර වෙලා?']},
+  {q:'Were there any problems?', qs:'මොනවා හරි ප්‍රශ්න තිබුණද?', a:'Only a small one. Lily fell down in the park, but I cleaned her knee and she is fine now.', as:'පොඩි එකක් විතරයි. ලිලී පාක් එකේ වැටුණා, ඒත් මම එයාගේ දණහිස පිරිසිදු කළා, දැන් එයා හොඳින්.', k:['fell','cleaned','fine'],
+   good:['Thank you for telling me. You did the right thing.','මට කිව්වට ස්තූතියි. ඔයා හරි දේ කළා.'], more:['It is okay to tell me. Did anything happen?','මට කියන එක කමක් නෑ. මොනවා හරි වුණාද?']},
+  {q:'Can you come at eight tomorrow morning?', qs:'ඔයාට හෙට උදේ අටට එන්න පුළුවන්ද?', a:"Yes, I can come at eight o'clock tomorrow. See you then.", as:'ඔව්, මට හෙට අටට එන්න පුළුවන්. එතකොට හමුවෙමු.', k:['yes','come','tomorrow'],
+   good:['Perfect. Thank you for today, {name}!','හොඳයි. අදට ස්තූතියි {name}!'], more:['Sorry, can you come tomorrow? At what time?','සමාවෙන්න, ඔයාට හෙට එන්න පුළුවන්ද? කීයටද?']}
+  ]}
+];
 /* PURE:END */
 
 /* ---------- Look and game rules ---------- */

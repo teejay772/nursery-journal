@@ -46,3 +46,23 @@ test('a perfect call earns a bonus', () => {
   assert.equal(callXp(4), 15);
   assert.equal(callXp(0), 15);
 });
+
+test('CALLS shape: five calls, right callers, complete turns, answerable', () => {
+  const { CALLS } = pure;
+  assert.ok(Array.isArray(CALLS), 'CALLS is defined');
+  assert.equal(CALLS.length, 5);
+  assert.deepEqual(CALLS.map(c => c.id), ['c0', 'c1', 'c2', 'c3', 'c4']);
+  assert.deepEqual(CALLS.map(c => c.who), ['sarah', 'lily', 'rivera', 'patel', 'david']);
+  for (const c of CALLS) {
+    for (const f of ['t', 'ts']) assert.ok(c[f], `${c.id} ${f}`);
+    for (const f of ['tip', 'hi', 'bye']) assert.ok(c[f]?.[0] && c[f]?.[1], `${c.id} ${f}`);
+    assert.ok(c.turns.length >= 4 && c.turns.length <= 6, `${c.id} has 4-6 turns`);
+    c.turns.forEach((t, n) => {
+      const at = `${c.id} turn ${n + 1}`;
+      for (const f of ['q', 'qs', 'a', 'as']) assert.ok(t[f], `${at} ${f}`);
+      assert.ok(t.good?.[0] && t.good?.[1] && t.more?.[0] && t.more?.[1], `${at} good/more`);
+      assert.ok(t.k.length >= 1 && t.k.length <= 4, `${at} has 1-4 key words`);
+      assert.equal(gradeSpoken(t.a.split('{name}').join('Avishka'), t.k).good, true, `${at}: the example answer passes its own grading`);
+    });
+  }
+});
