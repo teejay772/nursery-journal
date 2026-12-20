@@ -66,3 +66,10 @@ test('CALLS shape: five calls, right callers, complete turns, answerable', () =>
     });
   }
 });
+
+test('the mic unlocks even if the voice never says it finished', () => {
+  const { speakTimeout } = pure;
+  assert.equal(typeof speakTimeout, 'function', 'speakTimeout is defined');
+  assert.equal(speakTimeout(''), 1000);
+  assert.equal(speakTimeout('Hello!'), 1420);
+});

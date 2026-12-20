@@ -415,6 +415,8 @@ function gradeSpoken(text, k) {
 /* Stars for a call: share of good turns, out of 5. XP: 15, or 20 for a perfect call. */
 const callStars = (good, turns) => turns ? Math.round(5 * good / turns) : 0;
 const callXp = stars => stars === 5 ? 20 : 15;
+/* How long to wait for the caller's voice before opening the mic anyway (some phones never say they finished). */
+const speakTimeout = text => 1000 + 70 * String(text).length;
 
 /* ======================================================================
    VIDEO CALLS (Part 3)
@@ -576,18 +578,43 @@ function pickVoice() {
   return (voice = us.find(v => FEMALE.test(v.name)) || us[0] || null);
 }
 if (canSpeak) speechSynthesis.addEventListener?.('voiceschanged', () => { voice = null; });
-function speak(text, rate, who) {
-  if (!canSpeak) return;
+/* onDone (optional) runs once: when the voice finishes, fails, or after speakTimeout, whichever is first. */
+function speak(text, rate, who, onDone) {
+  let fired = false;
+  const done = () => { if (fired || !onDone) return; fired = true; onDone(); };
+  if (!canSpeak) return done();
+  if (onDone) setTimeout(done, speakTimeout(text) / (rate || BASE_RATE));
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text.replace(/_+/g, '...'));
+    u.onend = done; u.onerror = done;
     const v = pickVoice();
     if (v) u.voice = v;
     u.lang = 'en-US';
     u.pitch = Math.min(2, (v && FEMALE.test(v.name) ? BASE_PITCH : BASE_PITCH + 0.15) * (CAST[who]?.p || 1));
     u.rate = rate || BASE_RATE;
     speechSynthesis.speak(u);
-  } catch {}
+  } catch { done(); }
+}
+
+/* ---------- Listening: the phone's speech recognition (one phrase per tap) ----------
+   onWords(text) while she speaks, onDone(text) when she stops ('' if nothing was heard),
+   onFail(code) when there is no recognition ('none') or it is blocked ('not-allowed', 'network', ...). */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const canListen = !!SR;
+function listen({ onWords, onDone, onFail }) {
+  if (!SR) { onFail('none'); return { stop() {} }; }
+  let r, text = '', over = false;
+  try {
+    if (canSpeak) speechSynthesis.cancel();
+    r = new SR();
+    r.lang = 'en-US'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    r.onresult = ev => { text = Array.from(ev.results, x => x[0].transcript).join(' '); onWords?.(text); };
+    r.onerror = ev => { if (over || ev.error === 'no-speech' || ev.error === 'aborted') return; over = true; onFail(ev.error); };
+    r.onend = () => { if (over) return; over = true; onDone(text.trim()); };
+    r.start();
+  } catch { over = true; onFail('start'); }
+  return { stop() { try { r?.stop(); } catch {} } };
 }
 let ac;
 function ding(ok) {
