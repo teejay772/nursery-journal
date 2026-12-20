@@ -389,6 +389,34 @@ function feedbackFor(answer, q) {
   return { ok: false, en: 'Nice try! Try to use: ' + missed.join(', '), si: 'හොඳ උත්සාහයක්! මේ වචන පාවිච්චි කරන්න: ' + missed.join(', ') };
 }
 
+/* PURE:START */
+/* Video calls: nothing below needs the page or the browser; tests/calls.test.mjs loads this part. */
+/* ======================================================================
+   GRADING A SPOKEN ANSWER
+   Speech recognition mishears, so this is gentler than feedbackFor:
+   a heard word matches a key word if it is the same, or (for key words of
+   5+ letters) starts with its first 5 letters: "bakery" counts for "baker".
+   A key of several words counts as a phrase, or when 2/3 of its words match.
+   Good = 3+ words and at least half the key words (minimum one).
+   ====================================================================== */
+function gradeSpoken(text, k) {
+  const heard = String(text).toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
+  if (!heard.length) return { empty: true };
+  const flat = ' ' + heard.join(' ') + ' ';
+  const hit = kw => heard.some(h => h === kw || (kw.length >= 5 && h.startsWith(kw.slice(0, 5))));
+  const has = key => {
+    const kws = key.toLowerCase().split(/\s+/).filter(Boolean);
+    if (kws.length === 1) return hit(kws[0]);
+    return flat.includes(' ' + kws.join(' ') + ' ') || kws.filter(hit).length >= Math.ceil(kws.length * 2 / 3);
+  };
+  const used = k.filter(has), missed = k.filter(x => !used.includes(x));
+  return { good: heard.length >= 3 && used.length >= Math.max(1, Math.ceil(k.length / 2)), used, missed, words: heard.length };
+}
+/* Stars for a call: share of good turns, out of 5. XP: 15, or 20 for a perfect call. */
+const callStars = (good, turns) => turns ? Math.round(5 * good / turns) : 0;
+const callXp = stars => stars === 5 ? 20 : 15;
+/* PURE:END */
+
 /* ---------- Look and game rules ---------- */
 const UC = [['#7c4dff','#5a2fd6'],['#ff4fa3','#d6337f'],['#2f80ff','#1f5fcc'],['#ff7a2f','#cf5a14'],['#12b3a0','#0b8a7a'],
             ['#e64f8f','#b8336c'],['#3d6bff','#2a4fc4'],['#f08a00','#bf6c00'],['#9b5cff','#7638e0'],['#0aa3c2','#077f98']];
