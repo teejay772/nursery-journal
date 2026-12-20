@@ -1,5 +1,5 @@
 // Tests for the video-call helpers in index.html (the code between the PURE markers).
-// Run: node --test interview-practice/tests/
+// Run: node --test "interview-practice/tests/*.test.mjs"
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = html.indexOf('/* PURE:START */'), b = html.indexOf('/* PURE:END */');
 if (a < 0 || b < 0) throw new Error('PURE markers not found in index.html');
-const pure = new Function(html.slice(a, b) + '; return { gradeSpoken, callStars, callXp, ' +
+const pure = new Function(html.slice(a, b) + '; return { gradeSpoken, callStars, callXp, gradeTurn: typeof gradeTurn === "undefined" ? undefined : gradeTurn, ' +
   "CALLS: typeof CALLS === 'undefined' ? undefined : CALLS, speakTimeout: typeof speakTimeout === 'undefined' ? undefined : speakTimeout };")();
 const { gradeSpoken, callStars, callXp } = pure;
 
@@ -72,4 +72,31 @@ test('the mic unlocks even if the voice never says it finished', () => {
   assert.equal(typeof speakTimeout, 'function', 'speakTimeout is defined');
   assert.equal(speakTimeout(''), 1000);
   assert.equal(speakTimeout('Hello!'), 1420);
+});
+
+/* ---- final review fixes ---- */
+test('normal word forms count for short key words', () => {
+  assert.equal(gradeSpoken('I would be playing with them and reading books', ['play', 'read', 'food', 'park']).good, true);
+  assert.equal(gradeSpoken('I will hug her and talking with her', ['thank you', 'hug', 'talk']).good, true);
+  assert.equal(gradeSpoken('Yeah I can hear you', ['yes', 'hear', 'thank you']).good, true);
+  assert.deepEqual(gradeSpoken('I will call them now', ['call the parents']).used, []); // "them" is still not "the"
+});
+
+test('any question counts on an "any questions?" turn', () => {
+  const { gradeTurn } = pure;
+  assert.equal(typeof gradeTurn, 'function', 'gradeTurn is defined');
+  const ask = { k: ['what time', 'start', 'children'], ask: true };
+  assert.equal(gradeTurn('Yes what are the working hours', ask).good, true);
+  assert.equal(gradeTurn('Yes how old are the children', ask).good, true);
+  assert.equal(gradeTurn('No I am fine', ask).good, false);
+  assert.equal(gradeTurn('', ask).empty, true);
+});
+
+test('another good way of answering counts too', () => {
+  const { gradeTurn, CALLS } = pure;
+  const problems = CALLS[4].turns[3], candy = CALLS[1].turns[2];
+  assert.equal(gradeTurn('No problems, everything was fine', problems).good, true);
+  assert.equal(gradeTurn('Lily fell down but I cleaned her knee and she is fine', problems).good, true);
+  assert.equal(gradeTurn('No candy, Lily. You can have an apple.', candy).good, true);
+  assert.equal(gradeTurn('Yes here is some candy', candy).good, false);
 });

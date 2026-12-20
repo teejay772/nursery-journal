@@ -452,16 +452,17 @@ function feedbackFor(answer, q) {
 /* ======================================================================
    GRADING A SPOKEN ANSWER
    Speech recognition mishears, so this is gentler than feedbackFor:
-   a heard word matches a key word if it is the same, or (for key words of
-   5+ letters) starts with its first 5 letters: "bakery" counts for "baker".
+   a heard word matches a key word if it is the same, starts with it (keys of 4+
+   letters: "playing" counts for "play"), or for keys of 5+ letters starts with
+   their first 5 letters ("bakery" counts for "baker"). "yeah", "yep" count as "yes".
    A key of several words counts as a phrase, or when 2/3 of its words match.
    Good = 3+ words and at least half the key words (minimum one).
    ====================================================================== */
 function gradeSpoken(text, k) {
-  const heard = String(text).toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
+  const heard = String(text).toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean).map(w => SAME[w] || w);
   if (!heard.length) return { empty: true };
   const flat = ' ' + heard.join(' ') + ' ';
-  const hit = kw => heard.some(h => h === kw || (kw.length >= 5 && h.startsWith(kw.slice(0, 5))));
+  const hit = kw => heard.some(h => h === kw || (kw.length >= 4 && h.startsWith(kw)) || (kw.length >= 5 && h.startsWith(kw.slice(0, 5))));
   const has = key => {
     const kws = key.toLowerCase().split(/\s+/).filter(Boolean);
     if (kws.length === 1) return hit(kws[0]);
@@ -469,6 +470,22 @@ function gradeSpoken(text, k) {
   };
   const used = k.filter(has), missed = k.filter(x => !used.includes(x));
   return { good: heard.length >= 3 && used.length >= Math.max(1, Math.ceil(k.length / 2)), used, missed, words: heard.length };
+}
+const SAME = { yeah: 'yes', yep: 'yes', yup: 'yes', ya: 'yes', okay: 'ok' };
+/* A whole turn: its key words, or any of its other good ways of answering (alt),
+   and on an "any questions?" turn (ask) any real question of 3+ words. */
+const QWORDS = ['what','when','where','why','how','who','which','whose','do','does','did','can','could','is','are','will','would','may','should'];
+const FILLERS = ['yes','no','ok','um','uh','so','well','sure','and','oh'];
+function gradeTurn(text, t) {
+  const g = gradeSpoken(text, t.k);
+  if (g.empty || g.good) return g;
+  for (const k of t.alt || []) { const g2 = gradeSpoken(text, k); if (g2.good) return g2; }
+  if (t.ask && g.words >= 3) {
+    const w = String(text).toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(Boolean).map(x => SAME[x] || x);
+    const first = w.find(x => !FILLERS.includes(x));
+    if (String(text).includes('?') || QWORDS.includes(first)) return { ...g, good: true };
+  }
+  return g;
 }
 /* Stars for a call: share of good turns, out of 5. XP: 15, or 20 for a perfect call. */
 const callStars = (good, turns) => turns ? Math.round(5 * good / turns) : 0;
@@ -480,7 +497,8 @@ const speakTimeout = text => 1000 + 70 * String(text).length;
    VIDEO CALLS (Part 3)
    Each call: id, who calls, t title, ts Sinhala title, tip, hi (first words), bye (last words).
    Each turn: q the caller's question, qs Sinhala, a an example answer, as Sinhala,
-   k key words (no numbers: the phone writes "12", not "twelve"),
+   k key words (no numbers: the phone writes "12", not "twelve"), alt other good key-word sets,
+   ask: any real question is a good answer,
    good what the caller says to a good answer, more the follow-up after a weak one.
    Everything about her comes from the "About you" unit. {name} becomes her name.
    ====================================================================== */
@@ -498,7 +516,7 @@ const CALLS = [
    good:['That is wonderful to hear.','ඒක අහන්න හරිම සතුටුයි.'], more:['And what kind of person are you with children?','ළමයින් එක්ක ඔබ කොහොම කෙනෙක්ද?']},
   {q:'Our kids are five and two. What would you do with them on a normal day?', qs:'අපේ ළමයින්ට අවුරුදු පහයි දෙකයි. සාමාන්‍ය දවසක ඔබ එයාලා එක්ක මොනවද කරන්නේ?', a:'I would play with them, read stories, cook healthy food and take them to the park.', as:'මම එයාලා එක්ක සෙල්ලම් කරලා, කතා කියවලා, සෞඛ්‍ය සම්පන්න කෑම උයලා, එයාලව පාක් එකට එක්කන් යනවා.', k:['play','read','food','park'],
    good:['They would love that!','එයාලා ඒකට ගොඩක් කැමති වෙයි!'], more:['Can you give me some ideas? Games, food, going outside?','අදහස් කීපයක් කියන්න පුළුවන්ද? සෙල්ලම්, කෑම, එළියට යන එක?']},
-  {q:'Do you have any questions for me?', qs:'ඔබට මගෙන් අහන්න ප්‍රශ්න තියෙනවද?', a:'Yes. What time does the work start, and what do the children like to eat?', as:'ඔව්. වැඩ පටන් ගන්නේ කීයටද, ළමයි කන්න කැමති මොනවද?', k:['what time','start','children'],
+  {q:'Do you have any questions for me?', qs:'ඔබට මගෙන් අහන්න ප්‍රශ්න තියෙනවද?', a:'Yes. What time does the work start, and what do the children like to eat?', as:'ඔව්. වැඩ පටන් ගන්නේ කීයටද, ළමයි කන්න කැමති මොනවද?', k:['what time','start','children'], ask:true,
    good:['Good questions! We start at eight, and they love pasta.','හොඳ ප්‍රශ්න! අපි අටට පටන් ගන්නවා, එයාලා පාස්තාවලට ගොඩක් කැමතියි.'], more:['You can ask me about the hours, or about the children.','ඔබට වැඩ කරන වෙලාව ගැන හරි ළමයි ගැන හරි අහන්න පුළුවන්.']}
   ]},
 { id:'c1', who:'lily', t:'First day with Lily', ts:'ලිලී එක්ක පළමු දවස',
@@ -510,7 +528,7 @@ const CALLS = [
    good:["Yay! That's a pretty name!",'යේ! ලස්සන නමක්!'], more:['What? Tell me your name!','මොකක්? ඔයාගේ නම කියන්නකෝ!']},
   {q:'Do you want to play with me?', qs:'ඔයා මාත් එක්ක සෙල්ලම් කරන්න කැමතිද?', a:'Yes, I love to play! Do you want to play with blocks or draw a picture?', as:'ඔව්, මම සෙල්ලම් කරන්න ගොඩක් කැමතියි! ඔයා බ්ලොක්ස් එක්ක සෙල්ලම් කරන්නද, චිත්‍රයක් අඳින්නද කැමති?', k:['yes','play','draw'],
    good:["Let's draw a cat!",'අපි පූසෙක්ව අඳිමු!'], more:['What can we play?','අපිට මොනවද සෙල්ලම් කරන්න පුළුවන්?']},
-  {q:"I'm hungry! Can I have candy?", qs:'මට බඩගිනියි! මට ටොෆි කන්න පුළුවන්ද?', a:"Not now, Lily. Let's eat a healthy snack first, like an apple or a banana.", as:'දැන් නෙවෙයි ලිලී. අපි මුලින්ම සෞඛ්‍ය සම්පන්න කෑමක් කමු, ඇපල් එකක් හරි කෙසෙල් ගෙඩියක් හරි වගේ.', k:['not now','healthy','snack'],
+  {q:"I'm hungry! Can I have candy?", qs:'මට බඩගිනියි! මට ටොෆි කන්න පුළුවන්ද?', a:"Not now, Lily. Let's eat a healthy snack first, like an apple or a banana.", as:'දැන් නෙවෙයි ලිලී. අපි මුලින්ම සෞඛ්‍ය සම්පන්න කෑමක් කමු, ඇපල් එකක් හරි කෙසෙල් ගෙඩියක් හරි වගේ.', k:['not now','healthy','snack'], alt:[['no candy','apple','banana','fruit']],
    good:['Okay... can I have the apple?','හරි... මට ඇපල් එක දෙන්න පුළුවන්ද?'], more:['Please? Just one candy? What can I eat?','අනේ? එක ටොෆියක් විතරයි? මට මොනවද කන්න පුළුවන්?']},
   {q:"I don't want to take a nap!", qs:'මට නිදාගන්න ඕන නෑ!', a:"I know, but your body needs rest. Let's read a story together, and then you can sleep.", as:'මම දන්නවා, ඒත් ඔයාගේ ඇඟට විවේකය ඕන. අපි එකට කතාවක් කියවමු, ඊට පස්සේ ඔයාට නිදාගන්න පුළුවන්.', k:['rest','story','sleep'],
    good:['Okay. Can you read the bunny story?','හරි. හාවාගේ කතාව කියවන්න පුළුවන්ද?'], more:['But why do I have to sleep?','ඒත් මම නිදාගන්න ඕන ඇයි?']},
@@ -530,7 +548,7 @@ const CALLS = [
    good:["Thank you, that's very kind.",'ස්තූතියි, ඒක හරිම කාරුණිකයි.'], more:['What can you do about her lunch?','එයාගේ දවල් කෑම ගැන ඔබට මොනවද කරන්න පුළුවන්?']},
   {q:'Lily was a little sad today. She missed her mom.', qs:'අද ලිලී ටිකක් දුකෙන් හිටියා. එයාට අම්මව මතක් වුණා.', a:'Thank you for telling me. I will give her a big hug and talk with her after school.', as:'මට කිව්වට ස්තූතියි. මම එයාව තදින් බදාගෙන, පාසලෙන් පස්සේ එයා එක්ක කතා කරන්නම්.', k:['thank you','hug','talk'],
    good:['That will help her a lot.','ඒක එයාට ගොඩක් උදව් වෙයි.'], more:['How can you help her feel better?','එයාට හොඳ හිතක් ඇති කරන්න ඔබට කොහොමද උදව් කරන්න පුළුවන්?']},
-  {q:'Do you have any questions for me?', qs:'ඔබට මගෙන් අහන්න ප්‍රශ්න තියෙනවද?', a:'Yes. Does Lily need anything for school tomorrow?', as:'ඔව්. හෙට පාසලට ලිලීට මොනවා හරි ඕනද?', k:['yes','need','tomorrow'],
+  {q:'Do you have any questions for me?', qs:'ඔබට මගෙන් අහන්න ප්‍රශ්න තියෙනවද?', a:'Yes. Does Lily need anything for school tomorrow?', as:'ඔව්. හෙට පාසලට ලිලීට මොනවා හරි ඕනද?', k:['yes','need','tomorrow'], ask:true,
    good:['Yes, please bring her library book. Thank you!','ඔව්, කරුණාකරලා එයාගේ පුස්තකාල පොත ගෙනෙන්න. ස්තූතියි!'], more:['You can ask me about tomorrow, or about her class.','ඔබට හෙට ගැන හරි එයාගේ පන්තිය ගැන හරි අහන්න පුළුවන්.']}
   ]},
 { id:'c3', who:'patel', t:'Max is sick', ts:'මැක්ස්ට අසනීපයි',
@@ -560,7 +578,7 @@ const CALLS = [
    good:['Good, a healthy day.','හොඳයි, සෞඛ්‍ය සම්පන්න දවසක්.'], more:['What did they have for lunch?','එයාලා දවල්ට මොනවද කෑවේ?']},
   {q:'Did Max take a nap?', qs:'මැක්ස් නිදාගත්තද?', a:'Yes, Max slept for two hours after lunch.', as:'ඔව්, මැක්ස් දවල් කෑමෙන් පස්සේ පැය දෙකක් නිදාගත්තා.', k:['yes','slept','hours'],
    good:['Wonderful, he needed that.','නියමයි, එයාට ඒක ඕන වුණා.'], more:['Did he sleep? For how long?','එයා නිදාගත්තද? කොච්චර වෙලා?']},
-  {q:'Were there any problems?', qs:'මොනවා හරි ප්‍රශ්න තිබුණද?', a:'Only a small one. Lily fell down in the park, but I cleaned her knee and she is fine now.', as:'පොඩි එකක් විතරයි. ලිලී පාක් එකේ වැටුණා, ඒත් මම එයාගේ දණහිස පිරිසිදු කළා, දැන් එයා හොඳින්.', k:['fell','cleaned','fine'],
+  {q:'Were there any problems?', qs:'මොනවා හරි ප්‍රශ්න තිබුණද?', a:'Only a small one. Lily fell down in the park, but I cleaned her knee and she is fine now.', as:'පොඩි එකක් විතරයි. ලිලී පාක් එකේ වැටුණා, ඒත් මම එයාගේ දණහිස පිරිසිදු කළා, දැන් එයා හොඳින්.', k:['fell','cleaned','fine'], alt:[['no problems','fine','everything']],
    good:['Thank you for telling me. You did the right thing.','මට කිව්වට ස්තූතියි. ඔයා හරි දේ කළා.'], more:['It is okay to tell me. Did anything happen?','මට කියන එක කමක් නෑ. මොනවා හරි වුණාද?']},
   {q:'Can you come at eight tomorrow morning?', qs:'ඔයාට හෙට උදේ අටට එන්න පුළුවන්ද?', a:"Yes, I can come at eight o'clock tomorrow. See you then.", as:'ඔව්, මට හෙට අටට එන්න පුළුවන්. එතකොට හමුවෙමු.', k:['yes','come','tomorrow'],
    good:['Perfect. Thank you for today, {name}!','හොඳයි. අදට ස්තූතියි {name}!'], more:['Sorry, can you come tomorrow? At what time?','සමාවෙන්න, ඔයාට හෙට එන්න පුළුවන්ද? කීයටද?']}
@@ -678,7 +696,8 @@ function listen({ onWords, onDone, onFail }) {
     r.onend = () => { if (over) return; over = true; onDone(text.trim()); };
     r.start();
   } catch { over = true; onFail('start'); }
-  return { stop() { try { r?.stop(); } catch {} } };
+  /* some phones never report the end: 2 s after stop(), finish with what was heard */
+  return { stop() { try { r?.stop(); } catch {} setTimeout(() => { if (over) return; over = true; onDone(text.trim()); }, 2000); } };
 }
 let ac;
 function ding(ok) {
@@ -1088,13 +1107,13 @@ function micTap() {
   if (c.phase === 'hear') return rec?.stop();
   c.phase = 'hear'; c.heard = ''; c.note = ''; renderCall();
   rec = listen({
-    onWords: t => { if (S.call !== c) return; c.heard = t; const y = $('cheard'); if (y) y.textContent = t; },
-    onDone: t => { if (S.call === c) gotAnswer(t); },
-    onFail: code => { if (S.call !== c) return; c.typing = true; c.phase = 'mine'; c.note = BLOCKED[code] ? 'blocked' : 'failed'; renderCall(); }
+    onWords: t => { if (S.call !== c || c.phase !== 'hear') return; c.heard = t; const y = $('cheard'); if (y) y.textContent = t; },
+    onDone: t => { if (S.call === c && c.phase === 'hear') gotAnswer(t); },
+    onFail: code => { if (S.call !== c || c.phase !== 'hear') return; c.typing = true; c.phase = 'mine'; c.note = BLOCKED[code] ? 'blocked' : 'failed'; renderCall(); }
   });
 }
 function gotAnswer(text) {
-  const c = S.call, t = turnOf(), g = gradeSpoken(text, t.k);
+  const c = S.call, t = turnOf(), g = gradeTurn(text, t);
   if (g.empty) { c.phase = 'talk'; return callSay(HEARD_NOTHING, () => { c.phase = 'mine'; renderCall(); }); }
   c.heard = text.trim(); c.typed = '';
   c.said[c.i] = c.tries ? c.said[c.i] + ' / ' + c.heard : c.heard;
@@ -1178,7 +1197,8 @@ function renderCall() {
   const t = turnOf(), n = call.turns.length;
   const dots = call.turns.map((_, k) => `<i class="${k === c.i ? 'now' : c.good[k] ? 'ok' : c.good[k] === false ? 'no' : ''}"></i>`).join('');
   const you = (c.phase === 'hear' || c.heard) ? `<div class="cyou"><small>You${c.phase === 'hear' ? ' · listening…' : ''}</small><span id="cheard">${esc(c.heard)}</span></div>` : '';
-  const help = c.help ? `<div class="cfb" style="border-left-color:var(--pur)"><div style="flex:1"><h3>You can say:</h3><p class="ex">${esc(t.a)}</p>${si(t.as)}</div>${spk(t.a, 'sm')}</div>` : '';
+  const live = c.phase !== 'hear'; /* no speaker buttons while the mic is open */
+  const help = c.help ? `<div class="cfb" style="border-left-color:var(--pur)"><div style="flex:1"><h3>You can say:</h3><p class="ex">${esc(t.a)}</p>${si(t.as)}</div>${live ? spk(t.a, 'sm') : ''}</div>` : '';
   const note = c.note ? `<p class="note">${c.note === 'blocked'
       ? 'The microphone is blocked, so type your answer. You can allow the microphone in your phone settings.' + (showSi ? '<br><span class="si">මයික්‍රෆෝනය අවහිර කරලා, ඒ නිසා පිළිතුර ටයිප් කරන්න. ඔබේ ෆෝන් එකේ settings වලින් මයික්‍රෆෝනයට අවසර දෙන්න පුළුවන්.</span>' : '')
       : 'The phone could not hear you, so type your answer this time.' + (showSi ? '<br><span class="si">ෆෝන් එකට ඔබව ඇහුණේ නෑ, ඒ නිසා මේ පාර පිළිතුර ටයිප් කරන්න.</span>' : '')}</p>` : '';
@@ -1190,12 +1210,13 @@ function renderCall() {
       <button class="btn" id="primary" data-act="send" ${c.typed.trim() ? '' : 'disabled'}>Send</button></div>`;
   else foot = `<button class="round mic ${c.phase === 'hear' ? 'on' : ''}" data-act="mic" ${c.phase === 'talk' ? 'disabled' : ''} aria-label="${c.phase === 'hear' ? 'Stop' : 'Speak'}">${IC.mic}</button>
       <span class="clab">${c.phase === 'talk' ? 'Listen…' : c.phase === 'hear' ? 'Listening… tap when you finish' : 'Tap and answer out loud'}${showSi ? `<br><span class="si">${c.phase === 'talk' ? 'අහගෙන ඉන්න…' : c.phase === 'hear' ? 'අහගෙන ඉන්නවා… ඉවර වුණාම ඔබන්න' : 'ඔබලා ශබ්ද නඟා පිළිතුරු දෙන්න'}</span>` : ''}</span>
-      ${c.phase === 'mine' ? `<div class="crow"><button class="cbtn" data-act="help">${IC.help}Help me</button><button class="cbtn" data-act="typing">${IC.kbd}Type instead</button></div>` : ''}`;
+      ${c.phase === 'mine' ? `<div class="crow"><button class="cbtn" data-act="help">${IC.help}Help me</button><button class="cbtn" data-act="typing">${IC.kbd}Type instead</button></div>`
+        : c.phase === 'hear' ? `<div class="crow"><button class="cbtn" data-act="typing">${IC.kbd}Type instead</button></div>` : ''}`;
   box.innerHTML = `<div class="call"><div class="ctop"><span class="who">${esc(who.n)}<small>${esc(call.t)} · ${c.i + 1} of ${n}</small></span>
       <span class="cdots" aria-hidden="true">${dots}</span><button class="hang" data-act="hang" aria-label="Hang up">${IC.hang}</button></div>
     <div class="cbody"><div class="cin">
       <div class="cface ${c.talking ? 'talk' : ''}">${face(call.who)}</div>
-      ${c.line ? `<div class="csub"><div>${esc(c.line[0])}${si(c.line[1])}</div>${spk(c.line[0], 'sm', call.who)}</div>` : ''}
+      ${c.line ? `<div class="csub"><div>${esc(c.line[0])}${si(c.line[1])}</div>${live ? spk(c.line[0], 'sm', call.who) : ''}</div>` : ''}
       ${you}${fbCard(c, t)}${help}${note}
     </div></div>
     <div class="cfoot">${foot}</div></div>`;
@@ -1213,7 +1234,7 @@ function render() {
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
   const a = b.dataset.act, v = b.dataset.v, s = S.les;
-  if (a === 'say') return speak(b.dataset.t, +b.dataset.r || 0, b.dataset.w);
+  if (a === 'say') { if (S.call?.phase === 'hear') return; return speak(b.dataset.t, +b.dataset.r || 0, b.dataset.w); } /* the mic would hear the app */
   if (a === 'si') { showSi = !showSi; save(); render(); renderCall(); return renderLesson(); }
   if (a === 'view') { S.view = v === 'home' || P.name ? v : 'welcome'; scrollTo(0, 0); return render(); }
   if (a === 'setname') { const n = $('nm').value.trim().slice(0, 30); if (!n) return $('nm').focus(); P.name = n; save(); applyName(); S.view = 'home'; return render(); }
@@ -1222,7 +1243,7 @@ document.addEventListener('click', ev => {
   if (a === 'hang' || a === 'cclose') return hangUp();
   if (a === 'mic') return micTap();
   if (a === 'help') { S.call.help = !S.call.help; return renderCall(); }
-  if (a === 'typing') { S.call.typing = !S.call.typing; S.call.note = ''; return renderCall(); }
+  if (a === 'typing') { const c = S.call; if (c.phase === 'hear') { c.phase = 'mine'; c.heard = ''; rec?.stop(); } c.typing = !c.typing; c.note = ''; return renderCall(); }
   if (a === 'send') { const t = S.call.typed; return gotAnswer(t); }
   if (a === 'next') return nextTurn();
   if (a === 'quit' || a === 'home') { S.les = null; renderLesson(); return render(); }
