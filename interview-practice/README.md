@@ -12,7 +12,8 @@ Live at: https://teejay772.github.io/nursery-journal/interview-practice/
 - **Android:** open the link in Chrome, tap the menu, then "Add to Home screen" or "Install app".
 
 It then opens full screen with its own icon and works without internet. Progress (XP, streak,
-finished lessons) is saved on that phone only.
+finished lessons) is saved on the phone, and each finished lesson is also sent as a row to the
+progress Google Sheet when `TRACK_URL` is set. Results wait on the phone until they can be sent.
 
 ## Files
 
@@ -22,3 +23,4 @@ finished lessons) is saved on that phone only.
 | `manifest.webmanifest` | Name, colors and icons for the home screen |
 | `sw.js` | Keeps the app working offline. Bump `CACHE` when `index.html` changes |
 | `icon-180.png`, `icon-192.png`, `icon-512.png` | App icons |
+| `progress-sheet.gs` | Google Apps Script that receives lesson results into a Google Sheet. Its web-app address goes in `TRACK_URL` at the top of the script in `index.html` |

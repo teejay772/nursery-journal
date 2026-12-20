@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nanny interview practice</title>
-<meta name="claude:search" content="A playful lesson game for practicing American English for nanny job interviews, with Sinhala help on every question, answer and word. You follow a path of short lessons: pick the meaning, match pairs, listen and tap, build answers from word tiles and say them out loud, earning XP, keeping a daily streak and losing hearts on mistakes. Bright purple, pink and blue language-learning app style, with a phrasebook and a mock interview.">
+<meta name="claude:search" content="A playful lesson game for practicing American English for a nanny job, with Sinhala help on every line and word. You follow a path of short lessons with a cast of characters (a mom, a dad, two kids, a teacher, a doctor and a coach cat): pick the meaning, match pairs, listen and tap, build replies from word tiles and say them out loud, earning XP, keeping a daily streak and losing hearts on mistakes. Part 1 prepares for the job interview, part 2 covers daily life as a nanny. Bright purple and pink language-learning app style with a progress page and phrasebook.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,7 +30,7 @@ body{background:var(--bg);color:var(--ink);font:700 17px/1.5 Nunito,system-ui,sa
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
 svg{width:22px;height:22px;flex:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:16px;min-height:44px;padding:8px 16px;background:none}
-button:focus-visible,textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 button:disabled{cursor:default}
 .btn{background:var(--c,var(--pur));color:#fff;box-shadow:0 4px 0 var(--cd,var(--purd));font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;padding:12px 22px;min-height:52px}
 .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--cd,var(--purd))}
@@ -38,29 +38,41 @@ button:disabled{cursor:default}
 .ghost{border:2px solid var(--line);box-shadow:0 3px 0 var(--line);background:var(--panel)}
 .wide{width:100%}
 /* top bar */
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:8px max(16px,env(safe-area-inset-left));display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:8px max(16px,env(safe-area-inset-left));display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .brand{font-family:Fredoka,sans-serif;font-weight:700;font-size:20px;color:var(--pur);margin-right:auto}
-.stat{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;min-height:40px}
+.stat{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;min-height:40px}
 .stat.fire{color:#ff6a2b}.stat.xp{color:var(--gold)}
 .stat b{color:var(--ink)}
 .small{font-size:15px;padding:6px 12px;min-height:40px}
+.small[aria-pressed=true]{background:var(--pur);color:#fff;border-color:var(--pur);box-shadow:0 3px 0 var(--purd)}
+/* characters */
+.av{display:inline-flex;flex-direction:column;align-items:center;gap:2px;flex:none;font-size:13px;color:var(--soft)}
+.av svg,.face{width:58px;height:58px;border-radius:50%}
+.cast{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.cast svg{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.8)}
+.kiki{width:64px;height:64px}
 /* hero */
 .hero{background:var(--pur);color:#fff;padding:clamp(24px,4vw,44px) max(16px,5vw)}
 .hero .in{max-width:720px;margin:0 auto;display:grid;gap:14px}
-.hero h1{font-size:clamp(32px,6vw,48px)}
+.hero h1{font-size:clamp(30px,6vw,46px)}
 .hero .si{opacity:.9;margin:0}
+.hi{display:flex;align-items:center;gap:12px}
+.hi .kiki{width:84px;height:84px}
+.say1{background:#fff;color:var(--ink);border-radius:18px;padding:10px 14px;font-size:16px;position:relative}
 .goal{background:rgba(255,255,255,.16);border-radius:18px;padding:12px 16px}
 .track{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
 .hero .track{background:rgba(255,255,255,.25)}
 .track i{display:block;height:100%;border-radius:7px;background:var(--gold)}
 .hero .btn{--c:#fff;--cd:#d8c9ff;color:var(--purd)}
 /* path */
-.path{max-width:720px;margin:0 auto;padding:24px 16px 60px}
-.unit{background:var(--c);color:#fff;border-radius:20px;padding:16px 18px;margin:28px 0 18px;box-shadow:0 4px 0 var(--cd)}
+.path{max-width:720px;margin:0 auto;padding:8px 16px 60px}
+.part{margin:34px 0 0;font-size:28px;color:var(--pur)}
+.part+.si{margin:2px 0 0;color:var(--soft)}
+.unit{background:var(--c);color:#fff;border-radius:20px;padding:16px 18px;margin:24px 0 18px;box-shadow:0 4px 0 var(--cd)}
 .unit h2{font-size:24px}
 .unit p{margin:4px 0 0;font-size:15px;font-weight:600}
 .nodes{display:grid;gap:18px;justify-items:center}
-.nrow{display:flex;align-items:center;gap:14px;transform:translateX(var(--x));}
+.nrow{display:flex;align-items:center;gap:14px;transform:translateX(var(--x))}
 .node{width:76px;height:76px;border-radius:50%;background:var(--line);color:var(--soft);box-shadow:0 6px 0 light-dark(#cbbff0,#2a2150);display:grid;place-items:center;position:relative}
 .node svg{width:34px;height:34px}
 .node.done,.node.next{background:var(--c);color:#fff;box-shadow:0 6px 0 var(--cd)}
@@ -79,9 +91,8 @@ button:disabled{cursor:default}
 .ins{font-size:clamp(24px,4vw,30px);margin:8px 0 2px}
 .ins+.si{margin:0 0 18px;color:var(--soft)}
 .prompt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}
-.bubble{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px 18px;font-size:20px;position:relative}
+.bubble{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px 18px;font-size:20px;flex:1 1 220px}
 .bubble .si{display:block;font-size:16px;color:var(--soft);margin-top:4px}
-.who{width:54px;height:54px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:15px;flex:none}
 .spk{width:52px;height:52px;border-radius:16px;background:var(--pur);color:#fff;box-shadow:0 4px 0 var(--purd);display:inline-grid;place-items:center;padding:0;flex:none}
 .spk.sm{width:44px;height:44px;border-radius:14px}
 .spk.slow{background:var(--pink);box-shadow:0 4px 0 #d6337f}
@@ -98,34 +109,51 @@ button:disabled{cursor:default}
 .bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .tile{background:var(--panel);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);padding:8px 14px;font-size:18px}
 .tile.used{visibility:hidden}
-textarea{width:100%;min-height:130px;font:600 17px/1.5 Nunito,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px}
+textarea,input[type=text]{width:100%;font:600 17px/1.5 Nunito,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px}
+textarea{min-height:130px}
 .lfoot{border-top:2px solid var(--line);padding:16px max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-bottom))}
 .lfoot.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
 .lfoot.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
-.fin{max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
-.fin .msg{flex:1 1 300px}
+.fin{max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+.fin .msg{flex:1 1 240px}
+.fin .kiki{width:58px;height:58px}
 .fin h3{font-size:24px}
 .fin p{margin:4px 0 0;color:var(--ink);font-weight:600}
 .lfoot.ok .btn{--c:var(--ok);--cd:#0b6e56}
 .lfoot.bad .btn{--c:var(--bad);--cd:#a91f3f}
-.end{text-align:center;display:grid;gap:14px;justify-items:center;padding-top:6vh}
-.end .medal{width:130px;height:130px;color:var(--gold)}
+.end{text-align:center;display:grid;gap:14px;justify-items:center;padding-top:5vh}
+.end .kiki{width:150px;height:150px}
 .tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:480px}
-.t3{border:2px solid var(--c);border-radius:16px;overflow:hidden}
+.t3{border:2px solid var(--c);border-radius:16px;overflow:hidden;text-align:center}
 .t3 small{display:block;background:var(--c);color:#fff;font-size:14px;padding:4px}
 .t3 b{display:block;font-family:Fredoka,sans-serif;font-size:26px;padding:8px;color:var(--c)}
-/* phrasebook */
-.pb{max-width:720px;margin:0 auto;padding:20px 16px 60px}
-.pb h2{font-size:24px;margin:26px 0 12px}
+/* pages */
+.pg{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+.pg h1{font-size:36px}
+.pg h2{font-size:24px;margin:28px 0 12px}
 .pq{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
 .pq .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.pq .who{font-size:14px;color:var(--soft)}
 .pq .a{color:var(--pur);margin-top:8px}
 .pq p{margin:2px 0 0;color:var(--soft)}
+.days{display:grid;gap:8px}
+.day{display:grid;grid-template-columns:44px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:15px}
+.day .track i{background:var(--pur)}
+.ulist{display:grid;gap:8px}
+.urow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:16px}
+.dots{display:flex;gap:6px}
+.dots i{width:16px;height:16px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--c)}
+.trick{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 14px;min-height:40px;font-size:15px}
+.welcome{max-width:520px;margin:0 auto;padding:6vh 16px 40px;display:grid;gap:16px;justify-items:center;text-align:center}
+.welcome .kiki{width:150px;height:150px}
+.note{font-size:14px;color:var(--soft);font-weight:600}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){
 .node.next::after{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.08);opacity:.2}}
-.end .medal{animation:pop .5s ease-out}
+.end .kiki,.welcome .kiki{animation:pop .5s ease-out}
 @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
 .track i{transition:width .3s}}
 </style>
@@ -136,85 +164,219 @@ textarea{width:100%;min-height:130px;font:600 17px/1.5 Nunito,sans-serif;color:v
   <span class="stat fire" id="st-streak"></span>
   <span class="stat xp" id="st-xp"></span>
   <button class="ghost small" id="sitog" data-act="si">Sinhala: on</button>
-  <button class="ghost small" id="booktog" data-act="book">Phrasebook</button>
+  <button class="ghost small" data-act="view" data-v="home" aria-pressed="true">Learn</button>
+  <button class="ghost small" data-act="view" data-v="prog" aria-pressed="false">Progress</button>
+  <button class="ghost small" data-act="view" data-v="book" aria-pressed="false">Phrases</button>
 </div>
 <div id="app"></div>
 <div id="lesson"></div>
 
 <script>
 {
-/* ---------- Content: every level, question, example answer and word ---------- */
-/* q: question, qs: Sinhala meaning, a: example answer, as: Sinhala meaning, k: key words a good answer uses */
-/* w: [English word, how to say it in Sinhala letters, Sinhala meaning] */
-const L = [
+/* ======================================================================
+   SETTINGS
+   TRACK_URL: the Google Sheet web-app address that receives lesson results.
+   Leave '' to keep results on the phone; they are sent once it is filled in.
+   ====================================================================== */
+const TRACK_URL = '';
+
+/* ======================================================================
+   CONTENT
+   Each unit: t title, ts Sinhala title, tip [English, Sinhala], qs lines, w words.
+   Each line: who (character), q what they say, qs Sinhala, a her reply, as Sinhala,
+   k key words a good reply uses. {name} becomes her name.
+   Words: [English, how to say it in Sinhala letters, Sinhala meaning]
+   ====================================================================== */
+const SRC = [
+/* ---------- Part 1: get the job ---------- */
 { t:'Hello', ts:'ආචාර කිරීම',
   tip:['Smile, look at the person, and speak slowly. Short answers are fine here.','හිනාවෙලා, කතා කරන කෙනා දිහා බලලා, හෙමින් කතා කරන්න. මෙතන කෙටි පිළිතුරු හොඳයි.'],
   qs:[
-  {q:'Hello! How are you?', qs:'ආයුබෝවන්! ඔබට කොහොමද?', a:"Hello! I'm fine, thank you. How are you?", as:'හෙලෝ! මම හොඳින්, ස්තූතියි. ඔබට කොහොමද?', k:['fine','thank you']},
-  {q:'What is your name?', qs:'ඔබේ නම මොකක්ද?', a:'My name is ____. You can call me ____.', as:'මගේ නම ____. ඔබට මට ____ කියලා කතා කරන්න පුළුවන්.', k:['my name is']},
-  {q:'Nice to meet you.', qs:'ඔබව හමුවීම සතුටක්.', a:'Nice to meet you too. Thank you for inviting me.', as:'ඔබව හමුවීමත් මට සතුටක්. මට ආරාධනා කළාට ස්තූතියි.', k:['nice to meet you','thank you']},
-  {q:'Where are you from?', qs:'ඔබ කොහෙන්ද?', a:'I am from Sri Lanka.', as:'මම ශ්‍රී ලංකාවෙන්.', k:['i am from']},
-  {q:'How old are you?', qs:'ඔබේ වයස කීයද?', a:'I am 20 years old.', as:'මට අවුරුදු 20යි.', k:['years old']},
-  {q:'Did you find our house easily?', qs:'අපේ ගෙදර ලේසියෙන් හොයාගත්තද?', a:'Yes, thank you. It was easy to find.', as:'ඔව්, ස්තූතියි. හොයාගන්න ලේසි වුණා.', k:['yes','easy']}
+  {who:'sarah', q:'Hello! How are you?', qs:'ආයුබෝවන්! ඔබට කොහොමද?', a:"Hello! I'm fine, thank you. How are you?", as:'හෙලෝ! මම හොඳින්, ස්තූතියි. ඔබට කොහොමද?', k:['fine','thank you']},
+  {who:'sarah', q:'What is your name?', qs:'ඔබේ නම මොකක්ද?', a:'My name is {name}. You can call me {name}.', as:'මගේ නම {name}. ඔබට මට {name} කියලා කතා කරන්න පුළුවන්.', k:['my name is']},
+  {who:'david', q:'Nice to meet you.', qs:'ඔබව හමුවීම සතුටක්.', a:'Nice to meet you too. Thank you for inviting me.', as:'ඔබව හමුවීමත් මට සතුටක්. මට ආරාධනා කළාට ස්තූතියි.', k:['nice to meet you','thank you']},
+  {who:'sarah', q:'Where are you from?', qs:'ඔබ කොහෙන්ද?', a:'I am from Sri Lanka.', as:'මම ශ්‍රී ලංකාවෙන්.', k:['i am from']},
+  {who:'david', q:'How old are you?', qs:'ඔබේ වයස කීයද?', a:'I am 20 years old.', as:'මට අවුරුදු 20යි.', k:['years old']},
+  {who:'sarah', q:'Did you find our house easily?', qs:'අපේ ගෙදර ලේසියෙන් හොයාගත්තද?', a:'Yes, thank you. It was easy to find.', as:'ඔව්, ස්තූතියි. හොයාගන්න ලේසි වුණා.', k:['yes','easy']}
   ],
   w:[['hello','හෙලෝ','ආයුබෝවන්'],['fine','ෆයින්','හොඳින්'],['thank you','තැන්ක් යූ','ස්තූතියි'],['name','නේම්','නම'],['meet','මීට්','හමුවෙනවා'],['from','ෆ්‍රම්','...ඉඳන් / ...වලින්'],['years old','යියර්ස් ඕල්ඩ්','වයස අවුරුදු'],['easy','ඊසි','ලේසි'],['invite','ඉන්වයිට්','ආරාධනා කරනවා'],['house','හවුස්','ගෙදර']]
 },
 { t:'About you', ts:'ඔබ ගැන',
-  tip:['Use the same order each time: name, age, where you are from, why you love children, your good qualities.','හැමවෙලේම එකම පිළිවෙළට කියන්න: නම, වයස, කොහෙන්ද, ළමයින්ට ආදරේ ඇයි, ඔබේ හොඳ ගුණ.'],
+  tip:['Use the same order each time: name, age, where you are from, your baking job, and why you love children.','හැමවෙලේම එකම පිළිවෙළට කියන්න: නම, වයස, කොහෙන්ද, ඔබේ බේකරි රැකියාව, ළමයින්ට ආදරේ ඇයි.'],
   qs:[
-  {q:'Tell me about yourself.', qs:'ඔබ ගැන මට කියන්න.', a:'My name is ____. I am 20 years old and I am from Sri Lanka. I love children. I am kind, patient and hard-working. I have helped look after the children in my family.', as:'මගේ නම ____. මට අවුරුදු 20යි, මම ශ්‍රී ලංකාවෙන්. මම ළමයින්ට ගොඩක් ආදරෙයි. මම කාරුණික, ඉවසිලිවන්ත, මහන්සි වී වැඩ කරන කෙනෙක්. මම මගේ පවුලේ ළමයින් බලාගන්න උදව් කරලා තියෙනවා.', k:['name','years old','children','patient']},
-  {q:'Tell me about your family.', qs:'ඔබේ පවුල ගැන කියන්න.', a:'I live with my parents. I have brothers and sisters. I often help take care of the small children in my family.', as:'මම මගේ දෙමව්පියන් එක්ක ජීවත් වෙනවා. මට සහෝදරයෝ සහ සහෝදරියෝ ඉන්නවා. මම නිතරම පවුලේ පොඩි ළමයින් බලාගන්න උදව් කරනවා.', k:['parents','family']},
-  {q:'Why do you want to be a nanny?', qs:'ඔබට නැනී කෙනෙක් වෙන්න ඕන ඇයි?', a:'Because I love children. I like to play with them, teach them, and keep them safe and happy.', as:'මොකද මම ළමයින්ට ආදරෙයි. මම එයාලා එක්ක සෙල්ලම් කරන්න, එයාලට උගන්වන්න, එයාලව ආරක්ෂිතව සහ සතුටින් තියන්න කැමතියි.', k:['love','children','safe']},
-  {q:'Do you have experience with children?', qs:'ඔබට ළමයින් බලාගැනීමේ පළපුරුද්දක් තියෙනවද?', a:'Yes. I looked after the young children in my family. I fed them, gave them baths and played with them.', as:'ඔව්. මම මගේ පවුලේ පොඩි ළමයින්ව බලාගත්තා. මම එයාලට කෑම කැව්වා, නෑවුවා, එයාලා එක්ක සෙල්ලම් කළා.', k:['yes','looked after','children']},
-  {q:'What are your strengths?', qs:'ඔබේ හොඳ ගුණාංග (ශක්තීන්) මොනවද?', a:'I am patient and calm. I am honest, and I am always on time.', as:'මම ඉවසීමෙන් සහ සන්සුන්ව ඉන්නවා. මම අවංකයි, හැමවෙලේම වෙලාවට එනවා.', k:['patient','honest','on time']},
-  {q:'What do you like to do in your free time?', qs:'නිදහස් වෙලාවට ඔබ මොනවද කරන්න කැමති?', a:'I like cooking, drawing and listening to music.', as:'මම උයන්න, චිත්‍ර අඳින්න සහ සංගීතය අහන්න කැමතියි.', k:['i like']}
+  {who:'sarah', q:'Tell me about yourself.', qs:'ඔබ ගැන මට කියන්න.', a:'My name is {name}. I am 20 years old and I am from Sri Lanka. I studied pastry and baking, and now I work as a baker. I love children, and I am kind, patient and hard-working.', as:'මගේ නම {name}. මට අවුරුදු 20යි, මම ශ්‍රී ලංකාවෙන්. මම පේස්ට්‍රි සහ බේකරි ඉගෙනගත්තා, දැන් මම බේකර් කෙනෙක් විදියට වැඩ කරනවා. මම ළමයින්ට ගොඩක් ආදරෙයි, මම කාරුණික, ඉවසිලිවන්ත, මහන්සි වී වැඩ කරන කෙනෙක්.', k:['name','years old','baker','children']},
+  {who:'david', q:'Tell me about your family.', qs:'ඔබේ පවුල ගැන කියන්න.', a:'I am the youngest of three sisters. My two older sisters live in Dubai. My parents are retired, and I live with my parents and my grandparents in Sri Lanka.', as:'මම සහෝදරියෝ තුන්දෙනාගෙන් බාලයා. මගේ අක්කලා දෙන්නා ඩුබායි වල ජීවත් වෙනවා. මගේ දෙමව්පියෝ විශ්‍රාම ගිහින්, මම ශ්‍රී ලංකාවේ මගේ දෙමව්පියන් සහ ආච්චි සීයා එක්ක ජීවත් වෙනවා.', k:['youngest','sisters','grandparents']},
+  {who:'sarah', q:'Why do you want to be a nanny?', qs:'ඔබට නැනී කෙනෙක් වෙන්න ඕන ඇයි?', a:'Because I love children. I like to play with them, teach them, and keep them safe and happy.', as:'මොකද මම ළමයින්ට ආදරෙයි. මම එයාලා එක්ක සෙල්ලම් කරන්න, එයාලට උගන්වන්න, එයාලව ආරක්ෂිතව සහ සතුටින් තියන්න කැමතියි.', k:['love','children','safe']},
+  {who:'david', q:'Do you have experience with children?', qs:'ඔබට ළමයින් බලාගැනීමේ පළපුරුද්දක් තියෙනවද?', a:'I have not worked as a nanny yet, but I help at home every day and I live with my grandparents, so I am patient and caring. I love children, and I learn fast.', as:'මම තාම නැනී කෙනෙක් විදියට වැඩ කරලා නෑ, නමුත් මම හැමදාම ගෙදර උදව් කරනවා, ආච්චි සීයා එක්කත් ජීවත් වෙනවා, ඒ නිසා මම ඉවසිලිවන්ත සහ සැලකිලිමත්. මම ළමයින්ට ආදරෙයි, ඉක්මනින් ඉගෙනගන්නවා.', k:['patient','love children','learn']},
+  {who:'sarah', q:'What are your strengths?', qs:'ඔබේ හොඳ ගුණාංග (ශක්තීන්) මොනවද?', a:'I am patient and calm. I am honest, I am always on time, and I am good at baking.', as:'මම ඉවසීමෙන් සහ සන්සුන්ව ඉන්නවා. මම අවංකයි, හැමවෙලේම වෙලාවට එනවා, බේක් කරන්නත් දක්ෂයි.', k:['patient','honest','on time']},
+  {who:'david', q:'What do you like to do in your free time?', qs:'නිදහස් වෙලාවට ඔබ මොනවද කරන්න කැමති?', a:'I like baking, cooking and listening to music.', as:'මම බේක් කරන්න, උයන්න සහ සංගීතය අහන්න කැමතියි.', k:['i like']},
+  {who:'sarah', q:'What is your job now?', qs:'ඔබ දැන් කරන රැකියාව මොකක්ද?', a:'I work as a baker. I studied pastry and baking, and I make bread, cakes and pastries.', as:'මම බේකර් කෙනෙක් විදියට වැඩ කරනවා. මම පේස්ට්‍රි සහ බේකරි ඉගෙනගත්තා, මම පාන්, කේක් සහ පේස්ට්‍රි හදනවා.', k:['baker','bread','cakes']}
   ],
-  w:[['yourself','යුවර්සෙල්ෆ්','ඔබ ගැන / ඔබම'],['family','ෆැමිලි','පවුල'],['love','ලව්','ආදරය කරනවා'],['kind','කයින්ඩ්','කාරුණික'],['patient','පේෂන්ට්','ඉවසිලිවන්ත'],['hard-working','හාර්ඩ් වර්කිං','මහන්සි වී වැඩ කරන'],['experience','එක්ස්පීරියන්ස්','පළපුරුද්ද'],['look after','ලුක් ඇෆ්ටර්','බලාගන්නවා'],['strength','ස්ට්‍රෙන්ත්','හොඳ ගුණය, ශක්තිය'],['honest','ආනෙස්ට්','අවංක'],['on time','ආන් ටයිම්','වෙලාවට'],['free time','ෆ්‍රී ටයිම්','නිදහස් වෙලාව']]
+  w:[['yourself','යුවර්සෙල්ෆ්','ඔබ ගැන / ඔබම'],['family','ෆැමිලි','පවුල'],['youngest','යන්ගස්ට්','බාලම'],['sisters','සිස්ටර්ස්','සහෝදරියෝ'],['grandparents','ග්‍රෑන්ඩ්පේරන්ට්ස්','ආච්චි සීයා'],['retired','රිටයර්ඩ්','විශ්‍රාම ගිය'],['baker','බේකර්','බේකර් (පාන් හදන කෙනා)'],['pastry','පේස්ට්‍රි','පේස්ට්‍රි'],['kind','කයින්ඩ්','කාරුණික'],['patient','පේෂන්ට්','ඉවසිලිවන්ත'],['experience','එක්ස්පීරියන්ස්','පළපුරුද්ද'],['honest','ආනෙස්ට්','අවංක'],['on time','ආන් ටයිම්','වෙලාවට'],['free time','ෆ්‍රී ටයිම්','නිදහස් වෙලාව']]
 },
 { t:'Nanny skills', ts:'නැනී වැඩ',
-  tip:['Say "I can..." and give two or three real things you do. Families like clear, simple examples.','"I can..." කියලා ඔබ ඇත්තටම කරන දේවල් දෙක තුනක් කියන්න. පවුල් කැමතියි පැහැදිලි, සරල උදාහරණවලට.'],
+  tip:['Say "I can..." and give two or three real things you do. Your baking is a big plus, so talk about it!','"I can..." කියලා ඔබ ඇත්තටම කරන දේවල් දෙක තුනක් කියන්න. ඔබේ බේකරි දක්ෂතාව ලොකු වාසියක්, ඒ ගැන කියන්න!'],
   qs:[
-  {q:'What can you do for the children?', qs:'ඔබට ළමයින් වෙනුවෙන් මොනවද කරන්න පුළුවන්?', a:'I can cook healthy food, feed the children, give them a bath, play with them and put them to sleep.', as:'මට සෞඛ්‍යයට හොඳ කෑම උයන්න, ළමයින්ට කෑම කවන්න, නාවන්න, එයාලා එක්ක සෙල්ලම් කරන්න, නිදි කරවන්න පුළුවන්.', k:['i can','cook','bath','play']},
-  {q:'Can you take care of a baby?', qs:'ඔබට බබෙක්ව බලාගන්න පුළුවන්ද?', a:'Yes. I can change diapers, make a bottle of milk, and help the baby sleep.', as:'ඔව්. මට ඩයපර් මාරු කරන්න, කිරි බෝතලයක් හදන්න, බබාට නිදාගන්න උදව් කරන්න පුළුවන්.', k:['yes','diapers','milk','sleep']},
-  {q:'Can you cook?', qs:'ඔබට උයන්න පුළුවන්ද?', a:'Yes. I can cook simple meals like rice, vegetables, eggs and soup. I am happy to learn the food your children like.', as:'ඔව්. මට බත්, එළවළු, බිත්තර, සුප් වගේ සරල කෑම උයන්න පුළුවන්. ඔබේ ළමයින් කැමති කෑම ඉගෙනගන්නත් මම කැමතියි.', k:['yes','cook','learn']},
-  {q:'Can you help with homework?', qs:'ළමයින්ගේ පාසල් ගෙදර වැඩවලට උදව් කරන්න පුළුවන්ද?', a:'Yes. I can help with simple homework, reading and drawing.', as:'ඔව්. මට සරල පාසල් ගෙදර වැඩ, කියවීම සහ චිත්‍ර ඇඳීමට උදව් කරන්න පුළුවන්.', k:['yes','help','reading']},
-  {q:'Can you do housework too?', qs:'ඔබට ගෙදර වැඩත් කරන්න පුළුවන්ද?', a:"Yes. I can clean the children's room, wash and iron their clothes, and keep the kitchen clean.", as:'ඔව්. මට ළමයින්ගේ කාමරය පිරිසිදු කරන්න, එයාලගේ ඇඳුම් හෝදලා මදින්න, කුස්සිය පිරිසිදුව තියන්න පුළුවන්.', k:['clean','wash']},
-  {q:'What games do you play with children?', qs:'ඔබ ළමයින් එක්ක මොන වගේ සෙල්ලම් කරනවද?', a:'We play with blocks, sing songs, read stories, draw pictures and play outside in the park.', as:'අපි කුට්ටිවලින් සෙල්ලම් කරනවා, සින්දු කියනවා, කතන්දර කියවනවා, චිත්‍ර අඳිනවා, පාර්ක් එකේ එළියේ සෙල්ලම් කරනවා.', k:['play','stories','outside']}
+  {who:'sarah', q:'What can you do for the children?', qs:'ඔබට ළමයින් වෙනුවෙන් මොනවද කරන්න පුළුවන්?', a:'I can cook healthy food, feed the children, give them a bath, play with them and put them to sleep.', as:'මට සෞඛ්‍යයට හොඳ කෑම උයන්න, ළමයින්ට කෑම කවන්න, නාවන්න, එයාලා එක්ක සෙල්ලම් කරන්න, නිදි කරවන්න පුළුවන්.', k:['i can','cook','bath','play']},
+  {who:'sarah', q:'Can you take care of a baby?', qs:'ඔබට බබෙක්ව බලාගන්න පුළුවන්ද?', a:'Yes. I can change diapers, make a bottle of milk, and help the baby sleep.', as:'ඔව්. මට ඩයපර් මාරු කරන්න, කිරි බෝතලයක් හදන්න, බබාට නිදාගන්න උදව් කරන්න පුළුවන්.', k:['yes','diapers','milk','sleep']},
+  {who:'david', q:'Can you cook?', qs:'ඔබට උයන්න පුළුවන්ද?', a:'Yes. I studied pastry and baking, and I can also cook simple meals like rice, vegetables, eggs and soup.', as:'ඔව්. මම පේස්ට්‍රි සහ බේකරි ඉගෙනගත්තා, ඒ වගේම බත්, එළවළු, බිත්තර, සුප් වගේ සරල කෑමත් උයන්න පුළුවන්.', k:['yes','cook','baking']},
+  {who:'sarah', q:'Can you help with homework?', qs:'ළමයින්ගේ පාසල් ගෙදර වැඩවලට උදව් කරන්න පුළුවන්ද?', a:'Yes. I can help with simple homework, reading and drawing.', as:'ඔව්. මට සරල පාසල් ගෙදර වැඩ, කියවීම සහ චිත්‍ර ඇඳීමට උදව් කරන්න පුළුවන්.', k:['yes','help','reading']},
+  {who:'david', q:'Can you do housework too?', qs:'ඔබට ගෙදර වැඩත් කරන්න පුළුවන්ද?', a:"Yes. I can clean the children's room, wash and iron their clothes, and keep the kitchen clean.", as:'ඔව්. මට ළමයින්ගේ කාමරය පිරිසිදු කරන්න, එයාලගේ ඇඳුම් හෝදලා මදින්න, කුස්සිය පිරිසිදුව තියන්න පුළුවන්.', k:['clean','wash']},
+  {who:'sarah', q:'What games do you play with children?', qs:'ඔබ ළමයින් එක්ක මොන වගේ සෙල්ලම් කරනවද?', a:'We play with blocks, sing songs, read stories, draw pictures and play outside in the park.', as:'අපි කුට්ටිවලින් සෙල්ලම් කරනවා, සින්දු කියනවා, කතන්දර කියවනවා, චිත්‍ර අඳිනවා, පාර්ක් එකේ එළියේ සෙල්ලම් කරනවා.', k:['play','stories','outside']},
+  {who:'david', q:'How can your baking help in this job?', qs:'ඔබේ බේකරි දක්ෂතාව මේ රැකියාවට උදව් වෙන්නේ කොහොමද?', a:'I can bake healthy snacks and birthday cakes for the children. We can also bake cookies together for fun.', as:'මට ළමයින්ට සෞඛ්‍යයට හොඳ කෑම සහ උපන්දින කේක් හදන්න පුළුවන්. අපිට විනෝදයට එකට කුකීස් හදන්නත් පුළුවන්.', k:['bake','snacks','together']}
   ],
-  w:[['cook','කුක්','උයනවා'],['healthy','හෙල්දි','සෞඛ්‍යයට හොඳ'],['feed','ෆීඩ්','කෑම කවනවා'],['bath','බාත්','නෑම / නාවනවා'],['diaper','ඩයපර්','ඩයපර් එක'],['bottle','බාටල්','බෝතලය'],['homework','හෝම්වර්ක්','පාසල් ගෙදර වැඩ'],['clean','ක්ලීන්','පිරිසිදු කරනවා'],['wash','වොෂ්','හෝදනවා'],['iron','අයර්න්','ඇඳුම් මදිනවා'],['story','ස්ටෝරි','කතන්දරය'],['sleep','ස්ලීප්','නිදාගන්නවා']]
+  w:[['cook','කුක්','උයනවා'],['bake','බේක්','බේක් කරනවා (පුළුස්සනවා)'],['healthy','හෙල්දි','සෞඛ්‍යයට හොඳ'],['feed','ෆීඩ්','කෑම කවනවා'],['bath','බාත්','නෑම / නාවනවා'],['diaper','ඩයපර්','ඩයපර් එක'],['bottle','බාටල්','බෝතලය'],['homework','හෝම්වර්ක්','පාසල් ගෙදර වැඩ'],['clean','ක්ලීන්','පිරිසිදු කරනවා'],['wash','වොෂ්','හෝදනවා'],['iron','අයර්න්','ඇඳුම් මදිනවා'],['story','ස්ටෝරි','කතන්දරය'],['cookies','කුකීස්','කුකීස් (බිස්කට්)'],['birthday cake','බර්ත්ඩේ කේක්','උපන්දින කේක් එක']]
 },
 { t:'Situations', ts:'ගැටලු අවස්ථා',
   tip:['Families want to hear three things: you stay calm, you keep the child safe, and you tell the parents.','පවුල් අහන්න කැමති දේවල් තුනක්: ඔබ සන්සුන්ව ඉන්නවා, ළමයාව ආරක්ෂිතව තියනවා, දෙමව්පියන්ට කියනවා.'],
   qs:[
-  {q:'What would you do if the child is crying?', qs:'ළමයා අඬනවා නම් ඔබ මොකද කරන්නේ?', a:'First I stay calm. I hug the child and ask what is wrong. I check if they are hungry, tired or hurt.', as:'මුලින්ම මම සන්සුන්ව ඉන්නවා. ළමයාව බදාගෙන මොකද වුණේ කියලා අහනවා. බඩගිනිද, මහන්සිද, රිදිලාද කියලා බලනවා.', k:['calm','hungry','tired']},
-  {q:'What would you do if the child is sick?', qs:'ළමයාට අසනීප නම් ඔබ මොකද කරන්නේ?', a:"I check the child's temperature and call the parents right away. I give medicine only if the parents say yes.", as:'මම ළමයාගේ උෂ්ණත්වය (උණ) බලලා වහාම දෙමව්පියන්ට කතා කරනවා. දෙමව්පියෝ ඔව් කිව්වොත් විතරයි මම බෙහෙත් දෙන්නේ.', k:['temperature','call the parents','medicine']},
-  {q:'What if the child does not want to eat?', qs:'ළමයා කන්න කැමති නැත්නම් ඔබ මොකද කරන්නේ?', a:'I stay patient. I make the food fun, I eat together with the child, and I never force them.', as:'මම ඉවසීමෙන් ඉන්නවා. කෑම විනෝදජනක කරනවා, ළමයා එක්ක එකට කනවා, කවදාවත් බලෙන් කවන්නේ නෑ.', k:['patient','fun','never force']},
-  {q:'What would you do in an emergency?', qs:'හදිසි අවස්ථාවකදී ඔබ මොකද කරන්නේ?', a:'I keep the child safe, call the emergency number, and then call the parents.', as:'මම ළමයාව ආරක්ෂිතව තියාගෙන, හදිසි ඇමතුම් අංකයට කතා කරලා, ඊට පස්සේ දෙමව්පියන්ට කතා කරනවා.', k:['safe','emergency','parents']},
-  {q:'How do you keep children safe?', qs:'ඔබ ළමයින්ව ආරක්ෂිතව තියාගන්නේ කොහොමද?', a:'I always watch them. I keep medicine, knives and small things away from them, and I hold their hand near the road.', as:'මම හැමවෙලේම එයාලව බලාගෙන ඉන්නවා. බෙහෙත්, පිහි, පොඩි දේවල් එයාලට අල්ලන්න බැරි තැනක තියනවා, පාර ළඟදී අත අල්ලගන්නවා.', k:['watch','away','hand']},
-  {q:'What do you do if the child is naughty?', qs:'ළමයා අකීකරු වුණොත් ඔබ මොකද කරන්නේ?', a:'I speak kindly but firmly. I explain the rule, and I never hit or shout.', as:'මම කාරුණිකව, නමුත් ස්ථිරව කතා කරනවා. නීතිය පැහැදිලි කරනවා, කවදාවත් ගහන්නේවත් කෑ ගහන්නේවත් නෑ.', k:['kindly','explain','never']}
+  {who:'sarah', q:'What would you do if the child is crying?', qs:'ළමයා අඬනවා නම් ඔබ මොකද කරන්නේ?', a:'First I stay calm. I hug the child and ask what is wrong. I check if they are hungry, tired or hurt.', as:'මුලින්ම මම සන්සුන්ව ඉන්නවා. ළමයාව බදාගෙන මොකද වුණේ කියලා අහනවා. බඩගිනිද, මහන්සිද, රිදිලාද කියලා බලනවා.', k:['calm','hungry','tired']},
+  {who:'david', q:'What would you do if the child is sick?', qs:'ළමයාට අසනීප නම් ඔබ මොකද කරන්නේ?', a:"I check the child's temperature and call the parents right away. I give medicine only if the parents say yes.", as:'මම ළමයාගේ උෂ්ණත්වය (උණ) බලලා වහාම දෙමව්පියන්ට කතා කරනවා. දෙමව්පියෝ ඔව් කිව්වොත් විතරයි මම බෙහෙත් දෙන්නේ.', k:['temperature','call the parents','medicine']},
+  {who:'sarah', q:'What if the child does not want to eat?', qs:'ළමයා කන්න කැමති නැත්නම් ඔබ මොකද කරන්නේ?', a:'I stay patient. I make the food fun, I eat together with the child, and I never force them.', as:'මම ඉවසීමෙන් ඉන්නවා. කෑම විනෝදජනක කරනවා, ළමයා එක්ක එකට කනවා, කවදාවත් බලෙන් කවන්නේ නෑ.', k:['patient','fun','never force']},
+  {who:'david', q:'What would you do in an emergency?', qs:'හදිසි අවස්ථාවකදී ඔබ මොකද කරන්නේ?', a:'I keep the child safe, call the emergency number, and then call the parents.', as:'මම ළමයාව ආරක්ෂිතව තියාගෙන, හදිසි ඇමතුම් අංකයට කතා කරලා, ඊට පස්සේ දෙමව්පියන්ට කතා කරනවා.', k:['safe','emergency','parents']},
+  {who:'sarah', q:'How do you keep children safe?', qs:'ඔබ ළමයින්ව ආරක්ෂිතව තියාගන්නේ කොහොමද?', a:'I always watch them. I keep medicine, knives and small things away from them, and I hold their hand near the road.', as:'මම හැමවෙලේම එයාලව බලාගෙන ඉන්නවා. බෙහෙත්, පිහි, පොඩි දේවල් එයාලට අල්ලන්න බැරි තැනක තියනවා, පාර ළඟදී අත අල්ලගන්නවා.', k:['watch','away','hand']},
+  {who:'david', q:'What do you do if the child is naughty?', qs:'ළමයා අකීකරු වුණොත් ඔබ මොකද කරන්නේ?', a:'I speak kindly but firmly. I explain the rule, and I never hit or shout.', as:'මම කාරුණිකව, නමුත් ස්ථිරව කතා කරනවා. නීතිය පැහැදිලි කරනවා, කවදාවත් ගහන්නේවත් කෑ ගහන්නේවත් නෑ.', k:['kindly','explain','never']}
   ],
-  w:[['crying','ක්‍රයිං','අඬනවා'],['calm','කාම්','සන්සුන්'],['hungry','හංග්‍රි','බඩගිනි'],['tired','ටයර්ඩ්','මහන්සියි'],['hurt','හර්ට්','රිදුණා, තුවාල වුණා'],['sick','සික්','අසනීප'],['temperature','ටෙම්පරේචර්','උෂ්ණත්වය (උණ)'],['medicine','මෙඩිසින්','බෙහෙත්'],['right away','රයිට් අවේ','වහාම'],['emergency','ඉමර්ජන්සි','හදිසි අවස්ථාව'],['safe','සේෆ්','ආරක්ෂිත'],['naughty','නෝටි','අකීකරු, දඟකාර'],['shout','ෂවුට්','කෑ ගහනවා']]
+  w:[['crying','ක්‍රයිං','අඬනවා'],['calm','කාම්','සන්සුන්'],['hungry','හංග්‍රි','බඩගිනි'],['tired','ටයර්ඩ්','මහන්සියි'],['hurt','හර්ට්','රිදුණා, තුවාල වුණා'],['sick','සික්','අසනීප'],['temperature','ටෙම්පරචර්','උෂ්ණත්වය (උණ)'],['medicine','මෙඩිසින්','බෙහෙත්'],['right away','රයිට් අවේ','වහාම'],['emergency','ඉමර්ජන්සි','හදිසි අවස්ථාව'],['safe','සේෆ්','ආරක්ෂිත'],['naughty','නෝටි','අකීකරු, දඟකාර'],['shout','ෂවුට්','කෑ ගහනවා']]
 },
 { t:'Work details', ts:'රැකියාවේ විස්තර',
   tip:['It is good to ask questions at the end. It shows you care about the children.','අන්තිමට ප්‍රශ්න අහන එක හොඳයි. ඒකෙන් පේනවා ඔබ ළමයින් ගැන සැලකිලිමත් බව.'],
   qs:[
-  {q:'When can you start?', qs:'ඔබට වැඩ පටන් ගන්න පුළුවන් කවදද?', a:'I can start next week. I am ready to start as soon as you need me.', as:'මට ලබන සතියේ පටන් ගන්න පුළුවන්. ඔබට ඕන වෙලාවක ඉක්මනින්ම පටන් ගන්න මම ලෑස්තියි.', k:['start','ready']},
-  {q:'Can you live in our house?', qs:'ඔබට අපේ ගෙදර නැවතිලා ඉන්න පුළුවන්ද?', a:'Yes, I can live in. I am also happy to work only in the day if you prefer.', as:'ඔව්, මට ගෙදර නැවතිලා ඉන්න පුළුවන්. ඔබ කැමති නම් දවල්ට විතරක් වැඩ කරන්නත් මම කැමතියි.', k:['live in','happy']},
-  {q:'What hours can you work?', qs:'ඔබට කීයේ ඉඳන් කීය වෙනකන් වැඩ කරන්න පුළුවන්ද?', a:'I can work from 7 in the morning to 7 in the evening, Monday to Saturday.', as:'මට උදේ 7 ඉඳන් හවස 7 වෙනකන්, සඳුදා ඉඳන් සෙනසුරාදා වෙනකන් වැඩ කරන්න පුළුවන්.', k:['morning','evening']},
-  {q:'What salary do you expect?', qs:'ඔබ බලාපොරොත්තු වෙන වැටුප කීයද?', a:'I would like ____ per month, but I am happy to talk about it.', as:'මම මාසෙකට ____ ක් බලාපොරොත්තු වෙනවා, නමුත් ඒ ගැන කතා කරන්න මම කැමතියි.', k:['per month']},
-  {q:'Do you have any questions for us?', qs:'ඔබට අපෙන් අහන්න ප්‍රශ්න තියෙනවද?', a:'Yes. How old are the children? What is their daily routine? Do they have any allergies?', as:'ඔව්. ළමයින්ගේ වයස කීයද? එයාලගේ දවසේ වැඩ පිළිවෙළ මොකක්ද? එයාලට ආසාත්මිකතා (ඇලර්ජි) තියෙනවද?', k:['how old','routine','allergies']},
-  {q:'Thank you for coming. We will call you.', qs:'ආවාට ස්තූතියි. අපි ඔබට කතා කරන්නම්.', a:'Thank you for your time. I hope to hear from you soon. Have a nice day!', as:'ඔබේ කාලයට ස්තූතියි. ඉක්මනින් ඔබෙන් ආරංචියක් ලැබෙයි කියලා මම බලාපොරොත්තු වෙනවා. සුබ දවසක්!', k:['thank you','hope']}
+  {who:'sarah', q:'When can you start?', qs:'ඔබට වැඩ පටන් ගන්න පුළුවන් කවදද?', a:'I can start next week. I am ready to start as soon as you need me.', as:'මට ලබන සතියේ පටන් ගන්න පුළුවන්. ඔබට ඕන වෙලාවක ඉක්මනින්ම පටන් ගන්න මම ලෑස්තියි.', k:['start','ready']},
+  {who:'david', q:'Can you live in our house?', qs:'ඔබට අපේ ගෙදර නැවතිලා ඉන්න පුළුවන්ද?', a:'Yes, I can live in. I am also happy to work only in the day if you prefer.', as:'ඔව්, මට ගෙදර නැවතිලා ඉන්න පුළුවන්. ඔබ කැමති නම් දවල්ට විතරක් වැඩ කරන්නත් මම කැමතියි.', k:['live in','happy']},
+  {who:'sarah', q:'What hours can you work?', qs:'ඔබට කීයේ ඉඳන් කීය වෙනකන් වැඩ කරන්න පුළුවන්ද?', a:'I can work from 7 in the morning to 7 in the evening, Monday to Saturday.', as:'මට උදේ 7 ඉඳන් හවස 7 වෙනකන්, සඳුදා ඉඳන් සෙනසුරාදා වෙනකන් වැඩ කරන්න පුළුවන්.', k:['morning','evening']},
+  {who:'david', q:'What salary do you expect?', qs:'ඔබ බලාපොරොත්තු වෙන වැටුප කීයද?', a:'I would like ____ per month, but I am happy to talk about it.', as:'මම මාසෙකට ____ ක් බලාපොරොත්තු වෙනවා, නමුත් ඒ ගැන කතා කරන්න මම කැමතියි.', k:['per month']},
+  {who:'sarah', q:'Do you have any questions for us?', qs:'ඔබට අපෙන් අහන්න ප්‍රශ්න තියෙනවද?', a:'Yes. How old are the children? What is their daily routine? Do they have any allergies?', as:'ඔව්. ළමයින්ගේ වයස කීයද? එයාලගේ දවසේ වැඩ පිළිවෙළ මොකක්ද? එයාලට ආසාත්මිකතා (ඇලර්ජි) තියෙනවද?', k:['how old','routine','allergies']},
+  {who:'david', q:'Thank you for coming. We will call you.', qs:'ආවාට ස්තූතියි. අපි ඔබට කතා කරන්නම්.', a:'Thank you for your time. I hope to hear from you soon. Have a nice day!', as:'ඔබේ කාලයට ස්තූතියි. ඉක්මනින් ඔබෙන් ආරංචියක් ලැබෙයි කියලා මම බලාපොරොත්තු වෙනවා. සුබ දවසක්!', k:['thank you','hope']}
   ],
   w:[['start','ස්ටාර්ට්','පටන් ගන්නවා'],['next week','නෙක්ස්ට් වීක්','ලබන සතිය'],['ready','රෙඩි','ලෑස්තියි'],['live in','ලිව් ඉන්','ගෙදර නැවතිලා ඉන්නවා'],['hours','අවර්ස්','පැය, වැඩ කරන වෙලාව'],['salary','සැලරි','වැටුප, පඩිය'],['per month','පර් මන්ත්','මාසෙකට'],['question','ක්වෙස්චන්','ප්‍රශ්නය'],['routine','රූටීන්','දවසේ වැඩ පිළිවෙළ'],['allergy','ඇලර්ජි','ආසාත්මිකතාව'],['hope','හෝප්','බලාපොරොත්තු වෙනවා'],['soon','සූන්','ඉක්මනින්']]
+},
+/* ---------- Part 2: on the job ---------- */
+{ t:'A day with the kids', ts:'ළමයින් එක්ක දවසක්',
+  tip:['Kids listen better when things are fun: sing, count, or turn it into a game.','ළමයි හොඳට අහන්නේ විනෝදජනක කළාම: සින්දු කියන්න, ගණන් කරන්න, නැත්නම් සෙල්ලමක් කරන්න.'],
+  qs:[
+  {who:'sarah', q:'Please wake the kids up at seven.', qs:'කරුණාකරලා ළමයින්ව හතට අවදි කරන්න.', a:'Okay, I will wake them up at seven and make breakfast.', as:'හරි, මම එයාලව හතට අවදි කරලා උදේ කෑම හදන්නම්.', k:['wake','seven','breakfast']},
+  {who:'lily', q:"I don't want to brush my teeth!", qs:'මට දත් මදින්න ඕන නෑ!', a:"Let's brush them together. We can sing a song while we brush.", as:'අපි එකට දත් මදිමු. මදින ගමන් සින්දුවක් කියමු.', k:['together','brush','song']},
+  {who:'max', q:'Juice, please!', qs:'ජූස්, කරුණාකරලා!', a:'Here you go, Max. Sit down and drink slowly.', as:'මෙන්න මැක්ස්. වාඩිවෙලා හෙමින් බොන්න.', k:['here you go','sit down','slowly']},
+  {who:'lily', q:'What should I wear today?', qs:'අද මම මොනවද අඳින්නේ?', a:"It's cold today, so let's wear your jeans and a warm sweater.", as:'අද සීතලයි, ඒ නිසා ඔයාගේ ජීන්ස් එකයි උණුසුම් ස්වෙටර් එකයි අඳිමු.', k:['cold','wear','sweater']},
+  {who:'sarah', q:'Max needs a nap after lunch.', qs:'මැක්ස්ට දවල් කෑමෙන් පස්සේ පොඩි නින්දක් ඕන.', a:'No problem. After lunch, I will put him down for a nap.', as:'ප්‍රශ්නයක් නෑ. දවල් කෑමෙන් පස්සේ මම එයාව නිදි කරවන්නම්.', k:['no problem','nap']},
+  {who:'lily', q:'Can you read me a story?', qs:'මට කතාවක් කියවලා දෙන්න පුළුවන්ද?', a:'Of course! Get into bed, and then we will read your favorite book.', as:'ඇත්තෙන්ම! ඇඳට නැගලා ඉන්න, ඊට පස්සේ අපි ඔයා කැමතිම පොත කියවමු.', k:['of course','bed','book']},
+  {who:'max', q:"I'm hungry!", qs:'මට බඩගිනියි!', a:"Okay, let's wash your hands first, and then we can have a snack.", as:'හරි, මුලින් අත් හෝදමු, ඊට පස්සේ පොඩි කෑමක් කමු.', k:['wash your hands','snack']}
+  ],
+  w:[['wake up','වේක් අප්','අවදි කරනවා / නැගිටිනවා'],['breakfast','බ්‍රෙක්ෆස්ට්','උදේ කෑම'],['brush teeth','බ්‍රෂ් ටීත්','දත් මදිනවා'],['together','ටුගෙදර්','එකට'],['wear','වෙයාර්','අඳිනවා'],['sweater','ස්වෙටර්','ස්වෙටරය'],['cold','කෝල්ඩ්','සීතලයි'],['nap','නැප්','දවල් පොඩි නින්ද'],['lunch','ලන්ච්','දවල් කෑම'],['snack','ස්නැක්','සැහැල්ලු කෑම'],['favorite','ෆේවරිට්','කැමතිම'],['wash hands','වොෂ් හෑන්ඩ්ස්','අත් හෝදනවා'],['bedtime','බෙඩ්ටයිම්','නිදාගන්න වෙලාව']]
+},
+{ t:'School run', ts:'පාසල් ගමන',
+  tip:['Teachers like short, polite answers. Always tell the parents what the teacher said.','ගුරුවරු කැමතියි කෙටි, ආචාරශීලී පිළිතුරුවලට. ටීචර් කිව්ව දේ හැමවෙලේම දෙමව්පියන්ට කියන්න.'],
+  qs:[
+  {who:'sarah', q:'Please pick up Lily from school at three.', qs:'කරුණාකරලා ලිලීව තුනට පාසලෙන් එක්කන් එන්න.', a:'Sure. I will be at the school gate at a quarter to three.', as:'හා. මම තුනට කාලකට කලින් පාසල් ගේට්ටුව ළඟ ඉන්නම්.', k:['sure','school gate']},
+  {who:'rivera', q:"Hello, are you Lily's nanny?", qs:'හෙලෝ, ඔබද ලිලීගේ නැනී?', a:'Yes, I am. My name is {name}. Nice to meet you.', as:'ඔව්. මගේ නම {name}. ඔබව හමුවීම සතුටක්.', k:['yes','my name is']},
+  {who:'rivera', q:'Lily was a little sad today.', qs:'අද ලිලී ටිකක් දුකෙන් හිටියා.', a:'Thank you for telling me. I will talk to her and tell her mom.', as:'මට කිව්වට ස්තූතියි. මම එයා එක්ක කතා කරලා එයාගේ අම්මට කියන්නම්.', k:['thank you','talk','mom']},
+  {who:'lily', q:'I forgot my lunch box!', qs:'මට මගේ කෑම පෙට්ටිය අමතක වුණා!', a:"Don't worry. I will ask the teacher if we can get it.", as:'බය වෙන්න එපා. අපිට ඒක ගන්න පුළුවන්ද කියලා මම ටීචර්ගෙන් අහන්නම්.', k:["don't worry",'teacher']},
+  {who:'rivera', q:'There is no school on Friday.', qs:'සිකුරාදා පාසල් නෑ.', a:"Okay, thank you. I will let Lily's parents know.", as:'හරි, ස්තූතියි. මම ලිලීගේ දෙමව්පියන්ට දන්වන්නම්.', k:['thank you','know']},
+  {who:'lily', q:'Can we go to the park after school?', qs:'පාසල ඇරුණාම අපිට පාර්ක් එකට යන්න පුළුවන්ද?', a:'Yes, but first we need to do your homework.', as:'ඔව්, හැබැයි මුලින් අපි ඔයාගේ ගෙදර වැඩ කරන්න ඕන.', k:['first','homework']}
+  ],
+  w:[['pick up','පික් අප්','එක්කන් එනවා'],['drop off','ඩ්‍රාප් ආෆ්','ඇරලවනවා'],['school gate','ස්කූල් ගේට්','පාසල් ගේට්ටුව'],['teacher','ටීචර්','ගුරුවරිය / ගුරුවරයා'],['classroom','ක්ලාස්රූම්','පන්ති කාමරය'],['lunch box','ලන්ච් බාක්ස්','කෑම පෙට්ටිය'],['backpack','බැක්පැක්','පාසල් බෑගය'],['forgot','ෆර්ගාට්','අමතක වුණා'],['sad','සැඩ්','දුකෙන්'],["don't worry",'ඩෝන්ට් වරි','බය වෙන්න එපා'],['Friday','ෆ්‍රයිඩේ','සිකුරාදා'],['after school','ඇෆ්ටර් ස්කූල්','පාසල ඇරුණාට පස්සේ']]
+},
+{ t:'Out and about', ts:'එළියට යමු',
+  tip:['Outside, the most important job is to keep the children close and hold small hands near roads.','එළියේදී වැදගත්ම දේ ළමයින්ව ළඟින් තියාගන්න එක, පාර ළඟදී පොඩි අත් අල්ලගන්න.'],
+  qs:[
+  {who:'sarah', q:'Can you buy milk and bread on the way home?', qs:'ගෙදර එන ගමන් කිරියි පාණුයි ගන්න පුළුවන්ද?', a:'Yes, of course. Do you need anything else?', as:'ඔව්, ඇත්තෙන්ම. තව මොනවා හරි ඕනද?', k:['of course','anything else']},
+  {who:'sam', q:"That's twelve dollars, please.", qs:'ඒක ඩොලර් දොළහයි.', a:'Here you are. Can I have a receipt, please?', as:'මෙන්න. කරුණාකරලා රිසිට් එකක් දෙන්න පුළුවන්ද?', k:['here you are','receipt']},
+  {who:'joe', q:'Where are you going today?', qs:'අද ඔයාලා කොහෙද යන්නේ?', a:'We are going to the library. One adult and one child, please.', as:'අපි පුස්තකාලයට යනවා. වැඩිහිටියෙක් එක්කෙනයි ළමයෙක් එක්කෙනයි, කරුණාකරලා.', k:['going to','one adult','child']},
+  {who:'lily', q:'Can I go on the big slide?', qs:'මට ලොකු ලිස්සන එකේ යන්න පුළුවන්ද?', a:'Yes, but hold on tight, and I will wait for you at the bottom.', as:'ඔව්, හැබැයි තදින් අල්ලගන්න, මම පහළින් ඔයා එනකන් ඉන්නම්.', k:['hold on','wait']},
+  {who:'max', q:'I want ice cream!', qs:'මට අයිස්ක්‍රීම් ඕන!', a:"Not today, Max. Let's have some fruit when we get home.", as:'අද නෑ මැක්ස්. ගෙදර ගියාම පලතුරු කමු.', k:['not today','fruit','home']},
+  {who:'sarah', q:"It's going to rain this afternoon.", qs:'අද හවස වැස්ස එනවා.', a:'Okay, I will take umbrellas and raincoats for the kids.', as:'හරි, මම ළමයින්ට කුඩ සහ රේන්කෝට් අරන් යන්නම්.', k:['umbrellas','raincoats']},
+  {who:'lily', q:'Where are we going now?', qs:'අපි දැන් කොහෙද යන්නේ?', a:'We are going to the supermarket, and then we will take the bus home.', as:'අපි සුපර්මාකට් එකට යනවා, ඊට පස්සේ බස් එකේ ගෙදර යනවා.', k:['supermarket','bus','home']}
+  ],
+  w:[['buy','බයි','මිලදී ගන්නවා'],['milk','මිල්ක්','කිරි'],['bread','බ්‍රෙඩ්','පාන්'],['dollars','ඩාලර්ස්','ඩොලර්'],['receipt','රිසීට්','රිසිට් පත'],['bus stop','බස් ස්ටාප්','බස් නැවතුම'],['ticket','ටිකට්','ටිකට් පත'],['adult','ඇඩල්ට්','වැඩිහිටියා'],['library','ලයිබ්‍රෙරි','පුස්තකාලය'],['slide','ස්ලයිඩ්','ලිස්සන එක'],['umbrella','අම්බ්‍රෙලා','කුඩය'],['rain','රේන්','වැස්ස'],['supermarket','සූපර්මාර්කට්','සුපර්මාකට් එක']]
+},
+{ t:'Talking with the parents', ts:'දෙමව්පියන් එක්ක කතා කිරීම',
+  tip:['Give the parents a short report every day: food, sleep, mood, and anything that went wrong.','දෙමව්පියන්ට හැමදාම කෙටි වාර්තාවක් දෙන්න: කෑම, නින්ද, හැසිරීම, සහ වැරදුණු දෙයක් තියෙනවා නම්.'],
+  qs:[
+  {who:'sarah', q:'How was the day with the kids?', qs:'ළමයින් එක්ක දවස කොහොමද?', a:'It was a good day. Lily did her homework, and Max ate well and slept for two hours.', as:'හොඳ දවසක්. ලිලී එයාගේ ගෙදර වැඩ කළා, මැක්ස් හොඳට කෑවා, පැය දෙකක් නිදාගත්තා.', k:['good day','ate','slept']},
+  {who:'david', q:"Please don't give the kids sweets before dinner.", qs:'කරුණාකරලා රෑ කෑමට කලින් ළමයින්ට රසකැවිලි දෙන්න එපා.', a:'Okay, I understand. I will give them fruit instead.', as:'හරි, මට තේරෙනවා. ඒ වෙනුවට මම එයාලට පලතුරු දෙන්නම්.', k:['understand','fruit','instead']},
+  {who:'sarah', q:'Can you stay late on Thursday?', qs:'බ්‍රහස්පතින්දා පරක්කු වෙනකන් ඉන්න පුළුවන්ද?', a:'Yes, I can stay until eight. Is that okay?', as:'ඔව්, මට අට වෙනකන් ඉන්න පුළුවන්. ඒක හරිද?', k:['stay','until']},
+  {who:'david', q:'Do you have any questions about the house rules?', qs:'ගෙදර නීති ගැන ප්‍රශ්න තියෙනවද?', a:'Yes. How much screen time can the children have each day?', as:'ඔව්. ළමයින්ට දවසකට කොච්චර වෙලා ටීවී, ෆෝන් බලන්න පුළුවන්ද?', k:['screen time','each day']},
+  {who:'sarah', q:'Is there anything you need?', qs:'ඔයාට මොනවා හරි ඕනද?', a:'Yes, please. I would like a day off next Sunday, if that is okay.', as:'ඔව්. ඔබට කමක් නැත්නම්, ලබන ඉරිදා මට නිවාඩු දවසක් ඕන.', k:['day off','sunday']},
+  {who:'david', q:'Max broke a glass. What happened?', qs:'මැක්ස් වීදුරුවක් බින්දා. මොකද වුණේ?', a:'I am sorry. He dropped it in the kitchen. He is not hurt, and I cleaned it up.', as:'සමාවෙන්න. එයා ඒක කුස්සියේදී බිම දැම්මා. එයාට තුවාල නෑ, මම ඒක පිරිසිදු කළා.', k:['sorry','not hurt','cleaned']},
+  {who:'sarah', q:'Thank you, you did a great job today!', qs:'ස්තූතියි, අද ඔයා හොඳ වැඩක් කළා!', a:'Thank you! The kids were very good today. See you tomorrow.', as:'ස්තූතියි! අද ළමයි හරිම හොඳට හිටියා. හෙට හම්බවෙමු.', k:['thank you','see you tomorrow']}
+  ],
+  w:[['understand','අන්ඩර්ස්ටෑන්ඩ්','තේරෙනවා'],['instead','ඉන්ස්ටෙඩ්','ඒ වෙනුවට'],['sweets','ස්වීට්ස්','රසකැවිලි'],['dinner','ඩිනර්','රෑ කෑම'],['stay late','ස්ටේ ලේට්','පරක්කු වෙනකන් ඉන්නවා'],['until','අන්ටිල්','...වෙනකන්'],['rules','රූල්ස්','නීති'],['screen time','ස්ක්‍රීන් ටයිම්','ටීවී, ෆෝන් බලන කාලය'],['day off','ඩේ ආෆ්','නිවාඩු දවස'],['sorry','සාරි','සමාවෙන්න'],['dropped','ඩ්‍රාප්ට්','බිම වැටුණා'],['tomorrow','ටුමාරෝ','හෙට']]
+},
+{ t:'Health and safety', ts:'සෞඛ්‍යය සහ ආරක්ෂාව',
+  tip:['Learn the emergency number where you work: 911 in the US, 998 for an ambulance in the UAE.','ඔබ වැඩ කරන රටේ හදිසි ඇමතුම් අංකය මතක තියාගන්න: ඇමරිකාවේ 911, එක්සත් අරාබි එමීර් රාජ්‍යයේ ගිලන් රථයට 998.'],
+  qs:[
+  {who:'lily', q:'My tummy hurts.', qs:'මගේ බඩ රිදෙනවා.', a:'Oh no. Come and lie down. I will get you some water and call your mom.', as:'අනේ. ඇවිත් හාන්සි වෙන්න. මම ඔයාට වතුර ටිකක් අරන් ඇවිත් අම්මට කතා කරන්නම්.', k:['lie down','water','mom']},
+  {who:'patel', q:'What are her symptoms?', qs:'එයාගේ රෝග ලක්ෂණ මොනවද?', a:'She has a fever and a cough, and she is very tired.', as:'එයාට උණයි, කැස්සයි තියෙනවා, ගොඩක් මහන්සියි.', k:['fever','cough','tired']},
+  {who:'patel', q:'Does he have any allergies?', qs:'එයාට ආසාත්මිකතා තියෙනවද?', a:'Yes, he is allergic to peanuts.', as:'ඔව්, එයාට රටකජු ආසාත්මිකයි.', k:['allergic','peanuts']},
+  {who:'max', q:'Ow! I fell down!', qs:'අයියෝ! මම වැටුණා!', a:"Let me see. It's a small cut. I will clean it and put on a bandage.", as:'බලන්න දෙන්න. පොඩි කැපුමක්. මම ඒක පිරිසිදු කරලා බැන්ඩේජ් එකක් දාන්නම්.', k:['small cut','clean','bandage']},
+  {who:'op', q:'911, what is your emergency?', qs:'911, ඔබේ හදිසිය මොකක්ද?', a:'A child is not breathing well. Please send an ambulance to 24 Oak Street.', as:'ළමයෙකුට හරියට හුස්ම ගන්න බෑ. කරුණාකරලා ඕක් වීදියේ 24 ට ගිලන් රථයක් එවන්න.', k:['breathing','ambulance','street']},
+  {who:'sarah', q:'Did Max take his medicine?', qs:'මැක්ස් බෙහෙත් බිව්වද?', a:'Yes, I gave him five milliliters at noon, like you told me.', as:'ඔව්, ඔබ කිව්වා වගේ මම දවල් දොළහට එයාට මිලිලීටර් පහක් දුන්නා.', k:['yes','noon']}
+  ],
+  w:[['tummy','ටමි','බඩ'],['hurts','හර්ට්ස්','රිදෙනවා'],['lie down','ලයි ඩවුන්','හාන්සි වෙනවා'],['fever','ෆීවර්','උණ'],['cough','කෆ්','කැස්ස'],['symptoms','සිම්ප්ටම්ස්','රෝග ලක්ෂණ'],['allergic','අලර්ජික්','ආසාත්මික'],['peanuts','පීනට්ස්','රටකජු'],['cut','කට්','කැපුම'],['bandage','බෑන්ඩිජ්','බැන්ඩේජ් එක'],['ambulance','ඇම්බියුලන්ස්','ගිලන් රථය'],['breathing','බ්‍රීදිං','හුස්ම ගන්නවා'],['noon','නූන්','දවල් දොළහ']]
 }];
 
-/* Mock interview: one real interview in order, [level, question] */
-const MOCK = [[0,0],[0,2],[1,0],[1,3],[2,0],[2,1],[3,0],[3,3],[4,0],[4,2],[4,4],[4,5]];
+/* Mock interview: a real interview in order, [unit, line] from part 1 */
+const MOCK = [[0,0],[0,2],[1,0],[1,6],[1,1],[1,3],[2,0],[2,6],[2,1],[3,0],[3,3],[4,0],[4,2],[4,4],[4,5]];
+const PART1 = 5; /* units 0-4 are the interview, then the mock, then units 5-9 */
 
-/* ---------- Feedback on a written answer ---------- */
-/* Returns {ok: true|false, en: 'message in English', si: 'message in Sinhala'} */
-/* Green when she writes at least 3 words and uses at least half of the key words (minimum one).
-   Otherwise red, naming the key words she missed so she learns them. Never costs a heart. */
+/* ======================================================================
+   THE CAST (original characters, drawn in SVG below)
+   p: voice pitch for this character
+   ====================================================================== */
+const CAST = {
+  sarah: { n:'Sarah', r:'Mom', bg:'#ffd6e7', sk:'#f2c9a8', h:'#7a4528', st:'long', sh:'#ff4fa3', p:1.05 },
+  david: { n:'David', r:'Dad', bg:'#d6e4ff', sk:'#dca57a', h:'#2b2b2b', st:'short', sh:'#2f80ff', beard:1, p:0.8 },
+  lily:  { n:'Lily', r:'5 years old', bg:'#ffeaa8', sk:'#f6d1b1', h:'#d9822b', st:'pig', sh:'#ff7a2f', p:1.45 },
+  max:   { n:'Max', r:'2 years old', bg:'#c9f2e6', sk:'#f6d1b1', h:'#d9822b', st:'tuft', sh:'#12b3a0', p:1.65 },
+  rivera:{ n:'Ms. Rivera', r:'Teacher', bg:'#e3d6ff', sk:'#c68a5e', h:'#1f1410', st:'bun', sh:'#7c4dff', glasses:1, p:1 },
+  sam:   { n:'Sam', r:'Cashier', bg:'#ffe0cc', sk:'#8d5a3b', h:'#111', st:'short', sh:'#ff7a2f', p:0.9 },
+  joe:   { n:'Joe', r:'Bus driver', bg:'#d0f0ff', sk:'#e8b98f', h:'#7d7d7d', st:'cap', cap:'#2f80ff', sh:'#1f5fcc', p:0.85 },
+  patel: { n:'Dr. Patel', r:'Doctor', bg:'#d8f5d0', sk:'#b5774c', h:'#222', st:'short', sh:'#ffffff', glasses:1, p:0.95 },
+  op:    { n:'911', r:'Emergency line', bg:'#ffd0d6', sk:'#e8b98f', h:'#3a2a20', st:'head', sh:'#d92f53', p:1 }
+};
+function face(id) {
+  const c = CAST[id] || CAST.sarah;
+  const top = `<path d="M24 54 Q22 25 50 25 Q78 25 76 54 Q72 37 50 36 Q30 37 24 54Z" fill="${c.h}"/>`;
+  let back = '', hair = top, extra = '';
+  if (c.st === 'long') back = `<path d="M22 58 Q19 25 50 24 Q81 25 78 58 L81 92 L19 92 Z" fill="${c.h}"/>`;
+  if (c.st === 'pig') back = `<circle cx="21" cy="52" r="10" fill="${c.h}"/><circle cx="79" cy="52" r="10" fill="${c.h}"/>`;
+  if (c.st === 'bun') back = `<circle cx="50" cy="23" r="11" fill="${c.h}"/>`;
+  if (c.st === 'tuft') hair = `<path d="M40 33 Q46 14 54 29 Q59 21 64 32 Q52 27 40 33Z" fill="${c.h}"/>`;
+  if (c.st === 'cap') hair = `<path d="M24 50 Q25 25 50 25 Q75 25 76 50Z" fill="${c.cap}"/><rect x="46" y="45" width="40" height="8" rx="4" fill="${c.cap}"/>`;
+  if (c.st === 'head') extra = `<path d="M23 58 Q23 22 50 22 Q77 22 77 58" fill="none" stroke="#333" stroke-width="4"/><rect x="17" y="52" width="9" height="15" rx="4" fill="#333"/><path d="M23 66 Q28 78 41 75" stroke="#333" stroke-width="3" fill="none"/>`;
+  if (c.beard) extra += `<path d="M28 60 Q30 84 50 85 Q70 84 72 60 Q65 75 50 75 Q35 75 28 60Z" fill="${c.h}"/>`;
+  if (c.glasses) extra += `<g fill="none" stroke="#2a1a12" stroke-width="2"><circle cx="41" cy="58" r="7"/><circle cx="59" cy="58" r="7"/><path d="M48 58h4"/></g>`;
+  return `<svg class="face" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${c.bg}"/>${back}
+    <path d="M14 100 Q16 80 50 80 Q84 80 86 100Z" fill="${c.sh}"/>
+    <circle cx="50" cy="57" r="25" fill="${c.sk}"/>${hair}
+    <circle cx="41" cy="58" r="3.2" fill="#2a1a12"/><circle cx="59" cy="58" r="3.2" fill="#2a1a12"/>
+    <circle cx="35" cy="66" r="4" fill="#ff7aa8" opacity=".35"/><circle cx="65" cy="66" r="4" fill="#ff7aa8" opacity=".35"/>
+    <path d="M43 67 Q50 73 57 67" fill="none" stroke="#2a1a12" stroke-width="2.6" stroke-linecap="round"/>${extra}</svg>`;
+}
+/* Kiki the coach cat. mood: happy, look or sad */
+function kiki(mood) {
+  const eyes = mood === 'happy'
+    ? '<path d="M32 54 Q38 47 44 54M56 54 Q62 47 68 54" fill="none" stroke="#2a1a3a" stroke-width="3.4" stroke-linecap="round"/>'
+    : '<circle cx="38" cy="53" r="5" fill="#2a1a3a"/><circle cx="62" cy="53" r="5" fill="#2a1a3a"/><circle cx="39.5" cy="51.5" r="1.6" fill="#fff"/><circle cx="63.5" cy="51.5" r="1.6" fill="#fff"/>';
+  const mouth = mood === 'sad' ? '<path d="M43 74 Q50 69 57 74" fill="none" stroke="#2a1a3a" stroke-width="2.6" stroke-linecap="round"/>'
+    : '<path d="M42 68 Q46 74 50 69 Q54 74 58 68" fill="none" stroke="#2a1a3a" stroke-width="2.6" stroke-linecap="round"/>';
+  return `<svg class="kiki" viewBox="0 0 100 100" aria-hidden="true">
+    <ellipse cx="50" cy="94" rx="28" ry="5" fill="#000" opacity=".12"/>
+    <path d="M20 42 L26 8 L45 30 Z" fill="#a77bff"/><path d="M80 42 L74 8 L55 30 Z" fill="#a77bff"/>
+    <path d="M26 34 L29 17 L39 29 Z" fill="#ffb3d9"/><path d="M74 34 L71 17 L61 29 Z" fill="#ffb3d9"/>
+    <ellipse cx="50" cy="58" rx="37" ry="33" fill="#a77bff"/>
+    <ellipse cx="50" cy="68" rx="21" ry="17" fill="#f6f0ff"/>${eyes}
+    <path d="M46.5 62 L53.5 62 L50 66 Z" fill="#ff4fa3"/>${mouth}
+    <g stroke="#7c4dff" stroke-width="2" stroke-linecap="round"><path d="M28 64 L12 61M28 69 L13 71M72 64 L88 61M72 69 L87 71"/></g>
+    <circle cx="30" cy="66" r="4.5" fill="#ff7aa8" opacity=".45"/><circle cx="70" cy="66" r="4.5" fill="#ff7aa8" opacity=".45"/></svg>`;
+}
+
+/* ======================================================================
+   FEEDBACK ON A WRITTEN REPLY
+   Green with 3+ words and at least half the key words (minimum one).
+   Otherwise red, naming the key words she missed. Never costs a heart.
+   ====================================================================== */
 function feedbackFor(answer, q) {
   const text = ' ' + answer.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ') + ' ';
   const words = text.trim().split(' ').filter(Boolean).length;
@@ -226,12 +388,15 @@ function feedbackFor(answer, q) {
   return { ok: false, en: 'Nice try! Try to use: ' + missed.join(', '), si: 'හොඳ උත්සාහයක්! මේ වචන පාවිච්චි කරන්න: ' + missed.join(', ') };
 }
 
-
 /* ---------- Look and game rules ---------- */
-const UC = [['#7c4dff','#5a2fd6'],['#ff4fa3','#d6337f'],['#2f80ff','#1f5fcc'],['#ff7a2f','#cf5a14'],['#12b3a0','#0b8a7a'],['#5b2bd1','#3f1a9e']];
-const LES = [['Words','වචන'],['Questions','ප්‍රශ්න'],['Answers','පිළිතුරු']];
+const UC = [['#7c4dff','#5a2fd6'],['#ff4fa3','#d6337f'],['#2f80ff','#1f5fcc'],['#ff7a2f','#cf5a14'],['#12b3a0','#0b8a7a'],
+            ['#e64f8f','#b8336c'],['#3d6bff','#2a4fc4'],['#f08a00','#bf6c00'],['#9b5cff','#7638e0'],['#0aa3c2','#077f98']];
+const MOCKC = ['#5b2bd1','#3f1a9e'];
+const colorOf = u => u < 0 ? MOCKC : UC[u];
+const LES = [['Words','වචන'],['Understand','තේරුම් ගන්න'],['Speak','කතා කරන්න']];
 const GOAL = 20, HEARTS = 5;
 const PRAISE = [['Great job!','නියමයි!'],['Correct!','හරි!'],['Nice!','හොඳයි!'],['You got it!','ඔබ දන්නවා!'],['Amazing!','අපූරුයි!']];
+const OOPS = [['Almost! Look at the right answer.','කිට්ටුයි! හරි පිළිතුර බලන්න.'],['No problem, mistakes help you learn.','කමක් නෑ, වැරදිලා තමයි ඉගෙනගන්නේ.'],['Keep going, you can do it!','දිගටම කරන්න, ඔබට පුළුවන්!']];
 const IC = {
   star:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -243,21 +408,31 @@ const IC = {
   slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 10.5a2.5 2.5 0 0 1 0 3"/></svg>'
 };
 
-/* ---------- Saved progress (this browser only) ---------- */
+/* ---------- Saved progress (this phone only; results also go to the sheet) ---------- */
 const store = {
   get(k, d) { try { const v = localStorage.getItem('nip2.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('nip2.' + k, JSON.stringify(v)); } catch {} }
 };
-const P = { done: store.get('done', []), xp: store.get('xp', 0), streak: store.get('streak', 0), last: store.get('last', ''), day: store.get('day', { d: '', xp: 0 }) };
+const P = { done: store.get('done', []), xp: store.get('xp', 0), streak: store.get('streak', 0), best: store.get('best', 0), last: store.get('last', ''),
+  day: store.get('day', { d: '', xp: 0 }), hist: store.get('hist', {}), tricky: store.get('tricky', {}), name: store.get('name', '') };
 let showSi = store.get('si', true);
 const save = () => { for (const k in P) store.set(k, P[k]); store.set('si', showSi); };
+/* version 3: the mock interview used to be stored as '5-0'; it is now 'm' */
+if (store.get('v', 2) < 3) { P.done = P.done.map(id => id === '5-0' ? 'm' : id); store.set('v', 3); save(); }
+let dev = store.get('dev', ''); if (!dev) { dev = Math.random().toString(36).slice(2, 7); store.set('dev', dev); }
+
 const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const today = () => fmt(new Date());
 const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return fmt(d); };
 const streakNow = () => (P.last === today() || P.last === yesterday()) ? P.streak : 0;
 const xpToday = () => P.day.d === today() ? P.day.xp : 0;
 
-let S = { view: 'home', les: null };
+/* Her name goes into the lines that use {name} */
+let L = [];
+const applyName = () => { L = JSON.parse(JSON.stringify(SRC).split('{name}').join(P.name || '____')); };
+applyName();
+
+let S = { view: P.name ? 'home' : 'welcome', les: null };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -272,7 +447,7 @@ function pickVoice() {
   const us = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang));
   return us.find(v => FEMALE.test(v.name)) || us[0] || null;
 }
-function speak(text, rate) {
+function speak(text, rate, who) {
   if (!canSpeak) return;
   try {
     speechSynthesis.cancel();
@@ -280,7 +455,7 @@ function speak(text, rate) {
     const v = pickVoice();
     if (v) u.voice = v;
     u.lang = 'en-US';
-    u.pitch = v && FEMALE.test(v.name) ? 1 : 1.15;
+    u.pitch = Math.min(2, (v && FEMALE.test(v.name) ? 1 : 1.15) * (CAST[who]?.p || 1));
     u.rate = rate || 0.9;
     speechSynthesis.speak(u);
   } catch {}
@@ -298,16 +473,32 @@ function ding(ok) {
     });
   } catch {}
 }
-const spk = (t, cls) => canSpeak ? `<button class="spk ${cls || ''}" data-act="say" data-t="${esc(t)}" aria-label="Listen">${IC.spk}</button>` : '';
-const slow = t => canSpeak ? `<button class="spk slow" data-act="say" data-t="${esc(t)}" data-r="0.6" aria-label="Listen slowly">${IC.slow}</button>` : '';
+const spk = (t, cls, who) => canSpeak ? `<button class="spk ${cls || ''}" data-act="say" data-t="${esc(t)}" data-w="${who || ''}" aria-label="Listen">${IC.spk}</button>` : '';
+const slow = (t, who) => canSpeak ? `<button class="spk slow" data-act="say" data-t="${esc(t)}" data-w="${who || ''}" data-r="0.6" aria-label="Listen slowly">${IC.slow}</button>` : '';
+
+/* ---------- Sending results to the Google Sheet ---------- */
+function stamp() { const d = new Date(); return fmt(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function track(row) { store.set('outbox', [...store.get('outbox', []), row].slice(-300)); flush(); }
+let flushing = false;
+async function flush() {
+  if (!TRACK_URL || flushing || navigator.onLine === false) return;
+  const box = store.get('outbox', []); if (!box.length) return;
+  flushing = true;
+  try {
+    await fetch(TRACK_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(box) });
+    store.set('outbox', store.get('outbox', []).slice(box.length));
+  } catch {}
+  flushing = false;
+}
+addEventListener('online', flush);
 
 /* ---------- Exercise makers ---------- */
 const mk = {
   meaning: (wd, w) => ({ t: 'meaning', en: wd[0], ans: wd[2], opts: shuffle([wd[2], ...pick(w.filter(x => x !== wd), 3).map(x => x[2])]) }),
   listen: (wd, w) => ({ t: 'listen', en: wd[0], ans: wd[0], opts: shuffle([wd[0], ...pick(w.filter(x => x !== wd), 3).map(x => x[0])]) }),
-  pairs: w => { const ws = pick(w, 5); return { t: 'pairs', L: shuffle(ws.map(x => x[0])), R: shuffle(ws.map(x => x[2])), m: Object.fromEntries(ws.map(x => [x[0], x[2]])), okL: [], okR: [], pl: null, pr: null, bad: null }; },
-  qmean: (q, qs) => ({ t: 'qmean', q: q.q, ans: q.qs, opts: shuffle([q.qs, ...pick(qs.filter(x => x !== q), 2).map(x => x.qs)]) }),
-  reply: (q, qs) => ({ t: 'reply', q: q.q, qs: q.qs, ans: q.a, as: q.as, opts: shuffle([q.a, ...pick(qs.filter(x => x !== q), 2).map(x => x.a)]) }),
+  pairs: w => { const ws = pick(w, 5); return { t: 'pairs', L: shuffle(ws.map(x => x[0])), R: shuffle(ws.map(x => x[2])), m: Object.fromEntries(ws.map(x => [x[0], x[2]])), okL: [], okR: [], pl: null, pr: null }; },
+  qmean: (q, qs) => ({ t: 'qmean', who: q.who, q: q.q, ans: q.qs, opts: shuffle([q.qs, ...pick(qs.filter(x => x !== q), 2).map(x => x.qs)]) }),
+  reply: (q, qs) => ({ t: 'reply', who: q.who, q: q.q, qs: q.qs, ans: q.a, as: q.as, opts: shuffle([q.a, ...pick(qs.filter(x => x !== q), 2).map(x => x.a)]) }),
   build: (q, qs) => {
     /* a whole sentence of 3-12 words, or the start of a long one cut at a comma */
     const wc = x => x.split(' ').length;
@@ -317,13 +508,13 @@ const mk = {
     const tg = s.replace(/[.,!?]/g, '').split(/\s+/);
     const low = new Set(tg.map(x => x.toLowerCase()));
     const pool = [...new Set(qs.filter(x => x !== q).flatMap(x => x.a.replace(/[.,!?_]/g, '').split(/\s+/)).filter(x => x && !low.has(x.toLowerCase())))];
-    return { t: 'build', q: q.q, qs: q.qs, tg, full: q.a, as: q.as, tiles: shuffle([...tg, ...pick(pool, 3)]).map(w => ({ w })), b: [] };
+    return { t: 'build', who: q.who, q: q.q, qs: q.qs, tg, full: q.a, as: q.as, tiles: shuffle([...tg, ...pick(pool, 3)]).map(w => ({ w })), b: [] };
   },
-  speak: q => ({ t: 'speak', q: q.q, qs: q.qs, a: q.a, as: q.as }),
-  write: q => ({ t: 'write', q: q.q, qs: q.qs, item: q, text: '' })
+  speak: q => ({ t: 'speak', who: q.who, q: q.q, qs: q.qs, a: q.a, as: q.as }),
+  write: q => ({ t: 'write', who: q.who, q: q.q, qs: q.qs, item: q, text: '' })
 };
 function lessonItems(u, l) {
-  if (u === 5) return MOCK.map(([a, i], n) => n % 2 ? mk.speak(L[a].qs[i]) : mk.reply(L[a].qs[i], L[a].qs));
+  if (u < 0) return MOCK.map(([a, i], n) => n % 2 ? mk.speak(L[a].qs[i]) : mk.reply(L[a].qs[i], L[a].qs));
   const x = L[u], w = shuffle(x.w), sq = shuffle(x.qs);
   if (l === 0) return [mk.meaning(w[0], x.w), mk.meaning(w[1], x.w), mk.listen(w[2], x.w), mk.meaning(w[3], x.w), mk.listen(w[4], x.w), mk.pairs(x.w), mk.meaning(w[5], x.w), mk.listen(w[6], x.w)];
   if (l === 1) return [mk.qmean(sq[0], x.qs), mk.reply(sq[0], x.qs), mk.qmean(sq[1], x.qs), mk.reply(sq[1], x.qs), mk.qmean(sq[2], x.qs), mk.reply(sq[2], x.qs), mk.listen(w[0], x.w)];
@@ -331,61 +522,119 @@ function lessonItems(u, l) {
   return [b[0], b[1], mk.speak(sq[4]), b[2], b[3], mk.speak(sq[5]), mk.write(sq[0])].filter(Boolean);
 }
 
-/* ---------- Home: the lesson path ---------- */
-const NODES = [...L.flatMap((x, u) => LES.map((_, l) => u + '-' + l)), '5-0'];
-const nextNode = () => NODES.find(id => !P.done.includes(id)) || '5-0';
-const nodeName = id => { const [u, l] = id.split('-').map(Number); return u === 5 ? 'Mock interview' : `Unit ${u + 1} · ${LES[l][0]}`; };
+/* ---------- Lesson ids: 'u-l' for units, 'm' for the mock interview ---------- */
+const unitNodes = u => LES.map((_, l) => u + '-' + l);
+const NODES = [...[0, 1, 2, 3, 4].flatMap(unitNodes), 'm', ...[5, 6, 7, 8, 9].flatMap(unitNodes)];
+const nextNode = () => NODES.find(id => !P.done.includes(id)) || 'm';
+const parseId = id => id === 'm' ? [-1, 0] : id.split('-').map(Number);
+const nodeName = id => { const [u, l] = parseId(id); return u < 0 ? 'Mock interview' : `Unit ${u + 1} · ${LES[l][0]}`; };
+const castOf = u => [...new Set(L[u].qs.map(q => q.who))];
 
+/* ---------- Top bar ---------- */
 function renderBar() {
-  $('st-streak').innerHTML = `${IC.flame}<b>${streakNow()}</b><span class="si" style="font-size:14px">${showSi ? 'දින' : 'days'}</span>`;
-  $('st-xp').innerHTML = `${IC.star}<b>${P.xp}</b> XP`;
+  $('st-streak').innerHTML = `${IC.flame}<b>${streakNow()}</b>`;
+  $('st-streak').title = 'Day streak';
+  $('st-xp').innerHTML = `${IC.star}<b>${P.xp}</b>`;
+  $('st-xp').title = 'XP';
   $('sitog').textContent = 'Sinhala: ' + (showSi ? 'on' : 'off');
-  $('booktog').textContent = S.view === 'book' ? 'Lessons' : 'Phrasebook';
+  for (const b of document.querySelectorAll('[data-act=view]')) b.setAttribute('aria-pressed', b.dataset.v === S.view);
 }
 
+/* ---------- Welcome: ask her name ---------- */
+function renderWelcome() {
+  $('app').innerHTML = `<div class="welcome">${kiki('happy')}
+    <h1 style="font-size:34px">Hi! I'm Kiki.</h1>
+    <p style="margin:0">I will help you practice English for your nanny job, one small lesson at a time.</p>
+    <p class="si" style="margin:0">මම කිකී. ඔබේ නැනී රැකියාවට ඉංග්‍රීසි පුහුණු වෙන්න මම උදව් කරනවා, පොඩි පාඩම් එකින් එක.</p>
+    <label for="nm" style="justify-self:stretch;text-align:left">What's your name? <span class="si">ඔබේ නම මොකක්ද?</span></label>
+    <input type="text" id="nm" maxlength="30" autocomplete="given-name" value="${esc(P.name)}">
+    <button class="btn wide" data-act="setname">Let's start</button>
+    <p class="note">Your lesson results are shared with your family so they can cheer you on.<br><span class="si">ඔබේ පාඩම් ප්‍රතිඵල ඔබේ පවුලේ අයට පේනවා, ඔබව දිරිමත් කරන්න.</span></p></div>`;
+}
+
+/* ---------- Home: the lesson path ---------- */
 function renderHome() {
   const nx = nextNode(), offs = [0, 70, 0, -70];
   let n = 0;
-  const node = (id, u, l, label, sub) => {
+  const node = (id, label, sub) => {
+    const [u] = parseId(id), [c, cd] = colorOf(u);
     const done = P.done.includes(id), next = id === nx, x = offs[n++ % 4];
-    const icon = u === 5 ? IC.trophy : done ? IC.check : IC.star;
-    return `<div class="nrow" style="--x:${x}px;--c:${UC[u][0]};--cd:${UC[u][1]}">
+    const icon = u < 0 ? IC.trophy : done ? IC.check : IC.star;
+    return `<div class="nrow" style="--x:${x}px;--c:${c};--cd:${cd}">
       <button class="node ${done ? 'done' : ''} ${next ? 'next' : ''}" data-act="start" data-v="${id}" aria-label="${esc(label)}${done ? ', done' : ''}">${icon}</button>
       <span class="nl">${next ? '<span class="start">Start</span>' : ''}${esc(label)}${showSi ? `<small class="si">${esc(sub)}</small>` : ''}</span></div>`;
   };
-  const units = L.map((x, u) => `
+  const unit = u => `
     <div class="unit" style="--c:${UC[u][0]};--cd:${UC[u][1]}">
-      <h2>Unit ${u + 1} · ${esc(x.t)}</h2>${showSi ? `<p class="si">${esc(x.ts)}</p>` : ''}<p>${esc(x.tip[0])}</p></div>
-    <div class="nodes">${LES.map((le, l) => node(u + '-' + l, u, l, le[0], le[1])).join('')}</div>`).join('');
-  const mock = `<div class="unit" style="--c:${UC[5][0]};--cd:${UC[5][1]}"><h2>Final · Mock interview</h2>${showSi ? '<p class="si">සම්පූර්ණ සම්මුඛ පරීක්ෂණය</p>' : ''}<p>${MOCK.length} questions in the order a real family asks them.</p></div>
-    <div class="nodes">${node('5-0', 5, 0, 'Mock interview', 'සම්මුඛ පරීක්ෂණය')}</div>`;
+      <h2>Unit ${u + 1} · ${esc(L[u].t)}</h2>${showSi ? `<p class="si">${esc(L[u].ts)}</p>` : ''}<p>${esc(L[u].tip[0])}</p>
+      <div class="cast">${castOf(u).map(face).join('')}</div></div>
+    <div class="nodes">${LES.map((le, l) => node(u + '-' + l, le[0], le[1])).join('')}</div>`;
+  const mock = `<div class="unit" style="--c:${MOCKC[0]};--cd:${MOCKC[1]}"><h2>Mock interview</h2>${showSi ? '<p class="si">සම්පූර්ණ සම්මුඛ පරීක්ෂණය</p>' : ''}<p>${MOCK.length} questions in the order a real family asks them.</p>
+      <div class="cast">${face('sarah')}${face('david')}</div></div>
+    <div class="nodes">${node('m', 'Mock interview', 'සම්මුඛ පරීක්ෂණය')}</div>`;
   const xt = xpToday();
+  const greet = xt >= GOAL ? "You reached today's goal. Amazing!" : P.done.length ? 'Ready for the next lesson?' : "Let's start with your first lesson!";
   $('app').innerHTML = `
     <section class="hero"><div class="in">
-      <h1>Nanny interview practice</h1>
-      <p class="si">නැනී රැකියා සම්මුඛ පරීක්ෂණයට ඉංග්‍රීසි පුහුණු වෙමු</p>
+      <div class="hi">${kiki('happy')}<div class="say1">Hi ${esc(P.name)}! ${greet}</div></div>
       <div class="goal">Today's goal: ${Math.min(xt, GOAL)} / ${GOAL} XP${xt >= GOAL ? ' · done!' : ''}
         <div class="track" style="margin-top:8px"><i style="width:${Math.min(100, xt / GOAL * 100)}%"></i></div></div>
       <button class="btn wide" data-act="start" data-v="${nx}">${P.done.length ? 'Continue' : 'Start'}: ${esc(nodeName(nx))}</button>
     </div></section>
-    <div class="path">${units}${mock}</div>`;
+    <div class="path">
+      <h2 class="part">Part 1 · Get the job</h2>${showSi ? '<p class="si">පළමු කොටස · රැකියාව ලබාගන්න</p>' : ''}
+      ${[0, 1, 2, 3, 4].map(unit).join('')}${mock}
+      <h2 class="part">Part 2 · On the job</h2>${showSi ? '<p class="si">දෙවන කොටස · රැකියාවේදී</p>' : ''}
+      ${[5, 6, 7, 8, 9].map(unit).join('')}
+    </div>`;
 }
 
+/* ---------- Progress page ---------- */
+function renderProg() {
+  const total = NODES.length, done = NODES.filter(id => P.done.includes(id)).length;
+  const words = L.reduce((s, x, u) => s + (P.done.includes(u + '-0') ? x.w.length : 0), 0);
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
+  const max = Math.max(GOAL, ...days.map(d => P.hist[fmt(d)] || 0));
+  const tricky = Object.entries(P.tricky).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const urow = (u, title) => { const [c] = colorOf(u); const ids = u < 0 ? ['m'] : unitNodes(u);
+    return `<div class="urow" style="--c:${c}"><span>${esc(title)}</span><span class="dots">${ids.map(id => `<i class="${P.done.includes(id) ? 'on' : ''}"></i>`).join('')}</span></div>`; };
+  $('app').innerHTML = `<div class="pg">
+    <h1>${esc(P.name || 'My')}'s progress</h1>${showSi ? '<p class="si" style="margin:2px 0 0">මගේ ප්‍රගතිය</p>' : ''}
+    <div class="tiles3" style="max-width:none;margin-top:18px">
+      <div class="t3" style="--c:var(--gold)"><small>Total XP</small><b>${P.xp}</b></div>
+      <div class="t3" style="--c:#ff6a2b"><small>Streak · best ${P.best}</small><b>${streakNow()}</b></div>
+      <div class="t3" style="--c:var(--pur)"><small>Lessons</small><b>${done}/${total}</b></div></div>
+    <p>You have practiced <b>${words}</b> words so far.${showSi ? ` <span class="si">ඔබ මේ වෙනකන් වචන ${words}ක් පුහුණු වුණා.</span>` : ''}</p>
+    <h2>Last 7 days</h2>
+    <div class="days">${days.map(d => { const v = P.hist[fmt(d)] || 0;
+      return `<div class="day"><span>${d.toLocaleDateString('en-US', { weekday: 'short' })}</span><div class="track"><i style="width:${v / max * 100}%"></i></div><span>${v} XP</span></div>`; }).join('')}</div>
+    <h2>Units</h2>
+    <div class="ulist">${[0, 1, 2, 3, 4].map(u => urow(u, `${u + 1}. ${L[u].t}`)).join('')}${urow(-1, 'Mock interview')}${[5, 6, 7, 8, 9].map(u => urow(u, `${u + 1}. ${L[u].t}`)).join('')}</div>
+    <h2>Tricky words and lines</h2>
+    ${tricky.length ? `<p class="note" style="margin-top:-6px">Tap to hear them again.</p><div class="trick">${tricky.map(([t, c]) => `<button class="chip" data-act="say" data-t="${esc(t)}">${esc(t)} · ${c}</button>`).join('')}</div>`
+      : '<p class="note">Nothing yet. Words you get wrong will show up here.</p>'}
+    <h2>Settings</h2>
+    <button class="ghost" data-act="view" data-v="welcome">Change name</button>
+    <p class="note">Lesson results are shared with your family.${TRACK_URL ? '' : ' (Sharing starts once it is switched on; nothing is lost before then.)'}</p>
+  </div>`;
+}
+
+/* ---------- Phrasebook ---------- */
 function renderBook() {
-  $('app').innerHTML = `<div class="pb"><h1 style="font-size:36px">Phrasebook</h1>
-    <p class="si" style="margin:4px 0 0">සියලු ප්‍රශ්න සහ උදාහරණ පිළිතුරු</p>
+  $('app').innerHTML = `<div class="pg"><h1>Phrasebook</h1>
+    ${showSi ? '<p class="si" style="margin:4px 0 0">සියලු වාක්‍ය සහ උදාහරණ පිළිතුරු</p>' : ''}
     ${L.map((x, u) => `<h2 style="color:${UC[u][0]}">Unit ${u + 1} · ${esc(x.t)} ${siP(x.ts)}</h2>
       ${x.qs.map(q => `<div class="pq">
-        <div class="row"><span>${esc(q.q)}</span>${spk(q.q, 'sm')}</div>${showSi ? `<p class="si">${esc(q.qs)}</p>` : ''}
+        <div class="who">${esc(CAST[q.who].n)} · ${esc(CAST[q.who].r)}</div>
+        <div class="row"><span>${esc(q.q)}</span>${spk(q.q, 'sm', q.who)}</div>${showSi ? `<p class="si">${esc(q.qs)}</p>` : ''}
         <div class="row a"><span>${esc(q.a)}</span>${spk(q.a, 'sm')}</div>${showSi ? `<p class="si">${esc(q.as)}</p>` : ''}
       </div>`).join('')}`).join('')}</div>`;
 }
 
 /* ---------- Lesson ---------- */
 function startLesson(id) {
-  const [u, l] = id.split('-').map(Number);
-  S.les = { id, u, l, items: lessonItems(u, l), k: 0, hearts: HEARTS, right: 0, wrong: 0, st: 'ask', sel: null, fb: null };
-  S.view = 'home';
+  const [u, l] = parseId(id);
+  S.les = { id, u, l, items: lessonItems(u, l), k: 0, hearts: HEARTS, right: 0, wrong: 0, st: 'ask', sel: null, fb: null, trk: [] };
   renderLesson();
   autoSpeak();
 }
@@ -394,13 +643,13 @@ const INS = {
   meaning: ['What does this word mean?', 'මේ වචනයේ තේරුම මොකක්ද?'],
   listen: ['Tap what you hear', 'ඔබට ඇහෙන වචනය තෝරන්න'],
   pairs: ['Match the pairs', 'ගැළපෙන යුගල තෝරන්න'],
-  qmean: ['The family asks this. What does it mean?', 'පවුල මේක අහනවා. තේරුම මොකක්ද?'],
-  reply: ['Choose the best answer', 'හොඳම පිළිතුර තෝරන්න'],
-  build: ['Build your answer', 'වචන ඔබලා ඔබේ පිළිතුර හදන්න'],
+  qmean: ['What does this mean?', 'මේකේ තේරුම මොකක්ද?'],
+  reply: ['Choose the best reply', 'හොඳම පිළිතුර තෝරන්න'],
+  build: ['Build your reply', 'වචන ඔබලා ඔබේ පිළිතුර හදන්න'],
   speak: ['Listen, then say it out loud', 'අහලා, ශබ්ද නඟා දෙපාරක් කියන්න'],
-  write: ['Write your own answer', 'ඔබේම පිළිතුර ලියන්න']
+  write: ['Write your own reply', 'ඔබේම පිළිතුර ලියන්න']
 };
-const family = (q, qs) => `<div class="prompt"><span class="who" aria-hidden="true">Mom</span><div class="bubble">${esc(q)}${qs ? siP(qs) : ''}</div>${spk(q)}${slow(q)}</div>`;
+const said = (who, q, qs) => `<div class="prompt"><span class="av">${face(who)}<small>${esc(CAST[who].n)}</small></span><div class="bubble">${esc(q)}${qs ? siP(qs) : ''}</div>${spk(q, '', who)}${slow(q, who)}</div>`;
 function optList(e, si) {
   const s = S.les;
   return `<div class="opts">${e.opts.map((o, i) => {
@@ -414,30 +663,29 @@ function exBody(e) {
   switch (e.t) {
     case 'meaning': return `<div class="prompt"><span class="big">${esc(e.en)}</span>${spk(e.en)}</div>${optList(e, true)}`;
     case 'listen': return `<div class="prompt">${spk(e.en)}${slow(e.en)}</div>${optList(e, false)}`;
-    case 'qmean': return family(e.q) + optList(e, true);
-    case 'reply': return family(e.q, e.qs) + optList(e, false);
+    case 'qmean': return said(e.who, e.q) + optList(e, true);
+    case 'reply': return said(e.who, e.q, e.qs) + optList(e, false);
     case 'pairs': {
       const cell = (side, arr, ok, p) => arr.map((w, i) => {
-        const c = ok.includes(i) ? 'okp' : (s.ex_bad && s.ex_bad[side] === i) ? 'badp' : p === i ? 'sel' : '';
+        const c = ok.includes(i) ? 'okp' : (s.bad && s.bad[side] === i) ? 'badp' : p === i ? 'sel' : '';
         return `<button class="opt ${c} ${side === 'r' ? 'si' : ''}" data-act="${side === 'l' ? 'pl' : 'pr'}" data-v="${i}" ${ok.includes(i) ? 'disabled' : ''}>${esc(w)}</button>`;
       }).join('');
       return `<div class="pairs"><div class="col">${cell('l', e.L, e.okL, e.pl)}</div><div class="col">${cell('r', e.R, e.okR, e.pr)}</div></div>`;
     }
-    case 'build': return family(e.q, e.qs) +
+    case 'build': return said(e.who, e.q, e.qs) +
       `<div class="line">${e.b.map(i => `<button class="tile" data-act="untile" data-v="${i}" ${s.st !== 'ask' ? 'disabled' : ''}>${esc(e.tiles[i].w)}</button>`).join('')}</div>
        <div class="bank">${e.tiles.map((t, i) => `<button class="tile ${e.b.includes(i) ? 'used' : ''}" data-act="tile" data-v="${i}" ${s.st !== 'ask' ? 'disabled' : ''}>${esc(t.w)}</button>`).join('')}</div>`;
-    case 'speak': return family(e.q, e.qs) +
-      `<p style="margin:22px 0 8px">Example answer${showSi ? ' · <span class="si">උදාහරණ පිළිතුර</span>' : ''}</p>
+    case 'speak': return said(e.who, e.q, e.qs) +
+      `<p style="margin:22px 0 8px">Your reply${showSi ? ' · <span class="si">ඔබේ පිළිතුර</span>' : ''}</p>
        <div class="prompt" style="margin-top:0"><div class="bubble" style="border-color:var(--pur)">${esc(e.a)}${siP(e.as)}</div>${spk(e.a)}${slow(e.a)}</div>`;
-    case 'write': return family(e.q, e.qs) + `<label for="wr" class="si" style="display:block;margin:6px 0">${showSi ? 'ඉංග්‍රීසියෙන් ලියන්න' : 'Write in English'}</label><textarea id="wr" ${s.st !== 'ask' ? 'disabled' : ''}>${esc(e.text)}</textarea>`;
+    case 'write': return said(e.who, e.q, e.qs) + `<label for="wr" style="display:block;margin:6px 0">Write in English${showSi ? ' · <span class="si">ඉංග්‍රීසියෙන් ලියන්න</span>' : ''}</label><textarea id="wr" ${s.st !== 'ask' ? 'disabled' : ''}>${esc(e.text)}</textarea>`;
   }
 }
 function ready(e) {
-  const s = S.les;
   if (e.t === 'build') return e.b.length > 0;
   if (e.t === 'write') return e.text.trim().length > 0;
   if (e.t === 'speak') return true;
-  return s.sel != null;
+  return S.les.sel != null;
 }
 function answerText(e) {
   if (e.t === 'meaning' || e.t === 'qmean') return `<span class="si">${esc(e.ans)}</span>`;
@@ -450,15 +698,14 @@ function answerText(e) {
 function footer(e) {
   const s = S.les;
   if (s.st === 'ask') {
-    if (e.t === 'pairs') return `<div class="lfoot"><div class="fin"><span class="msg">${showSi ? '<span class="si">වචනයක් ඔබලා, ඊට පස්සේ එහි තේරුම ඔබන්න</span>' : 'Tap a word, then its meaning'}</span></div></div>`;
-    const label = e.t === 'speak' ? 'I said it' : 'Check';
-    return `<div class="lfoot"><div class="fin"><span class="msg"></span><button class="btn" id="primary" data-act="check" ${ready(e) ? '' : 'disabled'}>${label}</button></div></div>`;
+    if (e.t === 'pairs') return `<div class="lfoot"><div class="fin"><span class="msg">Tap a word, then its meaning${showSi ? ' · <span class="si">වචනයක් ඔබලා, ඊට පස්සේ එහි තේරුම ඔබන්න</span>' : ''}</span></div></div>`;
+    return `<div class="lfoot"><div class="fin"><span class="msg"></span><button class="btn" id="primary" data-act="check" ${ready(e) ? '' : 'disabled'}>${e.t === 'speak' ? 'I said it' : 'Check'}</button></div></div>`;
   }
-  const ok = s.st === 'right', p = s.praise || PRAISE[0];
-  const head = e.t === 'write' && s.fb ? `<h3>${esc(s.fb.en)}</h3>${s.fb.si && showSi ? `<p class="si">${esc(s.fb.si)}</p>` : ''}`
-    : ok ? `<h3>${esc(p[0])}</h3>${showSi ? `<p class="si">${esc(p[1])}</p>` : ''}` : `<h3>Correct answer:</h3>`;
-  const body = e.t === 'pairs' ? '' : `<p>${answerText(e)}</p>`;
-  return `<div class="lfoot ${ok ? 'ok' : 'bad'}"><div class="fin"><div class="msg">${head}${body}</div><button class="btn" id="primary" data-act="cont">Continue</button></div></div>`;
+  const ok = s.st === 'right', p = s.cheer || PRAISE[0];
+  const head = e.t === 'write' && s.fb ? `<h3>${esc(s.fb.en)}</h3>${showSi ? `<p class="si">${esc(s.fb.si)}</p>` : ''}`
+    : `<h3>${esc(p[0])}</h3>${showSi ? `<p class="si">${esc(p[1])}</p>` : ''}`;
+  const body = e.t === 'pairs' ? '' : `<p>${ok ? '' : 'Correct answer: '}${answerText(e)}</p>`;
+  return `<div class="lfoot ${ok ? 'ok' : 'bad'}"><div class="fin">${kiki(ok ? 'happy' : 'sad')}<div class="msg">${head}${body}</div><button class="btn" id="primary" data-act="cont">Continue</button></div></div>`;
 }
 function renderLesson() {
   const s = S.les;
@@ -470,8 +717,8 @@ function renderLesson() {
     const end = s.st === 'end';
     const acc = Math.round(s.right / Math.max(1, s.right + s.wrong) * 100);
     $('lesson').innerHTML = `<div class="les"><div></div><div class="lbody"><div class="lin end">
-      <span class="medal" style="color:${end ? 'var(--gold)' : 'var(--bad)'}">${end ? IC.star.replace('<svg', '<svg style="width:130px;height:130px"') : IC.heart.replace('<svg', '<svg style="width:130px;height:130px"')}</span>
-      <h1 style="font-size:40px">${end ? 'Lesson complete!' : 'Out of hearts'}</h1>
+      ${kiki(end ? 'happy' : 'sad')}
+      <h1 style="font-size:40px">${end ? `Well done, ${esc(P.name)}!` : 'Out of hearts'}</h1>
       ${showSi ? `<p class="si" style="margin:0">${end ? 'පාඩම ඉවරයි! හරිම හොඳයි!' : 'හදවත් ඉවරයි. ආයෙත් උත්සාහ කරමු!'}</p>` : ''}
       ${end ? `<div class="tiles3">
         <div class="t3" style="--c:var(--gold)"><small>XP</small><b>+${s.gain}</b></div>
@@ -479,7 +726,7 @@ function renderLesson() {
         <div class="t3" style="--c:#ff6a2b"><small>Streak</small><b>${streakNow()}</b></div></div>` : '<p>Mistakes help you learn. Try the lesson again.</p>'}
     </div></div><div class="lfoot"><div class="fin" style="justify-content:center;gap:12px">
       ${end ? '' : '<button class="btn" data-act="retry">Try again</button>'}
-      <button class="btn ${end ? '' : 'ghost'}" id="primary" data-act="home" ${end ? '' : 'style="--c:var(--panel);--cd:var(--line);color:var(--ink)"'}>${end ? 'Continue' : 'Back to lessons'}</button></div></div></div>`;
+      <button class="btn" id="primary" data-act="home" ${end ? '' : 'style="--c:var(--panel);--cd:var(--line);color:var(--ink)"'}>${end ? 'Continue' : 'Back to lessons'}</button></div></div></div>`;
     snap(); return;
   }
   const e = ex(), ins = INS[e.t];
@@ -492,8 +739,10 @@ function autoSpeak() {
   const s = S.les; if (!s || s.st !== 'ask' || !s.items[s.k]) return;
   const e = ex();
   if (e.t === 'listen') speak(e.en, 0.85);
-  else if (e.t === 'qmean' || e.t === 'reply' || e.t === 'build' || e.t === 'write' || e.t === 'speak') speak(e.q);
+  else if (e.q) speak(e.q, 0.9, e.who);
 }
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+function miss(label) { if (!label) return; S.les.trk.push(label); P.tricky[label] = (P.tricky[label] || 0) + 1; }
 function check() {
   const s = S.les, e = ex();
   let ok;
@@ -501,12 +750,12 @@ function check() {
   else if (e.t === 'speak') ok = true;
   else if (e.t === 'write') { s.fb = feedbackFor(e.text, e.item); ok = !!s.fb.ok; }
   else ok = e.opts[s.sel] === e.ans;
-  s.praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+  s.cheer = rnd(ok ? PRAISE : OOPS);
   if (ok) { s.right++; s.st = 'right'; }
   else {
     s.st = 'wrong';
     if (e.t !== 'write') {
-      s.wrong++; s.hearts--;
+      s.wrong++; s.hearts--; miss(e.en || e.q);
       if (!e.again) { const c = JSON.parse(JSON.stringify(e)); c.again = true; if (c.b) c.b = []; if (c.opts) c.opts = shuffle(c.opts); s.items.push(c); }
     }
   }
@@ -514,10 +763,16 @@ function check() {
   if (ok && (e.t === 'build' || e.t === 'reply')) setTimeout(() => speak(e.full || e.ans), 250);
   renderLesson();
 }
+function report(result) {
+  const s = S.les, [u, l] = parseId(s.id);
+  track({ time: stamp(), name: P.name, lesson: u < 0 ? 'Mock interview' : `Unit ${u + 1} ${L[u].t} · ${LES[l][0]}`, result,
+    correct: Math.round(s.right / Math.max(1, s.right + s.wrong) * 100) + '%', mistakes: s.wrong, xp: s.gain || 0, totalXp: P.xp,
+    streak: streakNow(), tricky: [...new Set(s.trk)].join('; '), device: dev });
+}
 function cont() {
   const s = S.les;
-  if (s.hearts <= 0) { s.st = 'out'; return renderLesson(); }
-  s.k++; s.sel = null; s.fb = null; s.ex_bad = null;
+  if (s.hearts <= 0) { s.st = 'out'; save(); report('Out of hearts'); return renderLesson(); }
+  s.k++; s.sel = null; s.fb = null; s.bad = null;
   if (s.k >= s.items.length) return finish();
   s.st = 'ask';
   renderLesson(); autoSpeak();
@@ -528,22 +783,25 @@ function finish() {
   P.xp += s.gain;
   if (P.day.d !== t) P.day = { d: t, xp: 0 };
   P.day.xp += s.gain;
+  P.hist[t] = (P.hist[t] || 0) + s.gain;
   if (P.last !== t) { P.streak = (P.last === yesterday() ? P.streak : 0) + 1; P.last = t; }
+  P.best = Math.max(P.best, P.streak);
   if (!P.done.includes(s.id)) P.done.push(s.id);
   save();
+  report('Complete');
   s.st = 'end';
   ding(true);
   renderLesson(); render();
 }
 function pairTap(side, i) {
   const s = S.les, e = ex();
-  s.ex_bad = null;
+  s.bad = null;
   if (side === 'l') { e.pl = i; speak(e.L[i], 0.85); } else e.pr = i;
   if (e.pl == null || e.pr == null) return renderLesson();
   if (e.m[e.L[e.pl]] === e.R[e.pr]) { e.okL.push(e.pl); e.okR.push(e.pr); ding(true); }
-  else { s.ex_bad = { l: e.pl, r: e.pr }; ding(false); }
+  else { s.bad = { l: e.pl, r: e.pr }; miss(e.L[e.pl]); ding(false); }
   e.pl = e.pr = null;
-  if (e.okL.length === e.L.length) { s.right++; s.st = 'right'; s.praise = PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
+  if (e.okL.length === e.L.length) { s.right++; s.st = 'right'; s.cheer = rnd(PRAISE); }
   renderLesson();
 }
 
@@ -551,16 +809,17 @@ function pairTap(side, i) {
 function snap() { window.claude?.hot?.snapshot?.(() => S); }
 function render() {
   renderBar();
-  if (S.view === 'book') renderBook(); else renderHome();
+  ({ welcome: renderWelcome, prog: renderProg, book: renderBook }[S.view] || renderHome)();
   snap();
 }
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
   const a = b.dataset.act, v = b.dataset.v, s = S.les;
-  if (a === 'say') return speak(b.dataset.t, +b.dataset.r || 0.9);
+  if (a === 'say') return speak(b.dataset.t, +b.dataset.r || 0.9, b.dataset.w);
   if (a === 'si') { showSi = !showSi; save(); render(); return renderLesson(); }
-  if (a === 'book') { S.view = S.view === 'book' ? 'home' : 'book'; scrollTo(0, 0); return render(); }
-  if (a === 'start') return startLesson(v);
+  if (a === 'view') { S.view = v === 'home' || P.name ? v : 'welcome'; scrollTo(0, 0); return render(); }
+  if (a === 'setname') { const n = $('nm').value.trim().slice(0, 30); if (!n) return $('nm').focus(); P.name = n; save(); applyName(); S.view = 'home'; return render(); }
+  if (a === 'start') { if (!P.name) { S.view = 'welcome'; return render(); } return startLesson(v); }
   if (a === 'quit' || a === 'home') { S.les = null; renderLesson(); return render(); }
   if (a === 'retry') return startLesson(s.id);
   if (a === 'check') return check();
@@ -574,16 +833,18 @@ document.addEventListener('input', ev => {
   if (ev.target.id === 'wr' && S.les) { ex().text = ev.target.value; const p = $('primary'); if (p) p.disabled = !ev.target.value.trim(); snap(); }
 });
 document.addEventListener('keydown', ev => {
+  if (ev.target.id === 'nm' && ev.key === 'Enter') return document.querySelector('[data-act=setname]').click();
   if (!S.les || ev.target.tagName === 'TEXTAREA') return;
   if (ev.key === 'Enter') { const p = $('primary'); if (p && !p.disabled) { ev.preventDefault(); p.click(); } }
   else if (/^[1-4]$/.test(ev.key) && S.les.st === 'ask') document.querySelector(`[data-act=opt][data-v="${ev.key - 1}"]`)?.click();
 });
-addEventListener('claude:export', e => e.detail.setRows('#app', L.flatMap(x => x.qs.map(q => ({ Unit: x.t, Question: q.q, 'Question (Sinhala)': q.qs, 'Example answer': q.a, 'Answer (Sinhala)': q.as })))));
+addEventListener('claude:export', e => e.detail.setRows('#app', L.flatMap(x => x.qs.map(q => ({ Unit: x.t, Speaker: CAST[q.who].n, Line: q.q, 'Line (Sinhala)': q.qs, Reply: q.a, 'Reply (Sinhala)': q.as })))));
 
 function start(d) {
   if (d && typeof d === 'object' && d.view) S = d;
+  if (!P.name) S.view = 'welcome';
   if (S.les && (!Array.isArray(S.les.items) || !S.les.items.length)) S.les = null;
-  render(); renderLesson();
+  render(); renderLesson(); flush();
 }
 const hot = window.claude?.hot;
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
