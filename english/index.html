@@ -139,6 +139,146 @@ function gradeWriting(text, task, min) {
     return { ok: true, words: len.words, en: missed.length ? 'Great answer! You could also use: ' + missed.join(', ') : 'Perfect! You used all the key words.', si: missed.length ? 'හොඳ පිළිතුරක්! මේ වචනත් පාවිච්චි කරන්න පුළුවන්: ' + missed.join(', ') : 'නියමයි! ඔබ සියලු වැදගත් වචන පාවිච්චි කළා.' };
   return { ok: false, words: len.words, en: 'Nice try! Try to use: ' + missed.join(', '), si: 'හොඳ උත්සාහයක්! මේ වචන පාවිච්චි කරන්න: ' + missed.join(', ') };
 }
+/* ======================================================================
+   THE COURSE: levels → sections → units → 4 lessons.
+   A level file (levels/<id>.js) sets globalThis.STEPS[id] = { id, code, t, ts, for, si, min, rate, cast, sections }.
+   Lesson ids are <code>.<unit id>.<lesson> ('b.hello.2'): they use the unit's own id, so adding
+   units later never moves a finished lesson.
+   ====================================================================== */
+const LESSONS = [['Words', 'වචන'], ['Story', 'කතාව'], ['Listen', 'අහන්න'], ['Talk', 'කතා කරන්න']];
+const SIZES = {
+  beginner:     { story: [6, 8],   qs: 3, scene: [4, 6],  turns: [3, 4], min: 3 },
+  intermediate: { story: [10, 12], qs: 4, scene: [6, 8],  turns: [4, 5], min: 12 },
+  advanced:     { story: [14, 18], qs: 5, scene: [8, 12], turns: [5, 6], min: 30 }
+};
+const COURSES = ['beginner', 'intermediate', 'advanced'];
+const units = course => course.sections.flatMap((sec, s) => sec.units.map((unit, u) => ({ s, u, sec, unit, lv: unit.lv ?? sec.lv })));
+const lessonId = (course, unit, l) => `${course.code}.${unit.id}.${l}`;
+const lessonIds = course => units(course).flatMap(x => LESSONS.map((_, l) => lessonId(course, x.unit, l)));
+const nextLesson = (course, done) => lessonIds(course).find(id => !done.includes(id)) || null;
+function findLesson(course, id) {
+  const [code, uid, l] = String(id).split('.');
+  if (code !== course.code || !(+l >= 0 && +l < LESSONS.length)) return null;
+  const x = units(course).find(x => x.unit.id === uid);
+  return x ? { ...x, l: +l } : null;
+}
+function lessonLabel(course, id, part) {
+  const f = findLesson(course, id);
+  return f ? `General · ${course.t} · S${f.s + 1} U${f.u + 1} ${f.unit.t} · ${part || LESSONS[f.l][0]}` : `General · ${id}`;
+}
+
+/* ---------- Exercise makers (the nanny app's, plus story, scene and heard-build) ---------- */
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const mk = {
+  meaning: (wd, w) => ({ t: 'meaning', en: wd[0], ans: wd[2], opts: shuffle([wd[2], ...pick(w.filter(x => x !== wd), 3).map(x => x[2])]) }),
+  listen: (wd, w) => ({ t: 'listen', en: wd[0], ans: wd[0], opts: shuffle([wd[0], ...pick(w.filter(x => x !== wd), 3).map(x => x[0])]) }),
+  pairs: w => { const ws = pick(w, 5); return { t: 'pairs', L: shuffle(ws.map(x => x[0])), R: shuffle(ws.map(x => x[2])), m: Object.fromEntries(ws.map(x => [x[0], x[2]])), okL: [], okR: [], pl: null, pr: null }; },
+  pick: (q, who) => ({ t: 'pick', who, q: q.q, qs: q.qs, ans: q.a, as: q.as, opts: shuffle([q.a, ...q.no]) }),
+  /* tiles: the sentence's words plus up to 3 words from the other lines */
+  tiles: (en, others) => {
+    const tg = en.replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean);
+    const low = new Set(tg.map(x => x.toLowerCase()));
+    const pool = [...new Set(others.flatMap(x => x.replace(/[.,!?_]/g, '').split(/\s+/)).filter(x => x && !low.has(x.toLowerCase())))];
+    return { tg, tiles: shuffle([...tg, ...pick(pool, 3)]).map(w => ({ w })), b: [] };
+  }
+};
+/* Words: the nanny app's lesson 0 mix */
+function wordItems(unit) {
+  const x = unit.w, w = shuffle(x);
+  return [mk.meaning(w[0], x), mk.meaning(w[1], x), mk.listen(w[2], x), mk.meaning(w[3], x), mk.listen(w[4], x), mk.pairs(x), mk.meaning(w[5], x), mk.listen(w[6], x)];
+}
+/* Story: each line in turn, and each question right after the line it follows */
+function storyItems(unit) {
+  const { lines, qs } = unit.story;
+  return lines.flatMap((ln, i) => [{ t: 'line', who: ln.who, en: ln.en, si: ln.si }, ...qs.filter(q => q.after === i).map(q => mk.pick(q))]);
+}
+/* Listen: the scene (played, or shown when the phone cannot speak), its questions, then one heard line to build */
+function sceneItems(unit, canSpeak) {
+  const sc = unit.scene, items = [{ t: 'scene', lines: sc.lines, play: !!canSpeak }, ...sc.qs.map(q => mk.pick(q))];
+  if (canSpeak) {
+    const ln = sc.lines[sc.hear];
+    items.push({ t: 'hearbuild', who: ln.who, en: ln.en, si: ln.si, ...mk.tiles(ln.en, sc.lines.filter(x => x !== ln).map(x => x.en)) });
+  }
+  return items;
+}
+
+/* ---------- Content check: every level file must pass this (tests/content.test.mjs) ---------- */
+const NUMBER_WORDS = ['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen',
+  'sixteen','seventeen','eighteen','nineteen','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety','hundred','thousand'];
+function checkCourse(course) {
+  const P = [], z = SIZES[course.id];
+  if (!z) return [`unknown course id "${course.id}"`];
+  const need = (cond, msg) => { if (!cond) P.push(msg); };
+  const pair = (x, where) => need(Array.isArray(x) && x[0] && x[1], `${where}: needs English and Sinhala`);
+  const inRange = (n, [a, b]) => n >= a && n <= b;
+  need(course.code && course.t && course.ts, 'course: needs code, t and ts');
+  pair(course.for, 'course "for"');
+  need(['always', 'shown', 'tap'].includes(course.si), 'course: si must be always, shown or tap');
+  need(course.min === z.min, `course: min must be ${z.min}`);
+  const names = Object.values(course.cast || {}).map(c => c.n.toLowerCase());
+  const speaker = (who, where) => need(course.cast && course.cast[who], `${where}: speaker "${who}" is not in the cast`);
+  const keys = (k, where) => {
+    need(Array.isArray(k) && k.length >= 1 && k.length <= 4, `${where}: needs 1-4 key words`);
+    for (const x of k || []) {
+      need(typeof x === 'string' && x === x.toLowerCase() && x.trim(), `${where}: key "${x}" must be lowercase`);
+      need(!String(x).split(/\s+/).some(w => NUMBER_WORDS.includes(w)), `${where}: key "${x}" has a number word (the phone writes digits)`);
+      need(!names.includes(String(x)), `${where}: key "${x}" is a name`);
+    }
+  };
+  const lines = (ls, range, where) => {
+    need(Array.isArray(ls) && inRange(ls.length, range), `${where}: needs ${range[0]}-${range[1]} lines, has ${ls ? ls.length : 0}`);
+    (ls || []).forEach((ln, i) => { speaker(ln.who, `${where} line ${i + 1}`); need(ln.en && ln.si, `${where} line ${i + 1}: needs English and Sinhala`); });
+  };
+  const questions = (qs, n, where, max) => {
+    need(Array.isArray(qs) && qs.length === n, `${where}: needs ${n} questions, has ${qs ? qs.length : 0}`);
+    (qs || []).forEach((q, i) => {
+      const w = `${where} question ${i + 1}`;
+      need(q.q && q.qs && q.a && q.as, `${w}: needs q, qs (Sinhala), a and as (Sinhala)`);
+      need(Array.isArray(q.no) && q.no.length >= 2, `${w}: needs 2+ wrong options`);
+      need(!(q.no || []).includes(q.a), `${w}: the right answer is also a wrong option`);
+      if (max != null) need(Number.isInteger(q.after) && q.after >= 0 && q.after < max, `${w}: "after" must be a line of the story`);
+    });
+  };
+  const seen = new Set();
+  course.sections.forEach((sec, s) => {
+    const where = `section ${s + 1}`;
+    need(sec.t && sec.ts && sec.sub && sec.subs, `${where}: needs t, ts, sub and subs`);
+    need([1, 2, 3, 4].includes(sec.lv), `${where}: lv must be 1-4`);
+    for (const u of sec.units) {
+      const w = u.id || `${where} unit`;
+      need(/^[a-z0-9]+$/.test(u.id || ''), `${w}: id must be lowercase letters and digits`);
+      need(!seen.has(u.id), `${w}: duplicate unit id`); seen.add(u.id);
+      need(u.t && u.ts, `${w}: needs t and ts (Sinhala)`);
+      pair(u.tip, `${w} tip`);
+      need(Array.isArray(u.w) && u.w.length === 10, `${w}: needs 10 words, has ${u.w ? u.w.length : 0}`);
+      (u.w || []).forEach((x, i) => need(x[0] && x[1] && x[2], `${w} word ${i + 1}: needs English, sound and Sinhala`));
+      need(new Set((u.w || []).map(x => x[0])).size === (u.w || []).length, `${w}: words must be different`);
+      if (!u.story || !u.scene || !u.call || !u.write) { P.push(`${w}: needs story, scene, call and write`); continue; }
+      need(u.story.t && u.story.ts, `${w} story: needs t and ts`);
+      lines(u.story.lines, z.story, `${w} story`);
+      questions(u.story.qs, z.qs, `${w} story`, u.story.lines.length);
+      need(u.scene.t && u.scene.ts, `${w} scene: needs t and ts`);
+      lines(u.scene.lines, z.scene, `${w} scene`);
+      questions(u.scene.qs, z.qs, `${w} scene`);
+      const heard = u.scene.lines[u.scene.hear];
+      need(heard && inRange(heard.en.replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean).length, [3, 12]), `${w} scene: "hear" must be a line of 3-12 words`);
+      const c = u.call;
+      speaker(c.who, `${w} call`); pair(c.tip, `${w} call tip`); pair(c.hi, `${w} call hi`); pair(c.bye, `${w} call bye`);
+      need(Array.isArray(c.turns) && inRange(c.turns.length, z.turns), `${w} call: needs ${z.turns[0]}-${z.turns[1]} turns`);
+      (c.turns || []).forEach((t, i) => {
+        const tw = `${w} call turn ${i + 1}`;
+        need(t.q && t.qs && t.a && t.as, `${tw}: needs q, qs, a and as`);
+        pair(t.good, `${tw} good`); pair(t.more, `${tw} more`); keys(t.k, tw);
+        if (t.a && Array.isArray(t.k)) need(gradeTurn(t.a, t).good, `${tw}: the example answer does not pass its own key words`);
+      });
+      const wr = u.write;
+      need(wr.q && wr.qs && wr.a && wr.as, `${w} write: needs q, qs, a and as`); keys(wr.k, `${w} write`);
+      if (wr.a && Array.isArray(wr.k)) need(gradeWriting(wr.a, wr, course.min).ok, `${w} write: the example answer does not pass for this level`);
+    }
+  });
+  return P;
+}
 /* PURE:END */
 </script>
 </body>
