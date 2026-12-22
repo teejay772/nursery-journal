@@ -47,10 +47,9 @@ test('a perfect call earns a bonus', () => {
   assert.equal(callXp(0), 15);
 });
 
-test('CALLS shape: five calls, right callers, complete turns, answerable', () => {
-  const { CALLS } = pure;
-  assert.ok(Array.isArray(CALLS), 'CALLS is defined');
-  assert.equal(CALLS.length, 5);
+test('CALLS shape: Part 3 is five calls, right callers, complete turns, answerable', () => {
+  assert.ok(Array.isArray(pure.CALLS), 'CALLS is defined');
+  const CALLS = pure.CALLS.slice(0, 5); /* the Life in Dubai calls come after these (tests/life.test.mjs) */
   assert.deepEqual(CALLS.map(c => c.id), ['c0', 'c1', 'c2', 'c3', 'c4']);
   assert.deepEqual(CALLS.map(c => c.who), ['sarah', 'lily', 'rivera', 'patel', 'david']);
   for (const c of CALLS) {

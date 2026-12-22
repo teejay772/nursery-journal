@@ -392,6 +392,8 @@ const CAST = {
   sam:   { n:'Sam', r:'Cashier', bg:'#ffe0cc', sk:'#8d5a3b', h:'#111', st:'short', sh:'#ff7a2f', p:0.75 },
   joe:   { n:'Joe', r:'Bus driver', bg:'#d0f0ff', sk:'#e8b98f', h:'#7d7d7d', st:'cap', cap:'#2f80ff', sh:'#1f5fcc', p:0.7 },
   patel: { n:'Dr. Patel', r:'Doctor', bg:'#d8f5d0', sk:'#b5774c', h:'#222', st:'short', sh:'#ffffff', glasses:1, p:0.8 },
+  imran: { n:'Imran', r:'Taxi driver', bg:'#fff1c9', sk:'#a8724c', h:'#1d1d1d', st:'short', beard:1, sh:'#f0b000', p:0.6 },
+  hana:  { n:'Hana', r:'Ticket office', bg:'#d9f1ff', sk:'#e3b391', h:'#2c1b12', st:'long', sh:'#e64f8f', p:0.95 },
   op:    { n:'911', r:'Emergency line', bg:'#ffd0d6', sk:'#e8b98f', h:'#3a2a20', st:'head', sh:'#d92f53', p:0.85 }
 };
 function face(id) {
@@ -431,6 +433,8 @@ function kiki(mood) {
     <circle cx="30" cy="66" r="4.5" fill="#ff7aa8" opacity=".45"/><circle cx="70" cy="66" r="4.5" fill="#ff7aa8" opacity=".45"/></svg>`;
 }
 
+/* PURE:START */
+/* Nothing from here to PURE:END needs the page or the browser; the tests in tests/ load this part. */
 /* ======================================================================
    FEEDBACK ON A WRITTEN REPLY
    Green with 3+ words and at least half the key words (minimum one).
@@ -447,8 +451,6 @@ function feedbackFor(answer, q) {
   return { ok: false, en: 'Nice try! Try to use: ' + missed.join(', '), si: 'හොඳ උත්සාහයක්! මේ වචන පාවිච්චි කරන්න: ' + missed.join(', ') };
 }
 
-/* PURE:START */
-/* Video calls: nothing below needs the page or the browser; tests/calls.test.mjs loads this part. */
 /* ======================================================================
    GRADING A SPOKEN ANSWER
    Speech recognition mishears, so this is gentler than feedbackFor:
@@ -492,6 +494,13 @@ const callStars = (good, turns) => turns ? Math.round(5 * good / turns) : 0;
 const callXp = stars => stars === 5 ? 20 : 15;
 /* How long to wait for the caller's voice before opening the mic anyway (some phones never say they finished). */
 const speakTimeout = text => 1000 + 70 * String(text).length;
+/* The sentence a "build" exercise uses: a whole sentence of 3-12 words, or the start of a long one cut at a comma */
+function buildSentence(a) {
+  const wc = x => x.split(' ').length;
+  const clip = x => { if (wc(x) <= 12) return wc(x) >= 3 ? x : ''; let acc = ''; for (const part of x.split(/,\s*/)) { const c = acc ? acc + ', ' + part : part; if (wc(c) > 12) break; acc = c; } return wc(acc) >= 4 ? acc : ''; };
+  return a.split(/(?<=[.!?])\s+/).filter(x => !x.includes('_')).map(clip).find(Boolean) || '';
+}
+const isCall = id => /^c\d+$/.test(id);
 
 /* English level: an estimate on the CEFR scale from her recent answers (not an official score).
    Each answer is {lv: 1 A1 | 2 A2 | 3 B1, ok}. She is at a level when, over her last WINDOW
@@ -543,7 +552,7 @@ const toeflText = level => level >= 3 ? 'about TOEFL iBT 42–71' : 'below the T
    Everything about her comes from the "About you" unit. {name} becomes her name.
    ====================================================================== */
 const CALLS = [
-{ id:'c0', who:'sarah', t:'Interview with Sarah', ts:'සාරා එක්ක සම්මුඛ පරීක්ෂණය',
+{ id:'c0', lv:3, who:'sarah', t:'Interview with Sarah', ts:'සාරා එක්ක සම්මුඛ පරීක්ෂණය',
   tip:['Look at the camera, smile and speak slowly. Full sentences are best.','කැමරාව දිහා බලලා, හිනාවෙලා, හෙමින් කතා කරන්න. සම්පූර්ණ වාක්‍ය තමයි හොඳම.'],
   hi:['Hi {name}! Thank you for joining this video call.','හායි {name}! මේ වීඩියෝ කෝල් එකට ආවට ස්තූතියි.'],
   bye:['Thank you, {name}. It was very nice to talk to you. We will call you soon. Bye!','ස්තූතියි {name}. ඔබ එක්ක කතා කරන්න ලැබුණ එක ගොඩක් සතුටක්. අපි ඉක්මනින් ඔබට කතා කරන්නම්. බායි!'],
@@ -559,7 +568,7 @@ const CALLS = [
   {q:'Do you have any questions for me?', qs:'ඔබට මගෙන් අහන්න ප්‍රශ්න තියෙනවද?', a:'Yes. What time does the work start, and what do the children like to eat?', as:'ඔව්. වැඩ පටන් ගන්නේ කීයටද, ළමයි කන්න කැමති මොනවද?', k:['what time','start','children'], ask:true,
    good:['Good questions! We start at eight, and they love pasta.','හොඳ ප්‍රශ්න! අපි අටට පටන් ගන්නවා, එයාලා පාස්තාවලට ගොඩක් කැමතියි.'], more:['You can ask me about the hours, or about the children.','ඔබට වැඩ කරන වෙලාව ගැන හරි ළමයි ගැන හරි අහන්න පුළුවන්.']}
   ]},
-{ id:'c1', who:'lily', t:'First day with Lily', ts:'ලිලී එක්ක පළමු දවස',
+{ id:'c1', lv:2, who:'lily', t:'First day with Lily', ts:'ලිලී එක්ක පළමු දවස',
   tip:['Lily is five. Use short, happy sentences. Be kind, but clear.','ලිලීට අවුරුදු පහයි. කෙටි, සතුටු වාක්‍ය පාවිච්චි කරන්න. කාරුණික වෙන්න, ඒත් පැහැදිලිව කියන්න.'],
   hi:["Hi! I'm Lily! Are you my new nanny?",'හායි! මම ලිලී! ඔයාද මගේ අලුත් නැනී?'],
   bye:["You're the best nanny! Bye bye!",'ඔයා තමයි හොඳම නැනී! බායි බායි!'],
@@ -575,7 +584,7 @@ const CALLS = [
   {q:'I fell down and my knee hurts!', qs:'මම වැටුණා, මගේ දණහිස රිදෙනවා!', a:'Oh no, come here. Let me look at your knee. I will clean it and put on a bandage.', as:'අයියෝ, මෙහෙ එන්න. මට ඔයාගේ දණහිස බලන්න දෙන්න. මම ඒක පිරිසිදු කරලා බැන්ඩේජ් එකක් දාන්නම්.', k:['look','clean','bandage'],
    good:['Thank you. It feels better now.','ස්තූතියි. දැන් හොඳයි.'], more:['It still hurts! What will you do?','තාම රිදෙනවා! ඔයා මොකද කරන්නේ?']}
   ]},
-{ id:'c2', who:'rivera', t:'Call from school', ts:'පාසලෙන් ඇමතුමක්',
+{ id:'c2', lv:2, who:'rivera', t:'Call from school', ts:'පාසලෙන් ඇමතුමක්',
   tip:['Teachers speak fast. It is fine to ask them to repeat. Say the time back to be sure.','ගුරුවරු ඉක්මනට කතා කරනවා. ආයෙත් කියන්න කියලා ඉල්ලන එක කමක් නෑ. වෙලාව ආයෙත් කියලා තහවුරු කරගන්න.'],
   hi:["Hello, this is Ms. Rivera, Lily's teacher.",'හෙලෝ, මම ලිලීගේ ගුරුතුමිය, රිවේරා.'],
   bye:['Thank you, {name}. Have a nice day. Goodbye!','ස්තූතියි {name}. සුබ දවසක්. ගිහින් එන්නම්!'],
@@ -591,7 +600,7 @@ const CALLS = [
   {q:'Do you have any questions for me?', qs:'ඔබට මගෙන් අහන්න ප්‍රශ්න තියෙනවද?', a:'Yes. Does Lily need anything for school tomorrow?', as:'ඔව්. හෙට පාසලට ලිලීට මොනවා හරි ඕනද?', k:['yes','need','tomorrow'], ask:true,
    good:['Yes, please bring her library book. Thank you!','ඔව්, කරුණාකරලා එයාගේ පුස්තකාල පොත ගෙනෙන්න. ස්තූතියි!'], more:['You can ask me about tomorrow, or about her class.','ඔබට හෙට ගැන හරි එයාගේ පන්තිය ගැන හරි අහන්න පුළුවන්.']}
   ]},
-{ id:'c3', who:'patel', t:'Max is sick', ts:'මැක්ස්ට අසනීපයි',
+{ id:'c3', lv:3, who:'patel', t:'Max is sick', ts:'මැක්ස්ට අසනීපයි',
   tip:['Stay calm. Say what you saw: his temperature, when it started, and if he is eating and drinking.','සන්සුන්ව ඉන්න. ඔබ දැකපු දේ කියන්න: එයාගේ උෂ්ණත්වය, පටන් ගත්තේ කවදද, එයා කනවද බොනවද කියලා.'],
   hi:['Hello, this is Dr. Patel. I hear Max is not feeling well.','හෙලෝ, මම ඩොක්ටර් පටෙල්. මැක්ස්ට සනීප නෑ කියලා මට ආරංචි වුණා.'],
   bye:['Call me any time. Take good care of him, {name}. Goodbye.','ඕනම වෙලාවක මට කතා කරන්න. එයාව හොඳට බලාගන්න {name}. ගිහින් එන්නම්.'],
@@ -607,7 +616,7 @@ const CALLS = [
   {q:'Does he have any allergies?', qs:'එයාට කිසියම් අසාත්මිකතාවක් තියෙනවද?', a:'He is allergic to peanuts. He has no other allergies.', as:'එයාට රටකජු අසාත්මිකයි. වෙන අසාත්මිකතා නෑ.', k:['allergic','peanuts'],
    good:['Thank you. Give him lots of water and rest, and call me if the fever goes up.','ස්තූතියි. එයාට වතුර ගොඩක් දීලා විවේක ගන්න දෙන්න, උණ වැඩි වුණොත් මට කතා කරන්න.'], more:['Is there any food or medicine he cannot have?','එයාට දෙන්න බැරි කෑමක් හරි බෙහෙතක් හරි තියෙනවද?']}
   ]},
-{ id:'c4', who:'david', t:'Report to David', ts:'ඩේවිඩ්ට දවසේ වාර්තාව',
+{ id:'c4', lv:3, who:'david', t:'Report to David', ts:'ඩේවිඩ්ට දවසේ වාර්තාව',
   tip:['Parents love a short report: food, nap, fun, and any problems.','දෙමව්පියෝ කෙටි වාර්තාවකට කැමතියි: කෑම, නින්ද, විනෝදය, සහ ප්‍රශ්න තිබුණොත් ඒවා.'],
   hi:["Hi {name}! I'm still at work. How was the day?",'හායි {name}! මම තාම වැඩ. අද දවස කොහොමද?'],
   bye:['Have a good evening. See you tomorrow!','සුබ සන්ධ්‍යාවක්. හෙට හමුවෙමු!'],
@@ -622,7 +631,124 @@ const CALLS = [
    good:['Thank you for telling me. You did the right thing.','මට කිව්වට ස්තූතියි. ඔයා හරි දේ කළා.'], more:['It is okay to tell me. Did anything happen?','මට කියන එක කමක් නෑ. මොනවා හරි වුණාද?']},
   {q:'Can you come at eight tomorrow morning?', qs:'ඔයාට හෙට උදේ අටට එන්න පුළුවන්ද?', a:"Yes, I can come at eight o'clock tomorrow. See you then.", as:'ඔව්, මට හෙට අටට එන්න පුළුවන්. එතකොට හමුවෙමු.', k:['yes','come','tomorrow'],
    good:['Perfect. Thank you for today, {name}!','හොඳයි. අදට ස්තූතියි {name}!'], more:['Sorry, can you come tomorrow? At what time?','සමාවෙන්න, ඔයාට හෙට එන්න පුළුවන්ද? කීයටද?']}
+  ]},
+{ id:'c5', lv:2, who:'sam', t:'Supermarket delivery', ts:'සුපර් මාර්කට් එකෙන් ගෙදරට බඩු',
+  tip:['Answer in full sentences. If you don\'t understand, say "Sorry, can you say that again?"','සම්පූර්ණ වාක්‍යවලින් පිළිතුරු දෙන්න. තේරුණේ නැත්නම් "Sorry, can you say that again?" කියන්න.'],
+  hi:['Hello, this is Sam from the supermarket. Is this {name}?','හෙලෝ, මම සුපර් මාර්කට් එකෙන් සෑම්. මේ {name}ද?'],
+  bye:['Thank you, {name}. See you soon. Bye!','ස්තූතියි {name}. ඉක්මනින් හමුවෙමු. බායි!'],
+  turns:[
+  {q:'I am calling about your order. Can you talk now?', qs:'මම ඔබේ ඕඩර් එක ගැන කතා කරන්නේ. දැන් කතා කරන්න පුළුවන්ද?', a:'Yes, this is {name}. I can talk now.', as:'ඔව්, මේ {name}. මට දැන් කතා කරන්න පුළුවන්.', k:['yes','talk now'],
+   good:['Great, thank you!','නියමයි, ස්තූතියි!'], more:['Sorry, is this {name}? Can you talk now?','සමාවෙන්න, මේ {name}ද? දැන් කතා කරන්න පුළුවන්ද?']},
+  {q:'We don\'t have fresh milk today. Is long-life milk okay?', qs:'අද අලුත් කිරි නෑ. දිගු කල් තියෙන කිරි හරිද?', a:'Yes, long-life milk is okay. Thank you for asking.', as:'ඔව්, දිගු කල් තියෙන කිරි හරි. ඇහුවට ස්තූතියි.', k:['okay','milk'],
+   good:['Good, I will send that.','හොඳයි, මම ඒක එවන්නම්.'], more:['Is long-life milk okay? Please tell me yes or no.','දිගු කල් තියෙන කිරි හරිද? ඔව් ද නැද්ද කියන්න.']},
+  {q:'Do you want small eggs or big eggs?', qs:'ඔබට පොඩි බිත්තර ද ලොකු බිත්තර ද ඕන?', a:'Big eggs, please. The children eat a lot.', as:'ලොකු බිත්තර දෙන්න. ළමයි ගොඩක් කනවා.', k:['big eggs','children'],
+   good:['Okay, big eggs.','හරි, ලොකු බිත්තර.'], more:['Sorry? Small eggs or big eggs?','සමාවෙන්න? පොඩි බිත්තර ද ලොකු බිත්තර ද?']},
+  {q:'Will you pay by cash or card?', qs:'ඔබ සල්ලිවලින් ද කාඩ් එකෙන් ද ගෙවන්නේ?', a:'I will pay by card when the order comes.', as:'ඕඩර් එක ආවම මම කාඩ් එකෙන් ගෙවනවා.', k:['pay','card'],
+   good:['Card is fine. The driver has a machine.','කාඩ් එක හරි. ඩ්‍රයිවර් ළඟ මැෂින් එකක් තියෙනවා.'], more:['How will you pay? Cash or card?','ඔබ කොහොමද ගෙවන්නේ? සල්ලිද කාඩ්ද?']},
+  {q:'Your order will come in one hour. Is that okay?', qs:'ඔබේ ඕඩර් එක පැයකින් එනවා. ඒක හරිද?', a:'Yes, that is fine. Please call me when you are at the door.', as:'ඔව්, ඒක හරි. දොර ළඟට ආවම මට කෝල් කරන්න.', k:['fine','call me'],
+   good:['Sure, the driver will call you.','හරි, ඩ්‍රයිවර් ඔබට කෝල් කරයි.'], more:['Is one hour okay for you?','පැයක් ඔබට හරිද?']}
+  ]},
+{ id:'c6', lv:2, who:'imran', t:'Taxi ride', ts:'ටැක්සි ගමන',
+  tip:['Say the place clearly. You can say a big place near where you are going.','තැන පැහැදිලිව කියන්න. ඔබ යන තැන ළඟ ලොකු තැනක් කියන්නත් පුළුවන්.'],
+  hi:['Hello, this is your taxi driver. I am outside. Are you {name}?','හෙලෝ, මම ඔබේ ටැක්සි ඩ්‍රයිවර්. මම එළියේ ඉන්නවා. ඔබ {name}ද?'],
+  bye:['Thank you, {name}. Have a nice day. Bye!','ස්තූතියි {name}. සුබ දවසක්. බායි!'],
+  turns:[
+  {q:'Hello! Are you ready? I am at the gate.', qs:'හෙලෝ! ඔබ ලෑස්තිද? මම ගේට්ටුව ළඟ.', a:'Yes, I am ready. I am coming to the gate now.', as:'ඔව්, මම ලෑස්තියි. මම දැන් ගේට්ටුව ළඟට එනවා.', k:['ready','coming'],
+   good:['Great, I will wait for you.','නියමයි, ඔබ එනකන් මම ඉන්නම්.'], more:['Sorry, are you coming? Please say it again.','සමාවෙන්න, ඔබ එනවද? ආයෙත් කියන්න.']},
+  {q:'Where are you going today?', qs:'අද ඔබ කොහෙද යන්නේ?', a:'Please take me to the school near the big park.', as:'කරුණාකරලා මාව ලොකු පාර්ක් එක ළඟ තියෙන ඉස්කෝලෙට එක්කන් යන්න.', k:['take me','school'],
+   good:['Okay, I know that school.','හරි, මම ඒ ඉස්කෝලේ දන්නවා.'], more:['Where? Please tell me the place.','කොහෙද? කරුණාකරලා තැන කියන්න.']},
+  {q:'Is it the school with the blue gate?', qs:'ඒ නිල් ගේට්ටුව තියෙන ඉස්කෝලේද?', a:'Yes, it is the school with the blue gate.', as:'ඔව්, ඒ නිල් ගේට්ටුව තියෙන ඉස්කෝලේ.', k:['yes','blue gate'],
+   good:['Good. We will be there soon.','හොඳයි. අපි ඉක්මනට එතනට යනවා.'], more:['Sorry? Which gate is it?','සමාවෙන්න? මොන ගේට්ටුවද?']},
+  {q:'Do you want me to wait for you?', qs:'මම ඔබ එනකන් ඉන්නද?', a:'Yes, please wait. I will come back with the child.', as:'ඔව්, කරුණාකරලා ඉන්න. මම ළමයා එක්ක ආපහු එනවා.', k:['wait','come back'],
+   good:['No problem, I will wait here.','කමක් නෑ, මම මෙතන ඉන්නම්.'], more:['Should I wait or go? Please tell me.','මම ඉන්නද, යන්නද? කරුණාකරලා කියන්න.']},
+  {q:'How will you pay today?', qs:'අද ඔබ කොහොමද ගෙවන්නේ?', a:'I will pay by card, please.', as:'මම කාඩ් එකෙන් ගෙවන්නම්.', k:['pay','card'],
+   good:['Card is fine. Thank you!','කාඩ් එක හරි. ස්තූතියි!'], more:['Cash or card?','සල්ලිද කාඩ්ද?']}
   ]}
+];
+/* ---------- Part 4: Life in Dubai ----------
+   Seven sections of three topics. A topic is a normal unit (same fields as SRC) plus
+   lv: its level (2 A2, 3 B1). Each section ends with its call (an id in CALLS). */
+const LIFE = [
+{ t:'Shopping', ts:'සාප්පු යාම', call:'c5',
+  tip:['Speak slowly and smile. Shop workers in Dubai are used to many accents.','හෙමින් කතා කරලා හිනාවෙන්න. ඩුබායිවල සාප්පු සේවකයන්ට විවිධ උච්චාරණ හුරුයි.'],
+  topics:[
+  { t:'At the supermarket', ts:'සුපර් මාර්කට් එකේ', lv:2,
+    tip:['If you can\'t find something, ask a worker. Say "Excuse me" first.','යමක් හොයාගන්න බැරි නම්, සේවකයෙක්ගෙන් අහන්න. මුලින්ම "Excuse me" කියන්න.'],
+    qs:[
+    {who:'sam', q:'Hello! Can I help you?', qs:'හෙලෝ! මම ඔබට උදව් කරන්නද?', a:'Yes, please. Where is the milk?', as:'ඔව්, කරුණාකරලා. කිරි තියෙන්නේ කොහෙද?', k:['where is','milk']},
+    {who:'sam', q:'Are you looking for something?', qs:'ඔබ මොනවා හරි හොයනවද?', a:'Yes. Do you have baby food?', as:'ඔව්. බබාලාගේ කෑම තියෙනවද?', k:['do you have','baby food']},
+    {who:'sarah', q:'Please buy bread and eggs.', qs:'කරුණාකරලා පාන් සහ බිත්තර ගන්න.', a:'Okay. I will buy bread and eggs.', as:'හරි. මම පාන් සහ බිත්තර ගන්නම්.', k:['bread','eggs']},
+    {who:'sam', q:'Do you need a bag?', qs:'ඔබට බෑග් එකක් ඕනද?', a:'Yes, one bag, please. Thank you.', as:'ඔව්, බෑග් එකක් දෙන්න. ස්තූතියි.', k:['bag','please']},
+    {who:'sam', q:'The fruit is over there.', qs:'පලතුරු තියෙන්නේ අතන.', a:'Thank you. Are the bananas fresh?', as:'ස්තූතියි. කෙසෙල් අලුත්ද?', k:['bananas','fresh']},
+    {who:'sam', q:'Sorry, we don\'t have this size.', qs:'සමාවෙන්න, අපි ළඟ මේ ප්‍රමාණය නෑ.', a:'That is okay. Do you have a bigger one?', as:'කමක් නෑ. ලොකු එකක් තියෙනවද?', k:['bigger','do you have']}
+    ],
+    w:[['milk','මිල්ක්','කිරි'],['bread','බ්‍රෙඩ්','පාන්'],['eggs','එග්ස්','බිත්තර'],['bag','බෑග්','බෑග් එක / මල්ල'],['fresh','ෆ්‍රෙෂ්','අලුත්'],['fruit','ෆෘට්','පලතුරු'],['size','සයිස්','ප්‍රමාණය'],['bigger','බිගර්','වඩා ලොකු'],['where','වෙයා','කොහෙද'],['baby food','බේබි ෆුඩ්','බබාලාගේ කෑම']]
+  },
+  { t:'Prices and paying', ts:'මිල සහ ගෙවීම', lv:2,
+    tip:['Prices are in dirhams (AED). Always take the receipt.','මිල දිර්හම් (AED) වලින්. හැමවෙලේම රිසිට් එක ගන්න.'],
+    qs:[
+    {who:'sam', q:'That is 25 dirhams, please.', qs:'ඒක දිර්හම් 25යි.', a:'Okay. Can I pay by card?', as:'හරි. මට කාඩ් එකෙන් ගෙවන්න පුළුවන්ද?', k:['pay','card']},
+    {who:'sam', q:'Cash or card?', qs:'සල්ලි ද, කාඩ් ද?', a:'Cash, please. Here you are.', as:'සල්ලි. මෙන්න.', k:['cash','here you are']},
+    {who:'sam', q:'Here is your change.', qs:'මෙන්න ඔබේ ඉතුරු සල්ලි.', a:'Thank you. Can I have the receipt, please?', as:'ස්තූතියි. මට රිසිට් එක දෙන්න පුළුවන්ද?', k:['receipt','thank you']},
+    {who:'sam', q:'Do you want anything else?', qs:'තව මොනවා හරි ඕනද?', a:'No, thank you. How much is it all?', as:'නෑ, ස්තූතියි. ඔක්කොම කීයද?', k:['how much','no thank you']},
+    {who:'sam', q:'This one is 80 dirhams.', qs:'මේක දිර්හම් 80යි.', a:'That is too expensive. Do you have a cheaper one?', as:'ඒක ගොඩක් ගණන්. අඩු මිලට එකක් තියෙනවද?', k:['expensive','cheaper']},
+    {who:'sarah', q:'Did you keep the receipt?', qs:'ඔයා රිසිට් එක තියාගත්තද?', a:'Yes, here is the receipt and the change.', as:'ඔව්, මෙන්න රිසිට් එකයි ඉතුරු සල්ලියි.', k:['receipt','change']}
+    ],
+    w:[['price','ප්‍රයිස්','මිල'],['dirham','ඩර්හැම්','දිර්හම් (UAE සල්ලි)'],['cash','කෑෂ්','සල්ලි (නෝට්ටු)'],['card','කාඩ්','කාඩ් පත'],['change','චේන්ජ්','ඉතුරු සල්ලි'],['receipt','රිසීට්','රිසිට් පත'],['expensive','එක්ස්පෙන්සිව්','ගණන් වැඩි'],['cheap','චීප්','ලාභ'],['pay','පේ','ගෙවනවා'],['how much','හව් මච්','කීයද']]
+  },
+  { t:'Returning something', ts:'බඩුවක් ආපහු දීම', lv:3,
+    tip:['Keep the receipt. Say what is wrong, then what you want: an exchange or a refund.','රිසිට් එක තියාගන්න. මුලින් වැරැද්ද කියන්න, ඊට පස්සේ ඔබට ඕන දේ: මාරු කරගන්නද, සල්ලි ආපහු ගන්නද කියලා.'],
+    qs:[
+    {who:'sam', q:'Hello. How can I help you?', qs:'හෙලෝ. මම ඔබට කොහොමද උදව් කරන්නේ?', a:'Hi. I bought this toy yesterday, but it is broken.', as:'හායි. මම මේ සෙල්ලම් බඩුව ඊයේ ගත්තා, ඒත් ඒක කැඩිලා.', k:['bought','broken']},
+    {who:'sam', q:'Do you have the receipt?', qs:'ඔබ ළඟ රිසිට් එක තියෙනවද?', a:'Yes, I have the receipt here.', as:'ඔව්, රිසිට් එක මෙතන තියෙනවා.', k:['yes','receipt']},
+    {who:'sam', q:'What is wrong with the shoes?', qs:'සපත්තුවල මොකක්ද වැරැද්ද?', a:'They are the wrong size. They are too small for the boy.', as:'ඒවායේ ප්‍රමාණය වැරදියි. ඒවා පුතාට පොඩියි.', k:['wrong size','too small']},
+    {who:'sam', q:'Do you want an exchange or a refund?', qs:'ඔබට මාරු කරගන්න ඕනද, නැත්නම් සල්ලි ආපහු ඕනද?', a:'An exchange, please. I need a bigger size.', as:'මාරු කරගන්න. මට ලොකු සයිස් එකක් ඕන.', k:['exchange','bigger']},
+    {who:'sam', q:'Sorry, we cannot give a refund.', qs:'සමාවෙන්න, අපිට සල්ලි ආපහු දෙන්න බෑ.', a:'I understand. Can I speak to the manager, please?', as:'මට තේරෙනවා. මට මැනේජර් එක්ක කතා කරන්න පුළුවන්ද?', k:['manager','speak']},
+    {who:'sam', q:'Here is the new one. Is it okay?', qs:'මෙන්න අලුත් එක. හරිද?', a:'Yes, it is perfect. Thank you for your help.', as:'ඔව්, හරියටම හරි. ඔබේ උදව්වට ස්තූතියි.', k:['thank you','help']}
+    ],
+    w:[['return','රිටර්න්','ආපහු දෙනවා'],['broken','බ්‍රෝකන්','කැඩිලා'],['wrong','රෝං','වැරදි'],['size','සයිස්','ප්‍රමාණය'],['exchange','එක්ස්චේන්ජ්','මාරු කරනවා'],['refund','රීෆන්ඩ්','සල්ලි ආපහු'],['manager','මැනේජර්','කළමනාකරු'],['bought','බෝට්','ගත්තා (මිලදී)'],['small','ස්මෝල්','පොඩි'],['toy','ටෝයි','සෙල්ලම් බඩුව']]
+  }]
+},
+{ t:'Getting around', ts:'ගමන් බිමන් යාම', call:'c6',
+  tip:['Keep the address of the house on your phone. Show it to the driver if needed.','ගෙදර ලිපිනය ඔබේ ෆෝන් එකේ තියාගන්න. ඕන නම් ඩ්‍රයිවර්ට පෙන්නන්න.'],
+  topics:[
+  { t:'Taking a taxi', ts:'ටැක්සියක යාම', lv:2,
+    tip:['Say a big place near the house, like a mall or a metro station.','ගෙදර ළඟ ලොකු තැනක් කියන්න, මෝල් එකක් හරි මෙට්‍රෝ ස්ටේෂන් එකක් හරි වගේ.'],
+    qs:[
+    {who:'imran', q:'Hello! Where are you going?', qs:'හෙලෝ! ඔබ කොහෙද යන්නේ?', a:'Hello. Please take me to the mall near the metro station.', as:'හෙලෝ. කරුණාකරලා මාව මෙට්‍රෝ ස්ටේෂන් එක ළඟ තියෙන මෝල් එකට එක්කන් යන්න.', k:['take me','mall']},
+    {who:'imran', q:'Which building is it?', qs:'ඒ මොන ගොඩනැගිල්ලද?', a:'It is the tall white building next to the park.', as:'ඒ පාර්ක් එක ළඟ තියෙන උස සුදු ගොඩනැගිල්ල.', k:['building','next to']},
+    {who:'imran', q:'Do you know the way?', qs:'ඔබ පාර දන්නවද?', a:'Not really. Can you use the map, please?', as:'එච්චරම නෑ. කරුණාකරලා මැප් එක පාවිච්චි කරන්න පුළුවන්ද?', k:['map','please']},
+    {who:'imran', q:'We are here. Where should I stop?', qs:'අපි ආවා. මම කොහෙද නවත්තන්න ඕන?', a:'Please stop here, near the gate.', as:'කරුණාකරලා මෙතන නවත්තන්න, ගේට්ටුව ළඟ.', k:['stop here','gate']},
+    {who:'imran', q:'That is 32 dirhams.', qs:'ඒක දිර්හම් 32යි.', a:'Here is 40 dirhams. Please keep the change.', as:'මෙන්න දිර්හම් 40ක්. ඉතුරු සල්ලි තියාගන්න.', k:['keep the change']},
+    {who:'imran', q:'Do you need a receipt?', qs:'ඔබට රිසිට් එකක් ඕනද?', a:'Yes, please. I need a receipt for the family.', as:'ඔව්. මට පවුලට පෙන්නන්න රිසිට් එකක් ඕන.', k:['receipt','need']}
+    ],
+    w:[['taxi','ටැක්සි','කුලී රථය'],['driver','ඩ්‍රයිවර්','රියදුරා'],['address','ඇඩ්‍රස්','ලිපිනය'],['building','බිල්ඩිං','ගොඩනැගිල්ල'],['next to','නෙක්ස්ට් ටු','ළඟින් / අසල'],['map','මැප්','සිතියම'],['stop','ස්ටොප්','නවත්තනවා'],['gate','ගේට්','ගේට්ටුව'],['keep the change','කීප් ද චේන්ජ්','ඉතුරු සල්ලි තියාගන්න'],['way','වේ','පාර']]
+  },
+  { t:'Metro and bus', ts:'මෙට්‍රෝ සහ බස්', lv:2,
+    tip:['Tap your Nol card when you go in and again when you go out.','ඇතුළට යනකොටයි එළියට එනකොටයි දෙවතාවම ඔබේ නොල් කාඩ් එක ටැප් කරන්න.'],
+    qs:[
+    {who:'hana', q:'Hello. How can I help you?', qs:'හෙලෝ. මම ඔබට කොහොමද උදව් කරන්නේ?', a:'Hello. I want to buy a Nol card, please.', as:'හෙලෝ. මට නොල් කාඩ් එකක් ගන්න ඕන.', k:['buy','nol card']},
+    {who:'hana', q:'How much do you want to put on it?', qs:'ඒකට කීයක් දාන්න ඕනද?', a:'Please top up 50 dirhams.', as:'කරුණාකරලා දිර්හම් 50ක් ටොප් අප් කරන්න.', k:['top up','dirhams']},
+    {who:'hana', q:'Where are you going?', qs:'ඔබ කොහෙද යන්නේ?', a:'I am going to the mall. Which line do I take?', as:'මම මෝල් එකට යනවා. මම යන්න ඕන මොන ලයින් එකේද?', k:['which line','going']},
+    {who:'hana', q:'Take the red line and get off at the third stop.', qs:'රතු ලයින් එකේ ගිහින් තුන්වෙනි නැවතුමෙන් බහින්න.', a:'Okay. The red line, and I get off at the third stop. Thank you.', as:'හරි. රතු ලයින් එක, මම තුන්වෙනි නැවතුමෙන් බහිනවා. ස්තූතියි.', k:['red line','get off']},
+    {who:'joe', q:'Your card is not working. Please tap again.', qs:'ඔබේ කාඩ් එක වැඩ කරන්නේ නෑ. ආයෙත් ටැප් කරන්න.', a:'Sorry. I think there is no money on my card.', as:'සමාවෙන්න. මගේ කාඩ් එකේ සල්ලි නෑ කියලා හිතෙනවා.', k:['money','card']},
+    {who:'joe', q:'Where do you want to get off?', qs:'ඔබට කොහෙද බහින්න ඕන?', a:'At the park, please. Can you tell me when we are there?', as:'පාර්ක් එක ළඟ. අපි එතනට ආවම මට කියන්න පුළුවන්ද?', k:['park','tell me']}
+    ],
+    w:[['metro','මෙට්‍රෝ','මෙට්‍රෝ දුම්රිය'],['bus','බස්','බස් එක'],['Nol card','නොල් කාඩ්','ගමන් කාඩ් පත'],['top up','ටොප් අප්','සල්ලි දානවා'],['line','ලයින්','මාර්ගය (ලයින් එක)'],['stop','ස්ටොප්','නැවතුම'],['get off','ගෙට් ඕෆ්','බහිනවා'],['tap','ටැප්','කාඩ් එක තියනවා'],['ticket','ටිකට්','ටිකට් පත'],['station','ස්ටේෂන්','ස්ටේෂන් එක']]
+  },
+  { t:'Directions and being late', ts:'පාර අහන එක සහ පරක්කු වීම', lv:3,
+    tip:['If you are late, call the family before the time, not after.','පරක්කු වෙනවා නම්, වෙලාවට කලින්ම පවුලට කෝල් කරන්න, පස්සේ නෙවෙයි.'],
+    qs:[
+    {who:'hana', q:'Can I help you? You look lost.', qs:'මම උදව් කරන්නද? ඔබට පාර වැරදිලා වගේ.', a:'Yes, please. I am lost. Where is the exit to the mall?', as:'ඔව්, කරුණාකරලා. මට පාර වැරදුණා. මෝල් එකට යන පිටවීම කොහෙද?', k:['lost','where is','exit']},
+    {who:'hana', q:'Go straight, then turn left.', qs:'කෙළින්ම ගිහින් වමට හැරෙන්න.', a:'Go straight, then turn left. Is it far?', as:'කෙළින්ම ගිහින් වමට හැරෙනවා. ඒක දුරද?', k:['straight','left','far']},
+    {who:'hana', q:'It is about five minutes from here.', qs:'මෙතන ඉඳන් විනාඩි පහක් විතර.', a:'Thank you. Can I walk there, or should I take a taxi?', as:'ස්තූතියි. මට එතනට ඇවිදන් යන්න පුළුවන්ද, නැත්නම් ටැක්සියක් ගන්න ඕනද?', k:['walk','taxi']},
+    {who:'sarah', q:'Hi {name}, where are you? It is already six.', qs:'හායි {name}, ඔයා කොහෙද? දැනටමත් හයයි.', a:'Sorry, Sarah. I am late because of the traffic.', as:'සමාවෙන්න සාරා. ට්‍රැෆික් නිසා මම පරක්කුයි.', k:['sorry','late','traffic']},
+    {who:'sarah', q:'When will you be home?', qs:'ඔයා ගෙදර එන්නේ කීයටද?', a:'I will be home in twenty minutes.', as:'මම විනාඩි විස්සකින් ගෙදර එනවා.', k:['home','minutes']},
+    {who:'sarah', q:'Okay. Next time, please call me before.', qs:'හරි. ඊළඟ පාර, කලින්ම මට කෝල් කරන්න.', a:'Yes, I will call you before next time. I am sorry.', as:'ඔව්, ඊළඟ පාර මම කලින්ම කෝල් කරන්නම්. මට සමාවෙන්න.', k:['call','next time']}
+    ],
+    w:[['lost','ලොස්ට්','පාර වැරදිලා'],['exit','එක්සිට්','පිටවීම'],['straight','ස්ට්‍රේට්','කෙළින්ම'],['left','ලෙෆ්ට්','වම'],['right','රයිට්','දකුණ'],['far','ෆාර්','දුර'],['walk','වෝක්','ඇවිදිනවා'],['late','ලේට්','පරක්කුයි'],['traffic','ට්‍රැෆික්','වාහන තදබදය'],['minutes','මිනිට්ස්','විනාඩි']]
+  }]
+}
 ];
 /* PURE:END */
 
@@ -779,10 +905,7 @@ const mk = {
   qmean: (q, qs) => ({ t: 'qmean', who: q.who, q: q.q, ans: q.qs, opts: shuffle([q.qs, ...pick(qs.filter(x => x !== q), 2).map(x => x.qs)]) }),
   reply: (q, qs) => ({ t: 'reply', who: q.who, q: q.q, qs: q.qs, ans: q.a, as: q.as, opts: shuffle([q.a, ...pick(qs.filter(x => x !== q), 2).map(x => x.a)]) }),
   build: (q, qs) => {
-    /* a whole sentence of 3-12 words, or the start of a long one cut at a comma */
-    const wc = x => x.split(' ').length;
-    const clip = x => { if (wc(x) <= 12) return wc(x) >= 3 ? x : ''; let acc = ''; for (const part of x.split(/,\s*/)) { const c = acc ? acc + ', ' + part : part; if (wc(c) > 12) break; acc = c; } return wc(acc) >= 4 ? acc : ''; };
-    const s = q.a.split(/(?<=[.!?])\s+/).filter(x => !x.includes('_')).map(clip).find(Boolean);
+    const s = buildSentence(q.a);
     if (!s) return null;
     const tg = s.replace(/[.,!?]/g, '').split(/\s+/);
     const low = new Set(tg.map(x => x.toLowerCase()));
@@ -804,7 +927,6 @@ function lessonItems(u, l) {
 /* ---------- Lesson ids: 'u-l' for units, 'm' for the mock interview ---------- */
 const unitNodes = u => LES.map((_, l) => u + '-' + l);
 const NODES = [...[0, 1, 2, 3, 4].flatMap(unitNodes), 'm', ...[5, 6, 7, 8, 9].flatMap(unitNodes)];
-const isCall = id => /^c\d$/.test(id);
 const nextNode = () => NODES.find(id => !P.done.includes(id)) || CALLS.find(c => !P.done.includes(c.id))?.id || 'm';
 const parseId = id => id === 'm' ? [-1, 0] : id.split('-').map(Number);
 const nodeName = id => { if (isCall(id)) return 'Video call · ' + CL.find(c => c.id === id).t; const [u, l] = parseId(id); return u < 0 ? 'Mock interview' : `Unit ${u + 1} · ${LES[l][0]}`; };

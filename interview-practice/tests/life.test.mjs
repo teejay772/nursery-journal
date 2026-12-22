@@ -1,0 +1,61 @@
+// Tests for the Life in Dubai content in index.html (the code between the PURE markers).
+// Run: node --test "interview-practice/tests/*.test.mjs"
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const a = html.indexOf('/* PURE:START */'), b = html.indexOf('/* PURE:END */');
+if (a < 0 || b < 0) throw new Error('PURE markers not found in index.html');
+const names = ['LIFE', 'CALLS', 'feedbackFor', 'gradeSpoken', 'buildSentence', 'isCall', 'EMERGENCY', 'PLACE'];
+const pure = new Function(html.slice(a, b) + '; return {' + names.map(n => `${n}: typeof ${n} === 'undefined' ? undefined : ${n}`).join(',') + '};')();
+const { LIFE, CALLS, feedbackFor, gradeSpoken, buildSentence, isCall } = pure;
+
+const fill = s => s.split('{name}').join('Avishka');
+const NUMBER_WORDS = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|hundred)\b/;
+
+test('isCall knows two-digit calls', () => {
+  assert.equal(isCall('c11'), true); assert.equal(isCall('c0'), true);
+  assert.equal(isCall('c'), false); assert.equal(isCall('1-0'), false);
+});
+test('buildSentence keeps the lesson behavior', () => {
+  assert.equal(buildSentence('Yes, thank you. It was easy to find.'), 'Yes, thank you.');
+  assert.equal(buildSentence('Hi!'), '');
+});
+test('every Life topic is a full unit', () => {
+  for (const s of LIFE) {
+    assert.ok(s.t && s.ts && s.tip[0] && s.tip[1], s.t);
+    assert.equal(s.topics.length, 3, s.t);
+    for (const u of s.topics) {
+      assert.ok(u.t && u.ts && u.tip[0] && u.tip[1] && [2, 3].includes(u.lv), u.t);
+      assert.equal(u.qs.length, 6, u.t); assert.equal(u.w.length, 10, u.t);
+      for (const q of u.qs) {
+        assert.ok(q.who && q.q && q.qs && q.a && q.as, u.t + ': ' + q.q);
+        assert.ok(q.k.length >= 1 && q.k.length <= 4, q.q);
+        assert.ok(q.k.every(k => k === k.toLowerCase() && !NUMBER_WORDS.test(k)), q.q);
+        assert.ok(feedbackFor(fill(q.a), q).ok, 'example answer passes: ' + q.a);
+      }
+      assert.ok(u.qs.filter(q => buildSentence(fill(q.a))).length >= 4, u.t + ' needs 4 buildable answers');
+      assert.ok(u.w.every(w => w.length === 3 && w.every(Boolean)), u.t);
+    }
+  }
+});
+test('every Life section has its own call', () => {
+  for (const s of LIFE) {
+    const c = CALLS.find(c => c.id === s.call);
+    assert.ok(c, s.t + ' call'); assert.ok([2, 3].includes(c.lv), c.id);
+    assert.ok(c.turns.length >= 4 && c.turns.length <= 6, c.id);
+    assert.ok(c.who && c.t && c.ts && c.hi[0] && c.hi[1] && c.bye[0] && c.bye[1] && c.tip[0] && c.tip[1], c.id);
+    for (const t of c.turns) {
+      assert.ok(t.q && t.qs && t.a && t.as && t.good[0] && t.good[1] && t.more[0] && t.more[1], c.id + ': ' + t.q);
+      assert.ok(t.k.every(k => !NUMBER_WORDS.test(k)), c.id + ': ' + t.q);
+      assert.ok(gradeSpoken(fill(t.a), t.k).good, c.id + ': ' + t.a);
+    }
+  }
+});
+test('the first five calls keep their order and gain a level', () => {
+  assert.deepEqual(CALLS.slice(0, 5).map(c => [c.id, c.lv]), [['c0', 3], ['c1', 2], ['c2', 2], ['c3', 3], ['c4', 3]]);
+});
+test('Life sections so far', () => {
+  assert.deepEqual(LIFE.map(s => s.t).slice(0, 2), ['Shopping', 'Getting around']);
+});
