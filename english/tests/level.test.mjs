@@ -86,3 +86,18 @@ test('after the placement check the shown level is at least the result, and neve
   assert.equal(afterPlacement(1, 2, 1), 2);
   assert.equal(afterPlacement(null, null, 0), 0);
 });
+
+test('PLACE: 12 items, 3 at each level from A1 to B2, every question has Sinhala and every answer is an option', () => {
+  const { PLACE, PCAST } = pure(['PLACE', 'PCAST']);
+  assert.equal(PLACE.length, 12);
+  for (const l of [1, 2, 3, 4]) assert.equal(PLACE.filter(p => p.lv === l).length, 3, `lv ${l}`);
+  for (const p of PLACE) {
+    assert.ok(['meaning', 'listen', 'pick', 'build'].includes(p.t), p.t);
+    if (p.q) assert.ok(p.qs, `Sinhala for ${p.q}`);
+    if (p.opts) { assert.ok(p.opts.includes(p.ans), `${p.ans} in options`); assert.equal(new Set(p.opts).size, p.opts.length); }
+    if (p.t === 'build') assert.ok(p.en && p.si, 'build has en and si');
+    if (p.who) assert.ok(PCAST[p.who], `speaker ${p.who}`);
+    for (const ln of p.lines || []) { assert.ok(PCAST[ln.who] && ln.en && ln.si, 'read lines'); }
+  }
+  assert.ok(new Set(PLACE.map(p => p.t)).size >= 4, 'mixes all four kinds');
+});

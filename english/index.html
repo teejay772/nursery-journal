@@ -272,6 +272,8 @@ textarea{min-height:130px}
 <div id="call"></div>
 
 <script src="levels/beginner.js"></script>
+<script src="levels/intermediate.js"></script>
+<script src="levels/advanced.js"></script>
 <script>
 {
 /* PURE:START */
@@ -545,9 +547,36 @@ function checkCourse(course) {
   });
   return P;
 }
-/* Placement check (filled in with the level card) */
-const PCAST = {};
-const PLACE = [];
+/* Placement check: 12 items, 3 at each step from A1 to B2. Read lines for pick items show above the question. */
+const PCAST = {
+  lina: { n: 'Lina', r: 'Friend', bg: '#ffe3ef', sk: '#c98b62', h: '#2a1a12', st: 'long', sh: '#ff4fa3', p: 1.05 },
+  omar: { n: 'Omar', r: 'Friend', bg: '#dff1ff', sk: '#a8714f', h: '#1d130d', st: 'short', sh: '#2f80ff', beard: 1, p: 0.8 }
+};
+const PLACE = [
+  { lv: 1, t: 'meaning', en: 'thank you', ans: 'ස්තූතියි', opts: ['ස්තූතියි', 'සුබ උදෑසනක්', 'සමාවෙන්න'] },
+  { lv: 1, t: 'listen', en: 'water', ans: 'water', opts: ['water', 'winter', 'waiter'] },
+  { lv: 1, t: 'build', who: 'lina', q: 'How do you say this in English?', qs: 'මම හොඳින් ඉන්නවා.', en: 'I am fine', si: 'මම හොඳින් ඉන්නවා.', extra: ['is', 'you'] },
+  { lv: 2, t: 'pick', who: 'lina', lines: [
+      { who: 'lina', en: 'I am going to the shop. Do you need anything?', si: 'මම කඩේට යනවා. ඔයාට මොනවා හරි ඕනද?' },
+      { who: 'omar', en: 'Yes, please. Can you buy some bread?', si: 'ඔව්, කරුණාකරලා. ටිකක් පාන් ගන්න පුළුවන්ද?' }],
+    q: 'What does Omar want?', qs: 'ඕමාර්ට මොනවද ඕන?', ans: 'Bread', as: 'පාන්', opts: ['Bread', 'Milk', 'Nothing'] },
+  { lv: 2, t: 'meaning', en: 'yesterday', ans: 'ඊයේ', opts: ['ඊයේ', 'හෙට', 'අද'] },
+  { lv: 2, t: 'build', who: 'omar', q: 'How do you say this in English?', qs: 'මම ඊයේ වැඩට ගියා.', en: 'I went to work yesterday', si: 'මම ඊයේ වැඩට ගියා.', extra: ['go', 'tomorrow'] },
+  { lv: 3, t: 'pick', who: 'omar', lines: [
+      { who: 'lina', en: 'I missed the bus this morning, so I took a taxi.', si: 'මට අද උදේ බස් එක මඟ හැරුණා, ඒ නිසා මම ටැක්සියක් ගත්තා.' },
+      { who: 'omar', en: 'Oh no! Were you late for the meeting?', si: 'අයියෝ! ඔයා රැස්වීමට පරක්කු වුණාද?' },
+      { who: 'lina', en: 'Only a little. Luckily, it started late.', si: 'ටිකක් විතරයි. වාසනාවට, ඒක පටන් ගත්තෙත් පරක්කු වෙලා.' }],
+    q: 'Why did Lina take a taxi?', qs: 'ලීනා ටැක්සියක් ගත්තේ ඇයි?', ans: 'She missed the bus.', as: 'එයාට බස් එක මඟ හැරුණා.', opts: ['She missed the bus.', 'She was early.', 'The meeting was cancelled.'] },
+  { lv: 3, t: 'listen', en: 'I have never been to Japan', ans: 'I have never been to Japan', opts: ['I have never been to Japan', 'I have been to Japan twice', 'I am never going to Japan'] },
+  { lv: 3, t: 'build', who: 'lina', q: 'How do you say this in English?', qs: 'වැස්සොත් අපි ගෙදර ඉන්නවා.', en: 'If it rains we will stay home', si: 'වැස්සොත් අපි ගෙදර ඉන්නවා.', extra: ['would', 'rained'] },
+  { lv: 4, t: 'pick', who: 'lina', lines: [
+      { who: 'omar', en: "Honestly, I'm not convinced the new bus route will help.", si: 'ඇත්තටම, අලුත් බස් මාර්ගය උදව් වෙයි කියලා මට විශ්වාස නෑ.' },
+      { who: 'lina', en: 'I see your point, but it should make most trips shorter.', si: 'ඔයා කියන දේ මට තේරෙනවා, ඒත් ඒකෙන් ගොඩක් ගමන් කෙටි වෙන්න ඕන.' },
+      { who: 'omar', en: 'Maybe, although the people on my street will lose their stop.', si: 'සමහර විට, ඒත් මගේ පාරේ අයට එයාලගේ නැවතුම නැති වෙනවා.' }],
+    q: "What is Omar's opinion of the new route?", qs: 'අලුත් මාර්ගය ගැන ඕමාර්ගේ අදහස මොකක්ද?', ans: 'He has doubts about it.', as: 'එයාට ඒ ගැන සැක තියෙනවා.', opts: ['He has doubts about it.', 'He is excited about it.', 'He has never heard of it.'] },
+  { lv: 4, t: 'meaning', en: 'reluctant', ans: 'අකමැත්තෙන් ඉන්න', opts: ['අකමැත්තෙන් ඉන්න', 'උනන්දුවෙන් ඉන්න', 'ඉක්මන් වෙන්න'] },
+  { lv: 4, t: 'pick', who: 'omar', q: 'Choose the correct sentence.', qs: 'හරි වාක්‍යය තෝරන්න.', ans: 'She said she would call me later.', opts: ['She said she would call me later.', 'She said she will called me later.', 'She say she would calling me later.'] }
+];
 /* PURE:END */
 
 /* ======================================================================
@@ -859,7 +888,7 @@ function levelCard() {
     ${lv < TOP ? `<div class="track"><i style="width:${levelProgress(P.ans, lv) * 100}%"></i></div>` : ''}
     <p>${esc(nx[0])}</p>${s(nx[1])}
     <div class="links"><button class="btn" style="--c:var(--panel);--cd:var(--line);color:var(--ink)" data-act="lvinfo" aria-expanded="${!!S.lvInfo}">What does my level mean?</button>
-      <button class="btn" style="--c:var(--panel);--cd:var(--line);color:var(--ink)" data-act="start" data-v="p">${P.place == null ? 'Take the 5-minute check' : 'Check again'}</button></div>
+      <button class="btn" style="--c:var(--panel);--cd:var(--line);color:var(--ink)" data-act="start" data-v="p">${P.place == null ? 'Take the 5-minute check' : 'Retake the check'}</button></div>
     ${info}</div></section>`;
 }
 
@@ -923,7 +952,7 @@ function exBody(e) {
     case 'pick': {
       const lines = sceneLines();
       const replay = s.l === 2 && lines && s.items[0].play ? `<div class="crow" style="justify-content:flex-start;margin:6px 0"><button class="btn" style="--c:var(--panel);--cd:var(--line);color:var(--ink)" data-act="play">${IC.play} Play the scene again</button></div>` : '';
-      const story = s.l === 1 ? storySoFar() : '';
+      const story = s.l === 1 ? storySoFar() : e.lines ? transcript(e.lines) : '';
       return story + replay + said(e.who, e.q, e.qs) + optList(e, false);
     }
     case 'scene': {
@@ -990,7 +1019,7 @@ function renderLesson() {
     <div class="track"><i style="width:${(s.k + (s.st === 'ask' ? 0 : 1)) / s.items.length * 100}%"></i></div>
     ${s.hearts === Infinity ? '' : `<span class="hearts">${IC.heart}${s.hearts}</span>`}</div>`;
   if (s.st === 'end' && s.place) {
-    const sug = suggestCourse(P.place);
+    const want = suggestCourse(P.place), sug = ALL[want] ? want : COURSES.find(c => ALL[c]);
     $('lesson').innerHTML = `<div class="les"><div></div><div class="lbody"><div class="lin end">
       ${kiki('happy')}
       <h1 style="font-size:40px">Your level: ${LEVELS[P.lvShown]}</h1>
@@ -1082,7 +1111,8 @@ function award(id, gain) {
   save();
 }
 function finish() {
-  const s = S.les; stopLines();
+  const s = S.les; if (s.st === 'end') return; /* once only, even if a stale button is clicked again */
+  stopLines();
   if (s.place) {
     P.place = placementLevel(s.res); s.gain = 0; P.lvShown = afterPlacement(P.lvShown, estimate(), P.place); save();
     report(LEVELS[P.place]);
