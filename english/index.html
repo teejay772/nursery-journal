@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>English Steps</title>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* PURE:START */
+/* Nothing from here to PURE:END needs the page or the browser; the tests in tests/ load this part. */
+
+/* English level: an estimate on the CEFR scale from her recent answers (not an official score).
+   Each answer is {lv: 1 A1 | 2 A2 | 3 B1 | 4 B2, ok}. She is at a level when, over her last WINDOW
+   answers, she got at least PASS of the ones at that level right (with MIN_N or more of them).
+   A level with too few answers falls back to the placement check. */
+const LEVELS = ['Pre-A1', 'A1', 'A2', 'B1', 'B2'];
+const TOP = LEVELS.length - 1;
+const WINDOW = 60, MIN_N = 8, PASS = 0.7;
+const STEPS_UP = Array.from({ length: TOP }, (_, i) => i + 1); /* [1, 2, 3, 4] */
+const atLevel = (ans, L) => { const xs = ans.slice(-WINDOW).filter(x => x.lv === L); return { n: xs.length, acc: xs.length ? xs.filter(x => x.ok).length / xs.length : 0 }; };
+/* A level's practice evidence: true (passed), false (failed) or null (fewer than MIN_N answers). */
+const passes = (ans, L) => { const { n, acc } = atLevel(ans, L); return n >= MIN_N ? acc >= PASS : null; };
+/* Known once there is something to judge: the placement check, a passed level, or MIN_N A1 answers. */
+const levelKnown = (ans, place) => place != null || STEPS_UP.some(L => passes(ans, L) === true) || atLevel(ans, 1).n >= MIN_N;
+/* The highest level her practice passes; the placement result counts too, but practice that fails
+   a level above what she passed caps it. Slips below a passed level do not pull it down. */
+function levelOf(ans, place) {
+  if (!ans.length && place == null) return null;
+  let ev = 0;
+  for (const L of STEPS_UP) if (passes(ans, L) === true) ev = L;
+  let cap = place ?? 0;
+  for (let L = ev + 1; L <= TOP; L++) if (passes(ans, L) === false) { cap = Math.min(cap, L - 1); break; }
+  return Math.max(ev, cap);
+}
+/* How far she is toward the next level, 0..1 */
+function levelProgress(ans, level) {
+  if (level >= TOP) return 1;
+  const { n, acc } = atLevel(ans, (level || 0) + 1);
+  return n ? Math.round(Math.min(1, n / MIN_N) * Math.min(1, acc / PASS) * 100) / 100 : 0;
+}
+/* What she sees never goes down */
+const shownLevel = (prev, est) => est == null ? prev : Math.max(prev ?? 0, est);
+/* after the placement check she sees at least what she just scored, and never less than before */
+const afterPlacement = (prev, est, place) => shownLevel(prev, Math.max(est ?? 0, place));
+/* Placement check: two thirds right at each level, from A1 up */
+function placementLevel(res) {
+  let level = 0;
+  for (const L of STEPS_UP) {
+    const xs = res.filter(x => x.lv === L);
+    if (xs.length && xs.filter(x => x.ok).length / xs.length >= 2 / 3) level = L; else break;
+  }
+  return level;
+}
+/* Which course to suggest after the placement check */
+const suggestCourse = level => level <= 1 ? 'beginner' : level === 2 ? 'intermediate' : 'advanced';
+/* Word lessons are easier than the unit's own level */
+const itemLevel = (unitLv, lessonIdx) => lessonIdx === 0 ? Math.max(1, unitLv - 1) : unitLv;
+/* Self-graded speaking, matching pairs, story lines, scenes and second tries do not count */
+const UNSCORED = ['speak', 'pairs', 'line', 'scene'];
+const scoreOf = (item, ok, lv) => UNSCORED.includes(item.t) || item.again ? null : { lv, ok: !!ok };
+const ieltsText = level => ['not on the IELTS scale yet', 'not on the IELTS scale yet', 'about IELTS 3–3.5', 'about IELTS 4–5', 'about IELTS 5.5–6.5'][level];
+const toeflText = level => level >= 4 ? 'about TOEFL iBT 72–94' : level === 3 ? 'about TOEFL iBT 42–71' : 'below the TOEFL range';
+/* PURE:END */
+</script>
+</body>
+</html>
