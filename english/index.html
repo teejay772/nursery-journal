@@ -1366,6 +1366,10 @@ function start(d) {
 }
 const hot = window.claude?.hot;
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+/* Home-screen app: save a copy for offline use (only works on a real web address, not inside Claude) */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.claude) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 
 }
 </script>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Steps · Sinhala check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Noto+Sans+Sinhala:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #22183d; --soft: #6b6290; --line: #e4dcf7; --pur: #7c4dff; --pink: #ff4fa3; --bg: #faf8ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 600 15px/1.45 Nunito, system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h2 { font-size: 24px; margin: 40px 0 4px; color: var(--pur); }
+  h3 { font-size: 19px; margin: 26px 0 4px; }
+  h4 { font-size: 15px; margin: 18px 0 6px; color: var(--soft); text-transform: uppercase; letter-spacing: .04em; }
+  .si, td.si { font-family: 'Noto Sans Sinhala', sans-serif; font-weight: 400; }
+  .note { color: var(--soft); }
+  a { color: var(--pur); }
+  .help { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 12px 16px; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); margin-bottom: 8px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 10px; border-top: 1px solid var(--line); }
+  th { background: #f1ecff; font-size: 13px; }
+  td.n { width: 3.2em; color: var(--soft); font-size: 12px; white-space: nowrap; }
+  td.k { width: 9em; color: var(--soft); font-size: 13px; }
+  td.en, td.si { width: 40%; }
+  td.na { color: var(--soft); font-size: 13px; font-style: italic; }
+  small.pr { display: block; color: var(--soft); }
+  .toc { columns: 2; padding-left: 18px; }
+  .missing { color: #c0392b; }
+  @media print {
+    body { background: #fff; font-size: 12px; }
+    .noprint { display: none; }
+    h2 { break-before: page; }
+    table { break-inside: auto; } tr { break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="noprint"><a href="./">← Back to the app</a> · <a href="#" onclick="print();return false">Print</a></p>
+  <h1>English Steps · Sinhala check</h1>
+  <p class="si" style="margin:0;font-size:18px">ඉංග්‍රීසි පියවර · සිංහල පරීක්ෂාව</p>
+  <div class="help">
+    <p style="margin:0">Please read every Sinhala line. If a line is wrong, sounds strange, or a simpler word is better, note its number (for example <b>B-S1-U2 #14</b>) and write how you would say it.</p>
+    <p class="si" style="margin:6px 0 0">කරුණාකරලා හැම සිංහල පේළියක්ම කියවන්න. වැරදි හරි, අමුතු විදිහට ඇහෙනවා නම් හරි, ලේසි වචනයක් තියෙනවා නම් හරි, ඒ පේළියේ අංකය (උදා: <b>B-S1-U2 #14</b>) සටහන් කරලා ඔයා කියන විදිහ ලියන්න.</p>
+  </div>
+  <div id="out"><p class="note">Loading…</p></div>
+</main>
+
+<script src="levels/beginner.js"></script>
+<script src="levels/intermediate.js"></script>
+<script src="levels/advanced.js"></script>
+<script>
+{
+/* This page only reads the course files and shows them; it sends nothing anywhere. */
+const ALL = globalThis.STEPS || {};
+const IDS = ['beginner', 'intermediate', 'advanced'];
+const STEP_NAMES = ['Words', 'Story', 'Listen', 'Talk + Write'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+/* rows: [kind, english, sinhala] — sinhala null means "English only on purpose"; '' would be a gap to fix */
+function table(code, rows) {
+  let n = 0;
+  return `<table><tr><th>#</th><th>What</th><th>English</th><th>Sinhala</th></tr>${rows.map(([k, en, si, pr]) => `<tr id="${code}-${++n}">
+    <td class="n">${code} #${n}</td><td class="k">${esc(k)}</td><td class="en">${esc(en)}</td>
+    ${si === null ? '<td class="na">English only</td>' : `<td class="si">${esc(si)}${pr ? `<small class="pr">Say it: ${esc(pr)}</small>` : ''}</td>`}</tr>`).join('')}</table>`;
+}
+const who = (c, w) => c.cast?.[w]?.n || w;
+function qRows(c, qs) {
+  return qs.flatMap((q, i) => [
+    [`Question ${i + 1}`, q.q, q.qs],
+    ['Right answer', q.a, q.as],
+    ['Wrong options', (q.no || []).join(' / '), null]
+  ]);
+}
+function unitHtml(c, s, u, unit) {
+  const code = `${c.code.toUpperCase()}-S${s + 1}-U${u + 1}`;
+  const rows = [
+    ['Unit title', unit.t, unit.ts],
+    ['Tip', unit.tip[0], unit.tip[1]],
+    ...unit.w.map(w => ['Word', w[0], w[2], w[1]]),
+    ['Story title', unit.story.t, unit.story.ts],
+    ...unit.story.lines.map(l => [`Story · ${who(c, l.who)}`, l.en, l.si]),
+    ...qRows(c, unit.story.qs),
+    ['Scene title', unit.scene.t, unit.scene.ts],
+    ...unit.scene.lines.map(l => [`Scene · ${who(c, l.who)}`, l.en, l.si]),
+    ...qRows(c, unit.scene.qs),
+    ['Call · tip', unit.call.tip[0], unit.call.tip[1]],
+    [`Call · ${who(c, unit.call.who)} says hi`, unit.call.hi[0], unit.call.hi[1]],
+    ...unit.call.turns.flatMap((t, i) => [
+      [`Call · question ${i + 1}`, t.q, t.qs],
+      ['Example answer', t.a, t.as],
+      ['After a good answer', t.good[0], t.good[1]],
+      ['Asks for more', t.more[0], t.more[1]]
+    ]),
+    [`Call · ${who(c, unit.call.who)} says bye`, unit.call.bye[0], unit.call.bye[1]],
+    ['Writing task', unit.write.q, unit.write.qs],
+    ['Writing example', unit.write.a, unit.write.as]
+  ];
+  return `<h3 id="${code}">${code} · ${esc(unit.t)} <span class="si">· ${esc(unit.ts)}</span></h3>${table(code, rows)}`;
+}
+function courseHtml(id) {
+  const c = ALL[id];
+  if (!c) return `<h2>${id}</h2><p class="missing">This level file is not written yet.</p>`;
+  return `<h2 id="${id}">${esc(c.t)} <span class="si">· ${esc(c.ts)}</span></h2>
+    ${table(c.code.toUpperCase(), [['Who it is for', c.for[0], c.for[1]], ...c.sections.map((s, i) => [`Section ${i + 1}`, `${s.t} · ${s.sub}`, `${s.ts} · ${s.subs}`])])}
+    ${c.sections.map((sec, s) => sec.units.map((unit, u) => unitHtml(c, s, u, unit)).join('')).join('')}`;
+}
+function placeHtml(PLACE, PCAST) {
+  const rows = PLACE.flatMap((p, i) => {
+    const k = `Check ${i + 1} · ${['', 'A1', 'A2', 'B1', 'B2'][p.lv]}`;
+    if (p.t === 'meaning') return [[`${k} · word`, p.en, p.ans], [`${k} · wrong options`, '', p.opts.filter(o => o !== p.ans).join(' / ')]];
+    if (p.t === 'listen') return [[`${k} · listen`, p.opts.join(' / '), null]];
+    if (p.t === 'build') return [[`${k} · build`, p.en, p.si]];
+    return [...(p.lines || []).map(l => [`${k} · ${PCAST[l.who]?.n || l.who}`, l.en, l.si]), [`${k} · question`, p.q, p.qs],
+      ['Right answer', p.ans, p.as ?? null], ['Wrong options', p.opts.filter(o => o !== p.ans).join(' / '), null]];
+  });
+  return `<h2 id="placement">Placement check <span class="si">· මට්ටම් පරීක්ෂණය</span></h2>${table('P', rows)}`;
+}
+async function placement() {
+  /* the 12 check items live in the app itself; read them from there so there is one copy only */
+  try {
+    const h = await (await fetch('index.html')).text();
+    const a = h.indexOf('/* PURE:START */'), b = h.indexOf('/* PURE:END */');
+    const { PLACE, PCAST } = new Function(h.slice(a, b) + ';return { PLACE, PCAST };')();
+    return placeHtml(PLACE, PCAST);
+  } catch { return '<h2>Placement check</h2><p class="missing">Open this page from the app\'s web address to see the placement check.</p>'; }
+}
+(async () => {
+  const toc = IDS.filter(id => ALL[id]).flatMap(id => { const c = ALL[id];
+    return [`<li><a href="#${id}"><b>${esc(c.t)}</b></a></li>`, ...c.sections.flatMap((sec, s) => sec.units.map((u, i) => `<li><a href="#${c.code.toUpperCase()}-S${s + 1}-U${i + 1}">${c.code.toUpperCase()}-S${s + 1}-U${i + 1} ${esc(u.t)}</a></li>`))]; });
+  document.getElementById('out').innerHTML = `<ul class="toc noprint">${toc.join('')}<li><a href="#placement"><b>Placement check</b></a></li></ul>`
+    + IDS.map(courseHtml).join('') + await placement()
+    + `<p class="note">Lessons in each unit: ${STEP_NAMES.join(' · ')}.</p>`;
+})();
+}
+</script>
+</body>
+</html>
