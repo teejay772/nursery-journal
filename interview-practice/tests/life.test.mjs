@@ -88,3 +88,14 @@ test('papers and emergencies: no real numbers except 999 / 998 / 997', () => {
   const all = JSON.stringify(LIFE.slice(5)) + JSON.stringify(CALLS.filter(c => c.id === 'c10' || c.id === 'c11'));
   assert.ok(!/\b\d{3,}\b/.test(all.replace(/\b99[789]\b/g, '')));
 });
+
+test('emergency card does not name one injury, and gives words for what happened', () => {
+  const { EMERGENCY } = pure;
+  assert.ok(EMERGENCY.lines[1][0].includes('___') && EMERGENCY.lines[1][1].includes('___'));
+  assert.ok(!EMERGENCY.lines.some(([en]) => /head/i.test(en)));
+  assert.ok(EMERGENCY.what.length >= 4 && EMERGENCY.what.every(([en, si]) => en && si));
+});
+test('the PIN call teaches that a real office never asks for a PIN', () => {
+  const last = CALLS.find(c => c.id === 'c8').turns.at(-1);
+  assert.ok(!/test/i.test(last.good[0]) && /never/i.test(last.good[0]) && /hang up/i.test(last.good[0]), last.good[0]);
+});

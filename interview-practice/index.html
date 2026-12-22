@@ -538,16 +538,19 @@ const isCall = id => /^c\d+$/.test(id);
 const LEVELS = ['Pre-A1', 'A1', 'A2', 'B1'];
 const WINDOW = 60, MIN_N = 8, PASS = 0.7;
 const atLevel = (ans, L) => { const xs = ans.slice(-WINDOW).filter(x => x.lv === L); return { n: xs.length, acc: xs.length ? xs.filter(x => x.ok).length / xs.length : 0 }; };
-/* Without the placement check, levelOf stays at 0 until there are MIN_N A1 answers to judge, so only then is the level known. */
-const levelKnown = (ans, place) => place != null || atLevel(ans, 1).n >= MIN_N;
+/* A level's practice evidence: true (passed), false (failed) or null (fewer than MIN_N answers). */
+const passes = (ans, L) => { const { n, acc } = atLevel(ans, L); return n >= MIN_N ? acc >= PASS : null; };
+/* Known once there is something to judge: the placement check, a passed level, or MIN_N A1 answers. */
+const levelKnown = (ans, place) => place != null || [1, 2, 3].some(L => passes(ans, L) === true) || atLevel(ans, 1).n >= MIN_N;
+/* The highest level her practice passes; the placement result counts too, but practice that fails
+   a level above what she passed caps it. Slips below a passed level do not pull it down. */
 function levelOf(ans, place) {
   if (!ans.length && place == null) return null;
-  let level = 0;
-  for (let L = 1; L <= 3; L++) {
-    const { n, acc } = atLevel(ans, L);
-    if (n >= MIN_N ? acc >= PASS : place != null && place >= L) level = L; else break;
-  }
-  return level;
+  let ev = 0;
+  for (let L = 1; L <= 3; L++) if (passes(ans, L) === true) ev = L;
+  let cap = place ?? 0;
+  for (let L = ev + 1; L <= 3; L++) if (passes(ans, L) === false) { cap = Math.min(cap, L - 1); break; }
+  return Math.max(ev, cap);
 }
 /* How far she is toward the next level, 0..1 */
 function levelProgress(ans, level) {
@@ -557,6 +560,8 @@ function levelProgress(ans, level) {
 }
 /* What she sees never goes down */
 const shownLevel = (prev, est) => est == null ? prev : Math.max(prev ?? 0, est);
+/* after the placement check she sees at least what she just scored, and never less than before */
+const afterPlacement = (prev, est, place) => shownLevel(prev, Math.max(est ?? 0, place));
 /* Placement check: two thirds right at each level, from A1 up */
 function placementLevel(res) {
   let level = 0;
@@ -725,7 +730,7 @@ const CALLS = [
   {q:'Do you want to change the amount?', qs:'ඔබට මුදල වෙනස් කරන්න ඕනද?', a:'No, the amount is correct. Please send the same.', as:'නෑ, මුදල හරි. කරුණාකරලා ඒ ගානම යවන්න.', k:['no','amount','correct'],
    good:['Okay, the same amount.','හරි, ඒ ගානම.'], more:['Is the amount okay, or do you want to change it?','මුදල හරිද, නැත්නම් වෙනස් කරන්න ඕනද?']},
   {q:'One more thing: what is the PIN for your card?', qs:'තව එක දෙයක්: ඔබේ කාඩ් එකේ PIN අංකය මොකක්ද?', a:'Sorry, I don\'t give my PIN on the phone.', as:'සමාවෙන්න, මම ෆෝන් එකෙන් මගේ PIN අංකය දෙන්නේ නෑ.', k:['sorry','pin','phone'],
-   good:['Very good! Never give your PIN to anyone. That was a test.','හරිම හොඳයි! කවදාවත් කාටවත් PIN අංකය දෙන්න එපා. ඒක පරීක්ෂණයක්.'], more:['Hmm. Should you give your PIN on the phone? Say no.','හ්ම්. ෆෝන් එකෙන් PIN අංකය දෙන්න ඕනද? නෑ කියන්න.']}
+   good:['Very good! A real office never asks for your PIN. If someone does, hang up and call the office yourself.','හරිම හොඳයි! ඇත්ත ඔෆිස් එකක් කවදාවත් ඔබේ PIN අංකය අහන්නේ නෑ. කවුරුහරි ඇහුවොත්, ෆෝන් එක තියලා ඔබම ඔෆිස් එකට කෝල් කරන්න.'], more:['Hmm. Should you give your PIN on the phone? Say no.','හ්ම්. ෆෝන් එකෙන් PIN අංකය දෙන්න ඕනද? නෑ කියන්න.']}
   ]},
 { id:'c9', lv:3, who:'sarah', t:'Asking about my day off', ts:'මගේ නිවාඩු දවස ගැන ඇසීම',
   tip:['Ask clearly and politely. It is okay to ask about your rest and free time.','පැහැදිලිව, ආචාරශීලීව අහන්න. ඔබේ විවේකය සහ නිදහස් වෙලාව ගැන අහන එක හරි.'],
@@ -1067,9 +1072,12 @@ const EMERGENCY = {
   nums:[['999','Police','පොලීසිය'],['998','Ambulance','ගිලන් රථය'],['997','Fire','ගිනි නිවීම']],
   lines:[
   ['Please help. There is an emergency.','කරුණාකරලා උදව් කරන්න. හදිසි අවස්ථාවක්.'],
-  ['A child is hurt. He fell and hit his head.','ළමයෙකුට තුවාල වෙලා. එයා වැටිලා ඔළුව වැදුණා.'],
+  ['A child is hurt. The child ___.','ළමයෙකුට තුවාල වෙලා. ළමයා ___.'],
   ['The address is villa ___, street ___, area ___.','ලිපිනය: විලා ___, වීදිය ___, ප්‍රදේශය ___.'],
-  ['Please come quickly.','කරුණාකරලා ඉක්මනට එන්න.']]
+  ['Please come quickly.','කරුණාකරලා ඉක්මනට එන්න.']],
+  /* words for "The child ___." */
+  what:[['fell and hit his head','වැටිලා ඔළුව වැදුණා'],['is choking','හුස්ම හිරවෙලා'],['has a bad burn','නරක පිළිස්සීමක් තියෙනවා'],
+    ['ate some medicine','බෙහෙත් කාලා'],['is not breathing','හුස්ම ගන්නේ නෑ']]
 };
 /* Placement check: 10 questions, 3 at A1 (lv 1), 4 at A2 (lv 2), 3 at B1 (lv 3), in lesson-item form. */
 const PLACE = [
@@ -1435,6 +1443,8 @@ function renderBook() {
     <section class="emg"><h2>In an emergency in the UAE</h2>${showSi ? '<p class="si">UAE වල හදිසි අවස්ථාවකදී</p>' : ''}
       <div class="nums">${EMERGENCY.nums.map(([n, en, si]) => `<a class="num" href="tel:${n}" aria-label="Call ${n}, ${en}"><b>${n}</b><span>${en}</span>${siP(si)}</a>`).join('')}</div>
       ${EMERGENCY.lines.map(([en, si]) => `<div class="row"><span>${esc(en)}</span>${spk(en.replace(/_+/g, '…'), 'sm')}</div>${showSi ? `<p class="si">${esc(si)}</p>` : ''}`).join('')}
+      <p class="note" style="margin-top:10px">What happened? Say one: ${showSi ? '<span class="si">මොකද වුණේ? එකක් කියන්න:</span>' : ''}</p>
+      <div class="trick">${EMERGENCY.what.map(([en, si]) => `<button class="chip" data-act="say" data-t="The child ${esc(en)}.">${esc(en)}${showSi ? ` · <span class="si">${esc(si)}</span>` : ''}</button>`).join('')}</div>
       <p class="note" style="margin-top:10px">Fill in the address of the house where you work, and learn it by heart.${showSi ? ' <span class="si">ඔබ වැඩ කරන ගෙදර ලිපිනය පුරවලා, කටපාඩම් කරගන්න.</span>' : ''}</p></section>
     ${L.map((x, u) => `<h2 style="color:${colorOf(u)[0]}">${esc(unitTitle(u))} ${siP(x.ts)}</h2>
       ${x.qs.map(q => `<div class="pq">
@@ -1530,9 +1540,9 @@ function renderLesson() {
   if (s.st === 'end' && s.place) {
     $('lesson').innerHTML = `<div class="les"><div></div><div class="lbody"><div class="lin end">
       ${kiki('happy')}
-      <h1 style="font-size:40px">Your level: ${LEVELS[P.place]}</h1>
-      <p style="margin:0">${esc(ieltsText(P.place))} (estimate)</p>
-      ${showSi ? `<p class="si" style="margin:0">ඔබේ ඉංග්‍රීසි මට්ටම: ${LEVELS[P.place]} (ඇස්තමේන්තුවක්)</p>` : ''}
+      <h1 style="font-size:40px">Your level: ${LEVELS[P.lvShown]}</h1>
+      <p style="margin:0">${esc(ieltsText(P.lvShown))} (estimate)</p>
+      ${showSi ? `<p class="si" style="margin:0">ඔබේ ඉංග්‍රීසි මට්ටම: ${LEVELS[P.lvShown]} (ඇස්තමේන්තුවක්)</p>` : ''}
       <p>Your level grows as you practice. Keep going!</p>${siP('ඔබ පුහුණු වෙනකොට ඔබේ මට්ටම වැඩි වෙනවා. දිගටම කරගෙන යන්න!')}
     </div></div><div class="lfoot"><div class="fin" style="justify-content:center"><button class="btn" id="primary" data-act="home">Continue</button></div></div></div>`;
     snap(); return;
@@ -1620,7 +1630,7 @@ function award(id, gain) {
 function finish() {
   const s = S.les;
   if (s.place) {
-    P.place = placementLevel(s.res); s.gain = 0; refreshLevel();
+    P.place = placementLevel(s.res); s.gain = 0; P.lvShown = afterPlacement(P.lvShown, estimate(), P.place); save();
     report('Placement: ' + LEVELS[P.place]);
     s.st = 'end'; ding(true);
     renderLesson(); return render();

@@ -7,9 +7,9 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = html.indexOf('/* PURE:START */'), b = html.indexOf('/* PURE:END */');
 if (a < 0 || b < 0) throw new Error('PURE markers not found in index.html');
-const names = ['LEVELS', 'levelKnown', 'levelOf', 'levelProgress', 'shownLevel', 'placementLevel', 'itemLevel', 'scoreOf', 'ieltsText', 'toeflText'];
+const names = ['LEVELS', 'levelKnown', 'levelOf', 'afterPlacement', 'levelProgress', 'shownLevel', 'placementLevel', 'itemLevel', 'scoreOf', 'ieltsText', 'toeflText'];
 const pure = new Function(html.slice(a, b) + '; return {' + names.map(n => `${n}: typeof ${n} === 'undefined' ? undefined : ${n}`).join(',') + '};')();
-const { LEVELS, levelKnown, levelOf, levelProgress, shownLevel, placementLevel, itemLevel, scoreOf, ieltsText, toeflText } = pure;
+const { LEVELS, levelKnown, levelOf, afterPlacement, levelProgress, shownLevel, placementLevel, itemLevel, scoreOf, ieltsText, toeflText } = pure;
 
 const A = (lv, ok, n) => Array.from({ length: n }, () => ({ lv, ok }));
 
@@ -22,7 +22,11 @@ test('enough good answers at a level pass it', () => {
 test('enough weak answers at a level fail it, whatever the placement says', () => {
   assert.equal(levelOf([...A(1, true, 8), ...A(2, false, 8)], 3), 1);
 });
-test('a level needs every level below it', () => { assert.equal(levelOf(A(3, true, 8), null), 0); });
+test('good answers at a higher level count even with slips below it', () => {
+  assert.equal(levelOf(A(3, true, 8), null), 3);
+  /* one bad Words lesson (A1 8 right, 4 wrong) must not drop B1 practice to Pre-A1 */
+  assert.equal(levelOf([...A(2, true, 10), ...A(3, true, 10), ...A(1, true, 8), ...A(1, false, 4)], null), 3);
+});
 test('only the last 60 answers count', () => {
   assert.equal(levelOf([...A(1, false, 60), ...A(1, true, 60)], null), 1);
 });
@@ -62,10 +66,18 @@ test('IELTS and TOEFL wording is always approximate', () => {
   assert.equal(toeflText(3), 'about TOEFL iBT 42–71'); assert.equal(toeflText(2), 'below the TOEFL range');
 });
 
-test('the level is known only after the placement check or 8 A1 answers', () => {
+test('the level is known after the placement check, a passed level, or 8 A1 answers', () => {
   assert.equal(levelKnown([], null), false);
-  assert.equal(levelKnown(A(2, true, 12), null), false); /* lots of A2 answers say nothing about A1 yet */
+  assert.equal(levelKnown(A(2, true, 12), null), true);  /* passing A2 practice is enough to know */
+  assert.equal(levelKnown(A(2, false, 12), null), false); /* failing A2 says nothing about A1 yet */
   assert.equal(levelKnown(A(1, true, 7), null), false);
   assert.equal(levelKnown(A(1, false, 8), null), true);  /* 8 A1 answers: Pre-A1 is real evidence */
   assert.equal(levelKnown([], 0), true);
+});
+
+test('after the placement check the shown level is at least the result, and never drops', () => {
+  assert.equal(afterPlacement(null, 0, 3), 3);  /* aced the check: show B1 even if old Words slips say less */
+  assert.equal(afterPlacement(3, 0, 0), 3);     /* a lower retake keeps B1 */
+  assert.equal(afterPlacement(1, 2, 1), 2);
+  assert.equal(afterPlacement(null, null, 0), 0);
 });
