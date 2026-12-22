@@ -394,6 +394,9 @@ const CAST = {
   patel: { n:'Dr. Patel', r:'Doctor', bg:'#d8f5d0', sk:'#b5774c', h:'#222', st:'short', sh:'#ffffff', glasses:1, p:0.8 },
   imran: { n:'Imran', r:'Taxi driver', bg:'#fff1c9', sk:'#a8724c', h:'#1d1d1d', st:'short', beard:1, sh:'#f0b000', p:0.6 },
   hana:  { n:'Hana', r:'Ticket office', bg:'#d9f1ff', sk:'#e3b391', h:'#2c1b12', st:'long', sh:'#e64f8f', p:0.95 },
+  noor:  { n:'Noor', r:'Pharmacist', bg:'#e0f7ea', sk:'#d9a679', h:'#3a2618', st:'long', sh:'#12b3a0', p:0.9 },
+  joseph:{ n:'Joseph', r:'Money clerk', bg:'#e8e0ff', sk:'#6b4429', h:'#111', st:'short', glasses:1, sh:'#5a2fd6', p:0.7 },
+  ali:   { n:'Ali', r:'Building guard', bg:'#e6ecf2', sk:'#b98457', h:'#222', st:'cap', cap:'#33415c', beard:1, sh:'#33415c', p:0.6 },
   op:    { n:'911', r:'Emergency line', bg:'#ffd0d6', sk:'#e8b98f', h:'#3a2a20', st:'head', sh:'#d92f53', p:0.85 }
 };
 function face(id) {
@@ -663,6 +666,54 @@ const CALLS = [
    good:['No problem, I will wait here.','කමක් නෑ, මම මෙතන ඉන්නම්.'], more:['Should I wait or go? Please tell me.','මම ඉන්නද, යන්නද? කරුණාකරලා කියන්න.']},
   {q:'How will you pay today?', qs:'අද ඔබ කොහොමද ගෙවන්නේ?', a:'I will pay by card, please.', as:'මම කාඩ් එකෙන් ගෙවන්නම්.', k:['pay','card'],
    good:['Card is fine. Thank you!','කාඩ් එක හරි. ස්තූතියි!'], more:['Cash or card?','සල්ලිද කාඩ්ද?']}
+  ]},
+{ id:'c7', lv:2, who:'noor', t:'Call from the pharmacy', ts:'ෆාමසියෙන් ඇමතුමක්',
+  tip:['Say the child\'s age and what is wrong. Never guess about allergies: ask the parents.','ළමයාගේ වයසයි මොකක්ද වැරැද්ද කියලයි කියන්න. ආසාත්මිකතා ගැන අනුමාන කරන්න එපා: දෙමව්පියන්ගෙන් අහන්න.'],
+  hi:['Hello, this is Noor from the pharmacy. Is this {name}?','හෙලෝ, මම ෆාමසියෙන් නූර්. මේ {name}ද?'],
+  bye:['Thank you, {name}. I hope Max feels better soon. Bye!','ස්තූතියි {name}. මැක්ස් ඉක්මනින් සනීප වෙයි කියලා හිතනවා. බායි!'],
+  turns:[
+  {q:'You asked about medicine for a child. How old is the child?', qs:'ඔබ ළමයෙකුට බෙහෙතක් ගැන ඇහුවා. ළමයාට වයස කීයද?', a:'Yes, the child is two years old. His name is Max.', as:'ඔව්, ළමයාට අවුරුදු දෙකයි. එයාගේ නම මැක්ස්.', k:['years old','max'],
+   good:['Thank you. Two years old.','ස්තූතියි. අවුරුදු දෙකයි.'], more:['Sorry, how old is the child?','සමාවෙන්න, ළමයාට වයස කීයද?']},
+  {q:'What is the problem?', qs:'මොකක්ද ප්‍රශ්නේ?', a:'He has a cough and a runny nose.', as:'එයාට කැස්සයි, හොටු දියවෙනවා.', k:['cough','runny nose'],
+   good:['I see. That sounds like a cold.','මට තේරෙනවා. ඒක හෙම්බිරිස්සාවක් වගේ.'], more:['Tell me what is wrong. Does he have a cough?','මොකක්ද වැරැද්ද කියන්න. එයාට කැස්ස තියෙනවද?']},
+  {q:'Does he have a fever?', qs:'එයාට උණ තියෙනවද?', a:'No, he does not have a fever.', as:'නෑ, එයාට උණ නෑ.', k:['no','fever'],
+   good:['Good. No fever is good news.','හොඳයි. උණ නැති එක හොඳ ආරංචියක්.'], more:['Sorry? Is he hot? Does he have a fever?','සමාවෙන්න? එයාගේ ඇඟ රත්ද? උණ තියෙනවද?']},
+  {q:'Is he allergic to any medicine?', qs:'එයාට කිසියම් බෙහෙතකට ආසාත්මිකද?', a:'I don\'t know. I will ask his mother.', as:'මම දන්නේ නෑ. මම එයාගේ අම්මගෙන් අහන්නම්.', k:['ask','mother'],
+   good:['That is right. Always ask the parents.','ඒක හරි. හැමවෙලේම දෙමව්පියන්ගෙන් අහන්න.'], more:['Is he allergic? If you don\'t know, you can say so.','එයාට ආසාත්මිකද? දන්නේ නැත්නම් එහෙම කියන්න පුළුවන්.']},
+  {q:'Okay. You can pick up the syrup after five.', qs:'හරි. පහෙන් පස්සේ ඇවිත් සිරප් එක ගන්න පුළුවන්.', a:'Thank you. I will pick it up after five.', as:'ස්තූතියි. මම පහෙන් පස්සේ ඇවිත් ඒක ගන්නම්.', k:['pick it up','after'],
+   good:['See you later!','පස්සේ හමුවෙමු!'], more:['Can you come after five?','ඔබට පහෙන් පස්සේ එන්න පුළුවන්ද?']}
+  ]},
+{ id:'c8', lv:3, who:'joseph', t:'Sending money home', ts:'ගෙදරට සල්ලි යැවීම',
+  tip:['A real exchange office never asks for your PIN or a password on the phone.','ඇත්ත එක්ස්චේන්ජ් ඔෆිස් එකක් කවදාවත් ෆෝන් එකෙන් ඔබේ PIN අංකය හෝ මුරපදයක් අහන්නේ නෑ.'],
+  hi:['Hello, this is Joseph from the exchange office. Is this {name}?','හෙලෝ, මම එක්ස්චේන්ජ් ඔෆිස් එකෙන් ජෝසෆ්. මේ {name}ද?'],
+  bye:['Thank you, {name}. See you tomorrow at the office. Bye!','ස්තූතියි {name}. හෙට ඔෆිස් එකේදී හමුවෙමු. බායි!'],
+  turns:[
+  {q:'You sent money to Sri Lanka today. Is that right?', qs:'ඔබ අද ලංකාවට සල්ලි යැව්වා. ඒක හරිද?', a:'Yes, that is right. I sent money to my mother.', as:'ඔව්, ඒක හරි. මම මගේ අම්මට සල්ලි යැව්වා.', k:['yes','mother'],
+   good:['Thank you.','ස්තූතියි.'], more:['Did you send money today? Please say yes or no.','ඔබ අද සල්ලි යැව්වද? ඔව්ද නැද්ද කියන්න.']},
+  {q:'Her name on the paper is not clear. Can you come to the office?', qs:'කොළේ එයාගේ නම පැහැදිලි නෑ. ඔබට ඔෆිස් එකට එන්න පුළුවන්ද?', a:'Yes, I can come to the office tomorrow morning.', as:'ඔව්, මට හෙට උදේ ඔෆිස් එකට එන්න පුළුවන්.', k:['come','tomorrow'],
+   good:['Great, thank you.','නියමයි, ස්තූතියි.'], more:['Can you come to the office? When?','ඔබට ඔෆිස් එකට එන්න පුළුවන්ද? කවදද?']},
+  {q:'Please bring your Emirates ID and the receipt.', qs:'කරුණාකරලා ඔබේ එමිරේට්ස් ID එකයි රිසිට් එකයි ගේන්න.', a:'Okay. I will bring my Emirates ID and the receipt.', as:'හරි. මම මගේ එමිරේට්ස් ID එකයි රිසිට් එකයි ගේන්නම්.', k:['bring','receipt'],
+   good:['Perfect.','නියමයි.'], more:['What will you bring?','ඔබ මොනවද ගේන්නේ?']},
+  {q:'Do you want to change the amount?', qs:'ඔබට මුදල වෙනස් කරන්න ඕනද?', a:'No, the amount is correct. Please send the same.', as:'නෑ, මුදල හරි. කරුණාකරලා ඒ ගානම යවන්න.', k:['no','amount','correct'],
+   good:['Okay, the same amount.','හරි, ඒ ගානම.'], more:['Is the amount okay, or do you want to change it?','මුදල හරිද, නැත්නම් වෙනස් කරන්න ඕනද?']},
+  {q:'One more thing: what is the PIN for your card?', qs:'තව එක දෙයක්: ඔබේ කාඩ් එකේ PIN අංකය මොකක්ද?', a:'Sorry, I don\'t give my PIN on the phone.', as:'සමාවෙන්න, මම ෆෝන් එකෙන් මගේ PIN අංකය දෙන්නේ නෑ.', k:['sorry','pin','phone'],
+   good:['Very good! Never give your PIN to anyone. That was a test.','හරිම හොඳයි! කවදාවත් කාටවත් PIN අංකය දෙන්න එපා. ඒක පරීක්ෂණයක්.'], more:['Hmm. Should you give your PIN on the phone? Say no.','හ්ම්. ෆෝන් එකෙන් PIN අංකය දෙන්න ඕනද? නෑ කියන්න.']}
+  ]},
+{ id:'c9', lv:3, who:'sarah', t:'Asking about my day off', ts:'මගේ නිවාඩු දවස ගැන ඇසීම',
+  tip:['Ask clearly and politely. It is okay to ask about your rest and free time.','පැහැදිලිව, ආචාරශීලීව අහන්න. ඔබේ විවේකය සහ නිදහස් වෙලාව ගැන අහන එක හරි.'],
+  hi:['Hi {name}! I have a few minutes. Let\'s talk about your week.','හායි {name}! මට විනාඩි කීපයක් තියෙනවා. ඔයාගේ සතිය ගැන කතා කරමු.'],
+  bye:['Thank you, {name}. You are doing a great job. Bye!','ස්තූතියි {name}. ඔයා හරිම හොඳට වැඩ කරනවා. බායි!'],
+  turns:[
+  {q:'How is your first week going?', qs:'ඔයාගේ පළමු සතිය කොහොමද යන්නේ?', a:'It is going well. The kids are happy and I am learning a lot.', as:'හොඳට යනවා. ළමයි සතුටින් ඉන්නවා, මමත් ගොඩක් දේවල් ඉගෙනගන්නවා.', k:['going well','learning'],
+   good:['I am so happy to hear that!','ඒක ඇහුවම මට හරිම සතුටුයි!'], more:['Tell me more. How is the week going?','තව කියන්න. සතිය කොහොමද යන්නේ?']},
+  {q:'Do you have any questions for me?', qs:'ඔයාට මගෙන් අහන්න ප්‍රශ්න තියෙනවද?', a:'Yes. Which day is my day off?', as:'ඔව්. මගේ නිවාඩු දවස මොන දවසද?', k:['which day','day off'], ask:true,
+   good:['Good question! Your day off is Sunday.','හොඳ ප්‍රශ්නයක්! ඔයාගේ නිවාඩු දවස ඉරිදා.'], more:['You can ask me about your day off or your hours.','ඔයාට නිවාඩු දවස ගැන හරි වැඩ කරන වෙලාව ගැන හරි අහන්න පුළුවන්.']},
+  {q:'What would you like to do on Sunday?', qs:'ඉරිදාට ඔයා මොනවද කරන්න කැමති?', a:'I would like to visit my sisters on Sunday.', as:'මම ඉරිදාට මගේ අක්කලාව බලන්න යන්න කැමතියි.', k:['visit','sisters'],
+   good:['That sounds lovely.','ඒක ලස්සන අදහසක්.'], more:['What will you do on your day off?','නිවාඩු දවසේ ඔයා මොනවද කරන්නේ?']},
+  {q:'What time will you come back?', qs:'ඔයා ආපහු එන්නේ කීයටද?', a:'I will come back before nine at night.', as:'මම රෑ නවයට කලින් ආපහු එන්නම්.', k:['come back','before'],
+   good:['Perfect, thank you for telling me.','නියමයි, මට කිව්වට ස්තූතියි.'], more:['Sorry, what time will you be home?','සමාවෙන්න, ඔයා ගෙදර එන්නේ කීයටද?']},
+  {q:'Is there anything you need for your room?', qs:'ඔයාගේ කාමරේට මොනවා හරි ඕනද?', a:'Yes, please. I need a small lamp for reading.', as:'ඔව්. මට කියවන්න පොඩි ලාම්පුවක් ඕන.', k:['need','lamp'],
+   good:['Sure, I will buy one this week.','හරි, මම මේ සතියේ එකක් ගන්නම්.'], more:['Do you need anything? You can tell me.','ඔයාට මොනවා හරි ඕනද? ඔයාට මට කියන්න පුළුවන්.']}
   ]}
 ];
 /* ---------- Part 4: Life in Dubai ----------
@@ -747,6 +798,126 @@ const LIFE = [
     {who:'sarah', q:'Okay. Next time, please call me before.', qs:'හරි. ඊළඟ පාර, කලින්ම මට කෝල් කරන්න.', a:'Yes, I will call you before next time. I am sorry.', as:'ඔව්, ඊළඟ පාර මම කලින්ම කෝල් කරන්නම්. මට සමාවෙන්න.', k:['call','next time']}
     ],
     w:[['lost','ලොස්ට්','පාර වැරදිලා'],['exit','එක්සිට්','පිටවීම'],['straight','ස්ට්‍රේට්','කෙළින්ම'],['left','ලෙෆ්ට්','වම'],['right','රයිට්','දකුණ'],['far','ෆාර්','දුර'],['walk','වෝක්','ඇවිදිනවා'],['late','ලේට්','පරක්කුයි'],['traffic','ට්‍රැෆික්','වාහන තදබදය'],['minutes','මිනිට්ස්','විනාඩි']]
+  }]
+},
+{ t:'Health', ts:'සෞඛ්‍යය', call:'c7',
+  tip:['If you feel sick, tell the family early. Your health is important too.','ඔබට අසනීප නම්, කලින්ම පවුලට කියන්න. ඔබේ සෞඛ්‍යයත් වැදගත්.'],
+  topics:[
+  { t:'At the pharmacy', ts:'ෆාමසියේ', lv:2,
+    tip:['Tell the pharmacist who the medicine is for: you, a child or a baby.','බෙහෙත කාටද කියලා ෆාමසිස්ට්ට කියන්න: ඔබට ද, ළමයෙකුට ද, බබෙකුට ද.'],
+    qs:[
+    {who:'noor', q:'Hello. How can I help you?', qs:'හෙලෝ. මම ඔබට කොහොමද උදව් කරන්නේ?', a:'Hello. I need something for a cold, please.', as:'හෙලෝ. මට හෙම්බිරිස්සාවට මොනවා හරි ඕන.', k:['something','cold']},
+    {who:'noor', q:'Is it for you or for a child?', qs:'ඒක ඔබටද, ළමයෙකුටද?', a:'It is for me. I have a sore throat.', as:'ඒක මට. මගේ උගුර රිදෙනවා.', k:['for me','sore throat']},
+    {who:'noor', q:'Do you have a fever?', qs:'ඔබට උණ තියෙනවද?', a:'No, I don\'t have a fever. I have a headache.', as:'නෑ, මට උණ නෑ. මට ඔළුව රිදෙනවා.', k:['fever','headache']},
+    {who:'noor', q:'Take one tablet three times a day.', qs:'දවසට තුන් වතාවක් එක පෙත්ත ගානේ ගන්න.', a:'One tablet three times a day. Before or after food?', as:'දවසට තුන් වතාවක් එක පෙත්ත. කෑමට කලින්ද පස්සෙද?', k:['before','after food']},
+    {who:'noor', q:'After food. Are you allergic to anything?', qs:'කෑමෙන් පස්සේ. ඔබට මොකකටවත් ආසාත්මිකතාවක් තියෙනවද?', a:'No, I am not allergic to any medicine.', as:'නෑ, මට කිසිම බෙහෙතකට ආසාත්මිකතාවක් නෑ.', k:['allergic','medicine']},
+    {who:'noor', q:'Here you are. That is 18 dirhams.', qs:'මෙන්න. ඒක දිර්හම් 18යි.', a:'Thank you. Can I pay by card?', as:'ස්තූතියි. මට කාඩ් එකෙන් ගෙවන්න පුළුවන්ද?', k:['pay','card']}
+    ],
+    w:[['pharmacy','ෆාමසි','ෆාමසිය'],['medicine','මෙඩිසින්','බෙහෙත'],['tablet','ටැබ්ලට්','පෙත්ත'],['cold','කෝල්ඩ්','හෙම්බිරිස්සාව'],['fever','ෆීවර්','උණ'],['headache','හෙඩේක්','ඔළුවේ කැක්කුම'],['sore throat','සෝ ත්‍රෝට්','උගුරේ අමාරුව'],['allergic','ඇලර්ජික්','ආසාත්මික'],['before','බිෆෝ','කලින්'],['after','ආෆ්ටර්','පස්සේ']]
+  },
+  { t:'Seeing a doctor', ts:'දොස්තර හම්බවීම', lv:3,
+    tip:['Say where it hurts and since when. The doctor needs both.','කොහෙද රිදෙන්නේ, කවදා ඉඳන්ද කියලා කියන්න. දොස්තරට දෙකම ඕන.'],
+    qs:[
+    {who:'patel', q:'Hello. What is the problem today?', qs:'හෙලෝ. අද මොකක්ද ප්‍රශ්නේ?', a:'Hello, doctor. My stomach hurts a lot.', as:'හෙලෝ දොස්තර. මගේ බඩ ගොඩක් රිදෙනවා.', k:['stomach','hurts']},
+    {who:'patel', q:'Since when does it hurt?', qs:'කවදා ඉඳන්ද රිදෙන්නේ?', a:'Since yesterday morning. It is worse at night.', as:'ඊයේ උදේ ඉඳන්. රෑට වැඩියි.', k:['since','yesterday','worse']},
+    {who:'patel', q:'Did you eat anything unusual?', qs:'ඔබ අමුතු දෙයක් කෑවද?', a:'I don\'t think so. I ate rice and chicken at home.', as:'මම හිතන්නේ නෑ. මම ගෙදරදී බතුයි චිකන් කෑවා.', k:['ate','home']},
+    {who:'patel', q:'Do you have a fever? Are you vomiting?', qs:'ඔබට උණ තියෙනවද? වමනය යනවද?', a:'I have a small fever, but I am not vomiting.', as:'මට පොඩි උණක් තියෙනවා, ඒත් වමනය යන්නේ නෑ.', k:['small fever','not vomiting']},
+    {who:'patel', q:'Rest, drink water, and take this medicine.', qs:'විවේක ගන්න, වතුර බොන්න, මේ බෙහෙත ගන්න.', a:'Okay, I will rest and drink a lot of water.', as:'හරි, මම විවේක ගන්නම්, වතුර ගොඩක් බොන්නම්.', k:['rest','water']},
+    {who:'patel', q:'Come back if it is not better in two days.', qs:'දවස් දෙකකින් හොඳ වුණේ නැත්නම් ආපහු එන්න.', a:'Thank you, doctor. I will come back if it is not better.', as:'ස්තූතියි දොස්තර. හොඳ වුණේ නැත්නම් මම ආපහු එන්නම්.', k:['come back','better']}
+    ],
+    w:[['doctor','ඩොක්ටර්','දොස්තර'],['hurt','හර්ට්','රිදෙනවා'],['stomach','ස්ටමක්','බඩ'],['since','සින්ස්','...ඉඳන්'],['worse','වර්ස්','වඩා නරකයි'],['better','බෙටර්','හොඳයි / සනීපයි'],['vomit','වොමිට්','වමනය යනවා'],['rest','රෙස්ට්','විවේක ගන්නවා'],['appointment','ඇපොයින්ට්මන්ට්','වෙලාවක් වෙන් කිරීම'],['water','වෝටර්','වතුර']]
+  },
+  { t:'Telling the family I am sick', ts:'අසනීප බව පවුලට කීම', lv:2,
+    tip:['Be honest and polite. Say how you feel and what you need.','අවංකව, ආචාරශීලීව කියන්න. ඔබට කොහොමද දැනෙන්නේ, ඔබට මොනවද ඕන කියලා කියන්න.'],
+    qs:[
+    {who:'sarah', q:'Good morning, {name}. Are you okay? You look tired.', qs:'සුබ උදෑසනක් {name}. ඔයා හොඳින්ද? මහන්සි වගේ පේනවා.', a:'Good morning. I don\'t feel well today.', as:'සුබ උදෑසනක්. අද මට හොඳ නෑ.', k:['don\'t feel well']},
+    {who:'sarah', q:'What is wrong?', qs:'මොකක්ද වුණේ?', a:'I have a fever and my body hurts.', as:'මට උණ තියෙනවා, ඇඟ රිදෙනවා.', k:['fever','body hurts']},
+    {who:'sarah', q:'Do you need to see a doctor?', qs:'ඔයාට දොස්තර කෙනෙක්ව හම්බවෙන්න ඕනද?', a:'Yes, please. Can I see a doctor today?', as:'ඔව්, කරුණාකරලා. මට අද දොස්තර කෙනෙක්ව හම්බවෙන්න පුළුවන්ද?', k:['see a doctor','today']},
+    {who:'sarah', q:'Of course. Please rest this afternoon.', qs:'අනිවාර්යයෙන්. අද හවස විවේක ගන්න.', a:'Thank you so much. I will rest after lunch.', as:'ගොඩක් ස්තූතියි. මම දවල් කෑමෙන් පස්සේ විවේක ගන්නම්.', k:['thank you','rest']},
+    {who:'sarah', q:'Can you work tomorrow?', qs:'ඔයාට හෙට වැඩ කරන්න පුළුවන්ද?', a:'I think so. I will tell you in the morning.', as:'මම හිතන්නේ පුළුවන්. මම උදේට ඔයාට කියන්නම්.', k:['tell you','morning']},
+    {who:'sarah', q:'Don\'t worry about the kids today.', qs:'අද ළමයි ගැන කරදර වෙන්න එපා.', a:'Thank you for understanding. I am sorry.', as:'තේරුම් ගත්තට ස්තූතියි. මට සමාවෙන්න.', k:['understanding','sorry']}
+    ],
+    w:[['sick','සික්','අසනීප'],['tired','ටයර්ඩ්','මහන්සියි'],['feel','ෆීල්','දැනෙනවා'],['well','වෙල්','හොඳින්'],['body','බොඩි','ඇඟ'],['worry','වරි','කරදර වෙනවා'],['tomorrow','ටුමොරෝ','හෙට'],['afternoon','ආෆ්ටනූන්','දවල් / හවස'],['understand','අන්ඩර්ස්ටෑන්ඩ්','තේරුම් ගන්නවා'],['honest','ඔනෙස්ට්','අවංක']]
+  }]
+},
+{ t:'Money and phone', ts:'සල්ලි සහ ෆෝන් එක', call:'c8',
+  tip:['Never tell anyone your PIN or passwords, even if they say they are from the bank.','ඔබේ PIN අංකය හෝ මුරපද කිසිම කෙනෙකුට කියන්න එපා, බැංකුවෙන් කියලා කිව්වත්.'],
+  topics:[
+  { t:'Phone and data', ts:'ෆෝන් එක සහ ඩේටා', lv:2,
+    tip:['To buy a SIM card you need your passport or Emirates ID.','SIM කාඩ් එකක් ගන්න ඔබේ පාස්පෝට් එක හෝ එමිරේට්ස් ID එක ඕන.'],
+    qs:[
+    {who:'sam', q:'Hi! What do you need today?', qs:'හායි! අද ඔබට මොනවද ඕන?', a:'Hi. I need a new SIM card, please.', as:'හායි. මට අලුත් SIM කාඩ් එකක් ඕන.', k:['sim card','need']},
+    {who:'sam', q:'Do you have your passport or Emirates ID?', qs:'ඔබ ළඟ පාස්පෝට් එක හෝ එමිරේට්ස් ID එක තියෙනවද?', a:'Yes, here is my passport.', as:'ඔව්, මෙන්න මගේ පාස්පෝට් එක.', k:['passport']},
+    {who:'sam', q:'Do you want a plan with data?', qs:'ඔබට ඩේටා එක්ක පැකේජ් එකක් ඕනද?', a:'Yes. I want data to call my family on video.', as:'ඔව්. මගේ පවුලට වීඩියෝ කෝල් කරන්න මට ඩේටා ඕන.', k:['data','family']},
+    {who:'sam', q:'This plan is 50 dirhams a month.', qs:'මේ පැකේජ් එක මාසෙට දිර්හම් 50යි.', a:'Okay, that is good. I will take it.', as:'හරි, ඒක හොඳයි. මම ඒක ගන්නම්.', k:['take it','good']},
+    {who:'sam', q:'How do you want to top up next time?', qs:'ඊළඟ පාර ඔබ කොහොමද ටොප් අප් කරන්නේ?', a:'Can I top up here in the shop?', as:'මට මෙතන සාප්පුවේදී ටොප් අප් කරන්න පුළුවන්ද?', k:['top up','shop']},
+    {who:'sam', q:'Your phone is ready. Try a call.', qs:'ඔබේ ෆෝන් එක ලෑස්තියි. කෝල් එකක් අරන් බලන්න.', a:'It is working now. Thank you for your help.', as:'දැන් ඒක වැඩ කරනවා. ඔබේ උදව්වට ස්තූතියි.', k:['working','thank you']}
+    ],
+    w:[['phone','ෆෝන්','දුරකථනය'],['SIM card','සිම් කාඩ්','සිම් කාඩ් එක'],['data','ඩේටා','ඉන්ටර්නෙට් ඩේටා'],['plan','ප්ලෑන්','පැකේජය'],['month','මන්ත්','මාසය'],['passport','පාස්පෝට්','ගමන් බලපත්‍රය'],['top up','ටොප් අප්','සල්ලි දානවා'],['working','වර්කිං','වැඩ කරනවා'],['video call','වීඩියෝ කෝල්','වීඩියෝ ඇමතුම'],['shop','ෂොප්','සාප්පුව']]
+  },
+  { t:'Sending money home', ts:'ගෙදරට සල්ලි යැවීම', lv:3,
+    tip:['Check the name of the person and the amount before you pay. Keep the receipt.','ගෙවන්න කලින් සල්ලි ලබන කෙනාගේ නමයි මුදලයි හරිද බලන්න. රිසිට් එක තියාගන්න.'],
+    qs:[
+    {who:'joseph', q:'Hello. What can I do for you?', qs:'හෙලෝ. මම ඔබට මොකක්ද කරන්න ඕන?', a:'Hello. I want to send money to Sri Lanka.', as:'හෙලෝ. මට ලංකාවට සල්ලි යවන්න ඕන.', k:['send money','sri lanka']},
+    {who:'joseph', q:'How much do you want to send?', qs:'ඔබට කීයක් යවන්න ඕනද?', a:'I want to send 500 dirhams, please.', as:'මට දිර්හම් 500ක් යවන්න ඕන.', k:['send','dirhams']},
+    {who:'joseph', q:'Who will get the money?', qs:'සල්ලි ලැබෙන්නේ කාටද?', a:'My mother will get it. Her name is on this paper.', as:'මගේ අම්මට ලැබෙනවා. එයාගේ නම මේ කොළේ තියෙනවා.', k:['mother','name']},
+    {who:'joseph', q:'The fee is 15 dirhams.', qs:'ගාස්තුව දිර්හම් 15යි.', a:'Okay. What is the rate today?', as:'හරි. අද රේට් එක කීයද?', k:['rate','today']},
+    {who:'joseph', q:'She can get the money tomorrow at the bank.', qs:'එයාට හෙට බැංකුවෙන් සල්ලි ගන්න පුළුවන්.', a:'Good. Tomorrow at the bank. I will tell her.', as:'හොඳයි. හෙට බැංකුවෙන්. මම එයාට කියන්නම්.', k:['tomorrow','tell her']},
+    {who:'joseph', q:'Please check the name and the amount.', qs:'කරුණාකරලා නමයි මුදලයි හරිද බලන්න.', a:'The name and the amount are correct. Can I have the receipt?', as:'නමයි මුදලයි හරි. මට රිසිට් එක දෙන්න පුළුවන්ද?', k:['correct','receipt']}
+    ],
+    w:[['send','සෙන්ඩ්','යවනවා'],['money','මනී','සල්ලි'],['amount','අමවුන්ට්','මුදල (ප්‍රමාණය)'],['fee','ෆී','ගාස්තුව'],['rate','රේට්','විනිමය අනුපාතය'],['bank','බෑන්ක්','බැංකුව'],['correct','කරෙක්ට්','හරි / නිවැරදි'],['receipt','රිසීට්','රිසිට් පත'],['exchange','එක්ස්චේන්ජ්','මුදල් මාරු කිරීම'],['get','ගෙට්','ලැබෙනවා / ගන්නවා']]
+  },
+  { t:'Bank and ATM', ts:'බැංකුව සහ ATM එක', lv:3,
+    tip:['Your PIN is secret. If the machine keeps your card, call the bank number on the machine.','ඔබේ PIN අංකය රහසක්. මැෂින් එක කාඩ් එක තියාගත්තොත්, මැෂින් එකේ තියෙන බැංකු අංකයට කෝල් කරන්න.'],
+    qs:[
+    {who:'joseph', q:'Good morning. How can I help?', qs:'සුබ උදෑසනක්. මම කොහොමද උදව් කරන්නේ?', a:'Good morning. I want to check my salary.', as:'සුබ උදෑසනක්. මට මගේ පඩිය බලන්න ඕන.', k:['check','salary']},
+    {who:'joseph', q:'You can check the balance at the ATM.', qs:'ඔබට ATM එකෙන් ශේෂය බලන්න පුළුවන්.', a:'Thank you. How do I check the balance?', as:'ස්තූතියි. මම කොහොමද ශේෂය බලන්නේ?', k:['balance','how']},
+    {who:'joseph', q:'What happened to your card?', qs:'ඔබේ කාඩ් එකට මොකද වුණේ?', a:'The machine kept my card. It is stuck.', as:'මැෂින් එක මගේ කාඩ් එක තියාගත්තා. ඒක හිරවෙලා.', k:['card','stuck']},
+    {who:'joseph', q:'Please tell me your PIN.', qs:'කරුණාකරලා ඔබේ PIN අංකය කියන්න.', a:'Sorry, I cannot tell you my PIN. It is secret.', as:'සමාවෙන්න, මට මගේ PIN අංකය කියන්න බෑ. ඒක රහසක්.', k:['cannot','secret']},
+    {who:'joseph', q:'You are right. We will give you a new card.', qs:'ඔබ හරි. අපි ඔබට අලුත් කාඩ් එකක් දෙනවා.', a:'Thank you. When can I get the new card?', as:'ස්තූතියි. මට අලුත් කාඩ් එක ගන්න පුළුවන් කවදද?', k:['new card','when']},
+    {who:'joseph', q:'Is there anything else?', qs:'තව මොනවා හරි තියෙනවද?', a:'Yes. What time does the bank close today?', as:'ඔව්. අද බැංකුව වහන්නේ කීයටද?', k:['what time','close']}
+    ],
+    w:[['salary','සැලරි','පඩිය'],['balance','බැලන්ස්','ශේෂය (ඉතුරු මුදල)'],['ATM','ඒ ටී එම්','සල්ලි ගන්න මැෂින් එක'],['PIN','පින්','රහස් අංකය'],['secret','සීක්‍රට්','රහස'],['stuck','ස්ටක්','හිරවෙලා'],['machine','මැෂින්','යන්ත්‍රය'],['account','අකවුන්ට්','ගිණුම'],['close','ක්ලෝස්','වහනවා'],['open','ඕපන්','අරිනවා']]
+  }]
+},
+{ t:'Living with the family', ts:'පවුල එක්ක ජීවත් වීම', call:'c9',
+  tip:['Ask politely and early. Families are happy to help when you tell them what you need.','ආචාරශීලීව, කලින්ම අහන්න. ඔබට ඕන දේ කිව්වම පවුල් සතුටින් උදව් කරනවා.'],
+  topics:[
+  { t:'My room and what I need', ts:'මගේ කාමරේ සහ මට ඕන දේවල්', lv:2,
+    tip:['Start with "Excuse me" or "Sorry to bother you".','"Excuse me" හරි "Sorry to bother you" හරි කියලා පටන් ගන්න.'],
+    qs:[
+    {who:'sarah', q:'This is your room. Do you like it?', qs:'මේ ඔයාගේ කාමරේ. ඔයාට කැමතිද?', a:'Yes, I like it very much. Thank you.', as:'ඔව්, මට ගොඩක් කැමතියි. ස්තූතියි.', k:['like it','thank you']},
+    {who:'sarah', q:'Do you need anything?', qs:'ඔයාට මොනවා හරි ඕනද?', a:'Yes, please. Can I have a towel and a blanket?', as:'ඔව්. මට තුවායක් සහ බ්ලැන්කට් එකක් දෙන්න පුළුවන්ද?', k:['towel','blanket']},
+    {who:'sarah', q:'Is the room okay?', qs:'කාමරේ හරිද?', a:'Sorry to bother you, but the AC is not working.', as:'කරදර කරනවට සමාවෙන්න, ඒත් AC එක වැඩ කරන්නේ නෑ.', k:['sorry','not working']},
+    {who:'sarah', q:'I will call someone to fix it.', qs:'මම ඒක හදන්න කෙනෙක්ට කතා කරන්නම්.', a:'Thank you. Today is okay, or tomorrow is fine.', as:'ස්තූතියි. අද හරි, හෙට හරි කමක් නෑ.', k:['thank you','tomorrow']},
+    {who:'sarah', q:'Where do you keep your clothes?', qs:'ඔයා ඔයාගේ ඇඳුම් තියන්නේ කොහෙද?', a:'I keep my clothes in the cupboard.', as:'මම මගේ ඇඳුම් අල්මාරියේ තියනවා.', k:['clothes','cupboard']},
+    {who:'sarah', q:'You can use the washing machine on Fridays.', qs:'ඔයාට සිකුරාදට රෙදි හෝදන මැෂින් එක පාවිච්චි කරන්න පුළුවන්.', a:'Great. I will wash my clothes on Friday.', as:'නියමයි. මම සිකුරාදට මගේ ඇඳුම් හෝදන්නම්.', k:['wash','friday']}
+    ],
+    w:[['room','රූම්','කාමරය'],['towel','ටවල්','තුවාය'],['blanket','බ්ලැන්කට්','බ්ලැන්කට් එක'],['AC','ඒ සී','වායු සමීකරණය'],['fix','ෆික්ස්','හදනවා'],['clothes','ක්ලෝදස්','ඇඳුම්'],['cupboard','කබර්ඩ්','අල්මාරිය'],['wash','වොෂ්','හෝදනවා'],['bother','බොදර්','කරදර කරනවා'],['need','නීඩ්','ඕන']]
+  },
+  { t:'Day off and time', ts:'නිවාඩු දවස සහ වෙලාව', lv:3,
+    tip:['Ask about your day off and hours early, so everyone knows the plan.','ඔබේ නිවාඩු දවසයි වැඩ කරන වෙලාවයි ගැන කලින්ම අහන්න, එතකොට හැමෝම සැලැස්ම දන්නවා.'],
+    qs:[
+    {who:'david', q:'Do you have any questions about your work?', qs:'ඔබේ වැඩ ගැන ප්‍රශ්න තියෙනවද?', a:'Yes. Which day is my day off?', as:'ඔව්. මගේ නිවාඩු දවස මොන දවසද?', k:['which day','day off']},
+    {who:'david', q:'Your day off is Sunday.', qs:'ඔබේ නිවාඩු දවස ඉරිදා.', a:'Thank you. Can I visit my sisters on Sunday?', as:'ස්තූතියි. මට ඉරිදාට මගේ අක්කලාව බලන්න යන්න පුළුවන්ද?', k:['visit','sisters']},
+    {who:'david', q:'Of course. What time will you come back?', qs:'අනිවාර්යයෙන්. ඔබ ආපහු එන්නේ කීයටද?', a:'I will come back before nine at night.', as:'මම රෑ නවයට කලින් ආපහු එන්නම්.', k:['come back','before']},
+    {who:'sarah', q:'Is there anything else?', qs:'තව මොනවා හරි තියෙනවද?', a:'Yes. What time do I finish work every day?', as:'ඔව්. මම හැමදාම වැඩ ඉවර කරන්නේ කීයටද?', k:['what time','finish']},
+    {who:'sarah', q:'You finish after the kids sleep, at about eight.', qs:'ළමයි නිදාගත්තට පස්සේ, අටට විතර ඔයාගේ වැඩ ඉවරයි.', a:'Okay. After eight, can I call my family?', as:'හරි. අටෙන් පස්සේ මට මගේ පවුලට කෝල් කරන්න පුළුවන්ද?', k:['call','family']},
+    {who:'sarah', q:'Yes, of course. That is your free time.', qs:'ඔව්, අනිවාර්යයෙන්. ඒ ඔයාගේ නිදහස් වෙලාව.', a:'Thank you. I am happy to know the plan.', as:'ස්තූතියි. සැලැස්ම දැනගත්ත එක ගැන මට සතුටුයි.', k:['thank you','plan']}
+    ],
+    w:[['day off','ඩේ ඕෆ්','නිවාඩු දවස'],['Sunday','සන්ඩේ','ඉරිදා'],['visit','විසිට්','බලන්න යනවා'],['sisters','සිස්ටර්ස්','සහෝදරියන්'],['come back','කම් බැක්','ආපහු එනවා'],['finish','ෆිනිෂ්','ඉවර කරනවා'],['free time','ෆ්‍රී ටයිම්','නිදහස් වෙලාව'],['plan','ප්ලෑන්','සැලැස්ම'],['night','නයිට්','රෑ'],['before','බිෆෝ','කලින්']]
+  },
+  { t:'The building guard and neighbors', ts:'ගොඩනැගිල්ලේ ගාඩ් සහ අසල්වාසීන්', lv:2,
+    tip:['Greet the guard every day. He can help you with deliveries and visitors.','හැමදාම ගාඩ්ට ආචාර කරන්න. පාර්සල් සහ අමුත්තන් ගැන එයාට ඔබට උදව් කරන්න පුළුවන්.'],
+    qs:[
+    {who:'ali', q:'Good morning! Are you the new nanny?', qs:'සුබ උදෑසනක්! ඔබ අලුත් නැනීද?', a:'Good morning. Yes, I am the new nanny. My name is {name}.', as:'සුබ උදෑසනක්. ඔව්, මම අලුත් නැනී. මගේ නම {name}.', k:['new nanny','my name is']},
+    {who:'ali', q:'Which family do you work for?', qs:'ඔබ වැඩ කරන්නේ මොන පවුලටද?', a:'I work for Sarah and David, on the fifth floor.', as:'මම වැඩ කරන්නේ සාරාටයි ඩේවිඩ්ටයි, පස්වෙනි තට්ටුවේ.', k:['work for','floor']},
+    {who:'ali', q:'There is a delivery for the family.', qs:'පවුලට පාර්සලයක් ඇවිත් තියෙනවා.', a:'Thank you. I will take it upstairs.', as:'ස්තූතියි. මම ඒක උඩට අරන් යන්නම්.', k:['take it','upstairs']},
+    {who:'ali', q:'The lift is not working today.', qs:'අද ලිෆ්ට් එක වැඩ කරන්නේ නෑ.', a:'Oh no. Then we will take the stairs slowly.', as:'අයියෝ. එහෙනම් අපි හෙමින් පඩිපෙළෙන් යන්නම්.', k:['stairs','slowly']},
+    {who:'ali', q:'Are you going to the park with the kids?', qs:'ඔබ ළමයි එක්ක පාර්ක් එකට යනවද?', a:'Yes, we are going to the park for one hour.', as:'ඔව්, අපි පැයකට පාර්ක් එකට යනවා.', k:['park','hour']},
+    {who:'ali', q:'Have a nice day!', qs:'සුබ දවසක්!', a:'Thank you, you too. See you later.', as:'ස්තූතියි, ඔබටත්. පස්සේ හමුවෙමු.', k:['you too','see you']}
+    ],
+    w:[['guard','ගාඩ්','ආරක්ෂකයා'],['neighbor','නේබර්','අල්ලපු ගෙදර කෙනා'],['delivery','ඩිලිවරි','ගෙනාපු පාර්සලය'],['lift','ලිෆ්ට්','ලිෆ්ට් එක'],['stairs','ස්ටෙයාස්','පඩිපෙළ'],['floor','ෆ්ලෝ','තට්ටුව'],['upstairs','අප්ස්ටෙයාස්','උඩ තට්ටුවට'],['visitor','විසිටර්','අමුත්තා'],['park','පාර්ක්','උද්‍යානය'],['later','ලේටර්','පස්සේ']]
   }]
 }
 ];

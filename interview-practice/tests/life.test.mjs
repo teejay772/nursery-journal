@@ -57,5 +57,5 @@ test('the first five calls keep their order and gain a level', () => {
   assert.deepEqual(CALLS.slice(0, 5).map(c => [c.id, c.lv]), [['c0', 3], ['c1', 2], ['c2', 2], ['c3', 3], ['c4', 3]]);
 });
 test('Life sections so far', () => {
-  assert.deepEqual(LIFE.map(s => s.t).slice(0, 2), ['Shopping', 'Getting around']);
+  assert.deepEqual(LIFE.map(s => s.t).slice(0, 5), ['Shopping', 'Getting around', 'Health', 'Money and phone', 'Living with the family']);
 });
