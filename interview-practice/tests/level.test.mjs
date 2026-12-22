@@ -1,0 +1,63 @@
+// Tests for the English level estimate in index.html (the code between the PURE markers).
+// Run: node --test "interview-practice/tests/*.test.mjs"
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const a = html.indexOf('/* PURE:START */'), b = html.indexOf('/* PURE:END */');
+if (a < 0 || b < 0) throw new Error('PURE markers not found in index.html');
+const names = ['LEVELS', 'levelOf', 'levelProgress', 'shownLevel', 'placementLevel', 'itemLevel', 'scoreOf', 'ieltsText', 'toeflText'];
+const pure = new Function(html.slice(a, b) + '; return {' + names.map(n => `${n}: typeof ${n} === 'undefined' ? undefined : ${n}`).join(',') + '};')();
+const { LEVELS, levelOf, levelProgress, shownLevel, placementLevel, itemLevel, scoreOf, ieltsText, toeflText } = pure;
+
+const A = (lv, ok, n) => Array.from({ length: n }, () => ({ lv, ok }));
+
+test('the four levels', () => { assert.deepEqual(LEVELS, ['Pre-A1', 'A1', 'A2', 'B1']); });
+test('no data and no placement gives no level', () => { assert.equal(levelOf([], null), null); });
+test('placement alone sets the level', () => { assert.equal(levelOf([], 2), 2); assert.equal(levelOf([], 0), 0); });
+test('enough good answers at a level pass it', () => {
+  assert.equal(levelOf([...A(1, true, 8), ...A(2, true, 8)], null), 2);
+});
+test('enough weak answers at a level fail it, whatever the placement says', () => {
+  assert.equal(levelOf([...A(1, true, 8), ...A(2, false, 8)], 3), 1);
+});
+test('a level needs every level below it', () => { assert.equal(levelOf(A(3, true, 8), null), 0); });
+test('only the last 60 answers count', () => {
+  assert.equal(levelOf([...A(1, false, 60), ...A(1, true, 60)], null), 1);
+});
+test('70 percent is a pass', () => {
+  assert.equal(levelOf([...A(1, true, 7), ...A(1, false, 3)], null), 1);
+  assert.equal(levelOf([...A(1, true, 6), ...A(1, false, 4)], null), 0);
+});
+test('progress grows with count and accuracy toward the next level', () => {
+  assert.equal(levelProgress([], 1), 0);
+  assert.equal(levelProgress(A(2, true, 4), 1), 0.5);
+  assert.equal(levelProgress(A(2, true, 8), 1), 1);
+  assert.equal(levelProgress(A(3, true, 1), 3), 1);
+});
+test('the shown level never drops', () => {
+  assert.equal(shownLevel(2, 1), 2); assert.equal(shownLevel(1, 2), 2);
+  assert.equal(shownLevel(null, null), null); assert.equal(shownLevel(2, null), 2);
+});
+test('placement needs two thirds at each level, in order', () => {
+  const r = (a1, a2, b1) => [...A(1, true, a1), ...A(1, false, 3 - a1), ...A(2, true, a2), ...A(2, false, 4 - a2), ...A(3, true, b1), ...A(3, false, 3 - b1)];
+  assert.equal(placementLevel(r(3, 4, 3)), 3);
+  assert.equal(placementLevel(r(2, 3, 1)), 2);
+  assert.equal(placementLevel(r(2, 2, 3)), 1);
+  assert.equal(placementLevel(r(1, 4, 3)), 0);
+});
+test('word lessons count one level lower', () => {
+  assert.equal(itemLevel(2, 0), 1); assert.equal(itemLevel(1, 0), 1); assert.equal(itemLevel(3, 1), 3); assert.equal(itemLevel(3, 2), 3);
+});
+test('speak items, pairs and retries do not count', () => {
+  assert.equal(scoreOf({ t: 'speak' }, true, 2), null);
+  assert.equal(scoreOf({ t: 'pairs' }, true, 2), null);
+  assert.equal(scoreOf({ t: 'reply', again: true }, false, 2), null);
+  assert.deepEqual(scoreOf({ t: 'reply' }, 0, 2), { lv: 2, ok: false });
+});
+test('IELTS and TOEFL wording is always approximate', () => {
+  assert.equal(ieltsText(0), 'not on the IELTS scale yet'); assert.equal(ieltsText(1), 'not on the IELTS scale yet');
+  assert.equal(ieltsText(2), 'about IELTS 3–3.5'); assert.equal(ieltsText(3), 'about IELTS 4–5');
+  assert.equal(toeflText(3), 'about TOEFL iBT 42–71'); assert.equal(toeflText(2), 'below the TOEFL range');
+});

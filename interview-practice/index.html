@@ -493,6 +493,46 @@ const callXp = stars => stars === 5 ? 20 : 15;
 /* How long to wait for the caller's voice before opening the mic anyway (some phones never say they finished). */
 const speakTimeout = text => 1000 + 70 * String(text).length;
 
+/* English level: an estimate on the CEFR scale from her recent answers (not an official score).
+   Each answer is {lv: 1 A1 | 2 A2 | 3 B1, ok}. She is at a level when, over her last WINDOW
+   answers, she got at least PASS of the ones at that level right (with MIN_N or more of them),
+   and every level below too. A level with too few answers falls back to the placement check. */
+const LEVELS = ['Pre-A1', 'A1', 'A2', 'B1'];
+const WINDOW = 60, MIN_N = 8, PASS = 0.7;
+const atLevel = (ans, L) => { const xs = ans.slice(-WINDOW).filter(x => x.lv === L); return { n: xs.length, acc: xs.length ? xs.filter(x => x.ok).length / xs.length : 0 }; };
+function levelOf(ans, place) {
+  if (!ans.length && place == null) return null;
+  let level = 0;
+  for (let L = 1; L <= 3; L++) {
+    const { n, acc } = atLevel(ans, L);
+    if (n >= MIN_N ? acc >= PASS : place != null && place >= L) level = L; else break;
+  }
+  return level;
+}
+/* How far she is toward the next level, 0..1 */
+function levelProgress(ans, level) {
+  if (level >= 3) return 1;
+  const { n, acc } = atLevel(ans, (level || 0) + 1);
+  return n ? Math.round(Math.min(1, n / MIN_N) * Math.min(1, acc / PASS) * 100) / 100 : 0;
+}
+/* What she sees never goes down */
+const shownLevel = (prev, est) => est == null ? prev : Math.max(prev ?? 0, est);
+/* Placement check: two thirds right at each level, from A1 up */
+function placementLevel(res) {
+  let level = 0;
+  for (let L = 1; L <= 3; L++) {
+    const xs = res.filter(x => x.lv === L);
+    if (xs.length && xs.filter(x => x.ok).length / xs.length >= 2 / 3) level = L; else break;
+  }
+  return level;
+}
+/* Word lessons are easier than the unit's own level */
+const itemLevel = (unitLv, lessonIdx) => lessonIdx === 0 ? Math.max(1, unitLv - 1) : unitLv;
+/* Self-graded speaking, matching pairs and second tries do not count */
+const scoreOf = (item, ok, lv) => item.t === 'speak' || item.t === 'pairs' || item.again ? null : { lv, ok: !!ok };
+const ieltsText = level => ['not on the IELTS scale yet', 'not on the IELTS scale yet', 'about IELTS 3–3.5', 'about IELTS 4–5'][level];
+const toeflText = level => level >= 3 ? 'about TOEFL iBT 42–71' : 'below the TOEFL range';
+
 /* ======================================================================
    VIDEO CALLS (Part 3)
    Each call: id, who calls, t title, ts Sinhala title, tip, hi (first words), bye (last words).
