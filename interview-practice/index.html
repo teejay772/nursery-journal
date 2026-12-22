@@ -66,6 +66,11 @@ button:disabled{cursor:default}
 .hero .btn{--c:#fff;--cd:#d8c9ff;color:var(--purd)}
 /* path */
 .path{max-width:720px;margin:0 auto;padding:8px 16px 60px}
+.lvl{max-width:720px;margin:18px auto 0;padding:0 16px}
+.lvl .in{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px 18px;display:grid;gap:10px}
+.lvl h2{font-size:20px}.lvl p{margin:0}
+.lvl .links{display:flex;flex-wrap:wrap;gap:10px}
+.lvl table{width:100%;border-collapse:collapse;font-size:15px}.lvl td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
 .part{margin:34px 0 0;font-size:28px;color:var(--pur)}
 .part+.si{margin:2px 0 0;color:var(--soft)}
 .unit{background:var(--c);color:#fff;border-radius:20px;padding:16px 18px;margin:24px 0 18px;box-shadow:0 4px 0 var(--cd)}
@@ -1094,7 +1099,8 @@ const store = {
   set(k, v) { try { localStorage.setItem('nip2.' + k, JSON.stringify(v)); } catch {} }
 };
 const P = { done: store.get('done', []), xp: store.get('xp', 0), streak: store.get('streak', 0), best: store.get('best', 0), last: store.get('last', ''),
-  day: store.get('day', { d: '', xp: 0 }), hist: store.get('hist', {}), tricky: store.get('tricky', {}), name: store.get('name', ''), calls: store.get('calls', {}) };
+  day: store.get('day', { d: '', xp: 0 }), hist: store.get('hist', {}), tricky: store.get('tricky', {}), name: store.get('name', ''), calls: store.get('calls', {}),
+  ans: store.get('ans', []), place: store.get('place', null), lvShown: store.get('lvShown', null) };
 let showSi = store.get('si', true);
 const save = () => { for (const k in P) store.set(k, P[k]); store.set('si', showSi); };
 /* version 3: the mock interview used to be stored as '5-0'; it is now 'm' */
@@ -1112,6 +1118,18 @@ let L = [], CL = [];
 const withName = x => JSON.parse(JSON.stringify(x).split('{name}').join(P.name || '____'));
 const applyName = () => { L = withName(SRC); CL = withName(CALLS); };
 applyName();
+
+/* ---------- English level: an estimate from her answers (levelOf) and the placement check ---------- */
+const unitLv = u => u < 0 ? 2 : u < 5 ? 1 : u < 10 ? 2 : L[u].lv;
+/* No level until there is enough to judge: a placement result, or MIN_N answers at some level. */
+const estimate = () => P.place == null && ![1, 2, 3].some(l => atLevel(P.ans, l).n >= MIN_N) ? null : levelOf(P.ans, P.place);
+const levelName = () => { const e = estimate(); return e == null ? '' : LEVELS[e]; };
+const refreshLevel = () => { P.lvShown = shownLevel(P.lvShown, estimate()); save(); };
+const addAns = x => { if (x) P.ans = [...P.ans, x].slice(-200); };
+/* Placement: A1 questions first, then A2, then B1; order and options shuffled inside each group. */
+const placeItems = () => { const it = withName(PLACE).map(p => p.opts ? { ...p, opts: shuffle(p.opts) } : p); return [1, 2, 3].flatMap(l => shuffle(it.filter(p => p.lv === l))); };
+const NEXT_LV = [['Next: A1 · simple words and phrases', 'ඊළඟට: A1 · සරල වචන සහ වාක්‍ය කොටස්'], ['Next: A2 · short everyday talks', 'ඊළඟට: A2 · කෙටි එදිනෙදා කතාබහ'],
+  ['Next: B1 · most daily situations and work talk', 'ඊළඟට: B1 · බොහෝ එදිනෙදා අවස්ථා සහ වැඩ ගැන කතාබහ'], ['Ready for a real English class or test', 'ඇත්ත ඉංග්‍රීසි පන්තියකට හෝ පරීක්ෂණයකට ලෑස්තියි']];
 
 let S = { view: P.name ? 'home' : 'welcome', les: null };
 const $ = id => document.getElementById(id);
@@ -1194,7 +1212,7 @@ const slow = (t, who) => canSpeak ? `<button class="spk slow" data-act="say" dat
 
 /* ---------- Sending results to the Google Sheet ---------- */
 function stamp() { const d = new Date(); return fmt(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
-function track(row) { store.set('outbox', [...store.get('outbox', []), row].slice(-300)); flush(); }
+function track(row) { row = { ...row, level: levelName() }; store.set('outbox', [...store.get('outbox', []), row].slice(-300)); flush(); }
 let flushing = false;
 async function flush() {
   if (!TRACK_URL || flushing || navigator.onLine === false) return;
@@ -1239,8 +1257,8 @@ function lessonItems(u, l) {
 const unitNodes = u => LES.map((_, l) => u + '-' + l);
 const NODES = [...[0, 1, 2, 3, 4].flatMap(unitNodes), 'm', ...[5, 6, 7, 8, 9].flatMap(unitNodes)];
 const nextNode = () => NODES.find(id => !P.done.includes(id)) || CALLS.find(c => !P.done.includes(c.id))?.id || 'm';
-const parseId = id => id === 'm' ? [-1, 0] : id.split('-').map(Number);
-const nodeName = id => { if (isCall(id)) return 'Video call · ' + CL.find(c => c.id === id).t; const [u, l] = parseId(id); return u < 0 ? 'Mock interview' : `Unit ${u + 1} · ${LES[l][0]}`; };
+const parseId = id => id === 'm' ? [-1, 0] : id === 'p' ? [-2, 0] : id.split('-').map(Number);
+const nodeName = id => { if (isCall(id)) return 'Video call · ' + CL.find(c => c.id === id).t; if (id === 'p') return 'Placement check'; const [u, l] = parseId(id); return u < 0 ? 'Mock interview' : `Unit ${u + 1} · ${LES[l][0]}`; };
 const castOf = u => [...new Set(L[u].qs.map(q => q.who))];
 
 /* ---------- Top bar ---------- */
@@ -1294,6 +1312,7 @@ function renderHome() {
         <div class="track" style="margin-top:8px"><i style="width:${Math.min(100, xt / GOAL * 100)}%"></i></div></div>
       <button class="btn wide" data-act="start" data-v="${nx}">${P.done.length ? 'Continue' : 'Start'}: ${esc(nodeName(nx))}</button>
     </div></section>
+    ${levelCard()}
     <div class="path">
       <h2 class="part">Part 1 · Get the job</h2>${showSi ? '<p class="si">පළමු කොටස · රැකියාව ලබාගන්න</p>' : ''}
       ${[0, 1, 2, 3, 4].map(unit).join('')}${mock}
@@ -1305,6 +1324,24 @@ function renderHome() {
         <div><h3>${esc(c.t)}</h3>${showSi ? `<p class="si">${esc(c.ts)}</p>` : ''}<p>${esc(CAST[c.who].n)} · ${esc(CAST[c.who].r)}</p>${c.id in P.calls ? `<p>${starsHtml(P.calls[c.id])}</p>` : ''}</div>
         <button class="btn" data-act="start" data-v="${c.id}">${IC.phone}Call</button></div>`).join('')}</div>
     </div>`;
+}
+
+function levelCard() {
+  const si = x => showSi ? `<p class="si">${esc(x)}</p>` : '';
+  if (P.place == null) return `<section class="lvl"><div class="in">
+    <h2>What is my English level?</h2>${si('මගේ ඉංග්‍රීසි මට්ටම මොකක්ද?')}
+    <p>Answer 10 short questions and see your level.</p>${si('කෙටි ප්‍රශ්න 10කට පිළිතුරු දීලා ඔබේ මට්ටම බලන්න.')}
+    <div><button class="btn" data-act="start" data-v="p">Find your level · 5 minutes</button></div></div></section>`;
+  const lv = P.lvShown ?? P.place, nx = NEXT_LV[lv];
+  const info = S.lvInfo ? `<table>${LEVELS.map((n, i) => `<tr><td><b>${n}</b></td><td>${esc(ieltsText(i))} · ${esc(toeflText(i))}</td></tr>`).join('')}</table>
+    <p>This is an estimate from your practice, not an official score.</p>${si('මේක ඔබේ පුහුණුවෙන් හදපු ඇස්තමේන්තුවක්, නිල ලකුණක් නෙවෙයි.')}` : '';
+  return `<section class="lvl"><div class="in">
+    <h2>Your English level: ${LEVELS[lv]} · ${esc(ieltsText(lv))} (estimate)</h2>${si('ඔබේ ඉංග්‍රීසි මට්ටම: ' + LEVELS[lv] + ' (ඇස්තමේන්තුවක්)')}
+    ${lv < 3 ? `<div class="track"><i style="width:${levelProgress(P.ans, lv) * 100}%"></i></div>` : ''}
+    <p>${esc(nx[0])}</p>${si(nx[1])}
+    <div class="links"><button class="btn" style="--c:var(--panel);--cd:var(--line);color:var(--ink)" data-act="lvinfo" aria-expanded="${!!S.lvInfo}">What does my level mean?</button>
+      <button class="btn" style="--c:var(--panel);--cd:var(--line);color:var(--ink)" data-act="start" data-v="p">Check again</button></div>
+    ${info}</div></section>`;
 }
 
 /* ---------- Progress page ---------- */
@@ -1354,7 +1391,8 @@ function renderBook() {
 /* ---------- Lesson ---------- */
 function startLesson(id) {
   const [u, l] = parseId(id);
-  S.les = { id, u, l, items: lessonItems(u, l), k: 0, hearts: HEARTS, right: 0, wrong: 0, st: 'ask', sel: null, fb: null, trk: [] };
+  const place = id === 'p';
+  S.les = { id, u, l, place, items: place ? placeItems() : lessonItems(u, l), k: 0, hearts: place ? Infinity : HEARTS, right: 0, wrong: 0, st: 'ask', sel: null, fb: null, trk: [], res: [] };
   renderLesson();
   autoSpeak();
 }
@@ -1432,7 +1470,17 @@ function renderLesson() {
   if (!s) { $('lesson').innerHTML = ''; return; }
   const top = `<div class="ltop"><button data-act="quit" aria-label="Close lesson" style="color:var(--soft)">${IC.x}</button>
     <div class="track"><i style="width:${(s.k + (s.st === 'ask' ? 0 : 1)) / s.items.length * 100}%"></i></div>
-    <span class="hearts">${IC.heart}${s.hearts}</span></div>`;
+    ${s.place ? '' : `<span class="hearts">${IC.heart}${s.hearts}</span>`}</div>`;
+  if (s.st === 'end' && s.place) {
+    $('lesson').innerHTML = `<div class="les"><div></div><div class="lbody"><div class="lin end">
+      ${kiki('happy')}
+      <h1 style="font-size:40px">Your level: ${LEVELS[P.place]}</h1>
+      <p style="margin:0">${esc(ieltsText(P.place))} (estimate)</p>
+      ${showSi ? `<p class="si" style="margin:0">ඔබේ ඉංග්‍රීසි මට්ටම: ${LEVELS[P.place]} (ඇස්තමේන්තුවක්)</p>` : ''}
+      <p>Your level grows as you practice. Keep going!</p>${siP('ඔබ පුහුණු වෙනකොට ඔබේ මට්ටම වැඩි වෙනවා. දිගටම කරගෙන යන්න!')}
+    </div></div><div class="lfoot"><div class="fin" style="justify-content:center"><button class="btn" id="primary" data-act="home">Continue</button></div></div></div>`;
+    snap(); return;
+  }
   if (s.st === 'end' || s.st === 'out') {
     const end = s.st === 'end';
     const acc = Math.round(s.right / Math.max(1, s.right + s.wrong) * 100);
@@ -1471,10 +1519,14 @@ function check() {
   else if (e.t === 'write') { s.fb = feedbackFor(e.text, e.item); ok = !!s.fb.ok; }
   else ok = e.opts[s.sel] === e.ans;
   s.cheer = rnd(ok ? PRAISE : OOPS);
+  if (s.place) s.res.push({ lv: e.lv, ok });
+  /* the mock interview is stored as lesson 0 but asks interview questions, not words */
+  else addAns(scoreOf(e, ok, itemLevel(unitLv(s.u), s.u < 0 ? 1 : s.l)));
   if (ok) { s.right++; s.st = 'right'; }
   else {
     s.st = 'wrong';
-    if (e.t !== 'write') {
+    if (s.place) s.wrong++;
+    else if (e.t !== 'write') {
       s.wrong++; s.hearts--; miss(e.en || e.q);
       if (!e.again) { const c = JSON.parse(JSON.stringify(e)); c.again = true; if (c.b) c.b = []; if (c.opts) c.opts = shuffle(c.opts); s.items.push(c); }
     }
@@ -1485,7 +1537,7 @@ function check() {
 }
 function report(result) {
   const s = S.les, [u, l] = parseId(s.id);
-  track({ time: stamp(), name: P.name, lesson: u < 0 ? 'Mock interview' : `Unit ${u + 1} ${L[u].t} · ${LES[l][0]}`, result,
+  track({ time: stamp(), name: P.name, lesson: s.place ? 'Placement check' : u < 0 ? 'Mock interview' : `Unit ${u + 1} ${L[u].t} · ${LES[l][0]}`, result,
     correct: Math.round(s.right / Math.max(1, s.right + s.wrong) * 100) + '%', mistakes: s.wrong, xp: s.gain || 0, totalXp: P.xp,
     streak: streakNow(), tricky: [...new Set(s.trk)].join('; '), device: dev });
 }
@@ -1511,8 +1563,15 @@ function award(id, gain) {
 }
 function finish() {
   const s = S.les;
+  if (s.place) {
+    P.place = placementLevel(s.res); s.gain = 0; refreshLevel();
+    report('Placement: ' + LEVELS[P.place]);
+    s.st = 'end'; ding(true);
+    renderLesson(); return render();
+  }
   s.gain = 10 + (s.wrong === 0 ? 5 : 0);
   award(s.id, s.gain);
+  refreshLevel();
   report('Complete');
   s.st = 'end';
   ding(true);
@@ -1591,12 +1650,12 @@ function gotAnswer(text) {
   c.heard = text.trim(); c.typed = '';
   c.said[c.i] = c.tries ? c.said[c.i] + ' / ' + c.heard : c.heard;
   if (g.good) {
-    c.good[c.i] = true; c.fb = { kind: 'ok', g, cheer: rnd(PRAISE) }; c.phase = 'graded'; ding(true);
+    c.good[c.i] = true; addAns({ lv: callOf().lv, ok: true }); c.fb = { kind: 'ok', g, cheer: rnd(PRAISE) }; c.phase = 'graded'; ding(true);
     return callSay(t.good);
   }
   ding(false);
   if (!c.tries) { c.tries = 1; c.fb = { kind: 'retry', g }; c.phase = 'talk'; return callSay(t.more, () => { c.phase = 'mine'; renderCall(); }); }
-  c.good[c.i] = false; c.fb = { kind: 'last', g }; c.phase = 'graded';
+  c.good[c.i] = false; addAns({ lv: callOf().lv, ok: false }); c.fb = { kind: 'last', g }; c.phase = 'graded';
   callSay(['Okay, thank you.', 'හරි, ස්තූතියි.']);
 }
 function nextTurn() {
@@ -1614,7 +1673,7 @@ function callRow(result, stars, gain) {
 function endCall() {
   const c = S.call, stars = callStars(c.good.filter(Boolean).length, callOf().turns.length), gain = callXp(stars);
   award(c.id, gain);
-  P.calls[c.id] = Math.max(P.calls[c.id] || 0, stars); save();
+  P.calls[c.id] = Math.max(P.calls[c.id] || 0, stars); refreshLevel();
   callRow('Complete', stars, gain);
   Object.assign(c, { phase: 'end', stars, gain, fb: null });
   callSay(callOf().bye);
@@ -1712,6 +1771,7 @@ document.addEventListener('click', ev => {
   if (a === 'view') { S.view = v === 'home' || P.name ? v : 'welcome'; scrollTo(0, 0); return render(); }
   if (a === 'setname') { const n = $('nm').value.trim().slice(0, 30); if (!n) return $('nm').focus(); P.name = n; save(); applyName(); S.view = 'home'; return render(); }
   if (a === 'start') { if (!P.name) { S.view = 'welcome'; return render(); } if (S.call) hangUp(); return isCall(v) ? startCall(v) : startLesson(v); }
+  if (a === 'lvinfo') { S.lvInfo = !S.lvInfo; return render(); }
   if (a === 'answer') return answerCall();
   if (a === 'hang' || a === 'cclose') return hangUp();
   if (a === 'mic') return micTap();
