@@ -1,7 +1,7 @@
 {
-  "name": "English Steps",
-  "short_name": "English Steps",
-  "description": "Learn English step by step with Sinhala help: reading, listening, speaking and writing.",
+  "name": "Kiki",
+  "short_name": "Kiki",
+  "description": "Learn English with Kiki, step by step with Sinhala help: reading, listening, speaking and writing.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

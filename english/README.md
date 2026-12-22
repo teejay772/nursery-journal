@@ -1,8 +1,9 @@
-# English Steps
+# Kiki (English Steps)
 
-A home-screen app for learning general English step by step, with Sinhala help. It works like a
+A home-screen app called **Kiki**, after its coach cat, for learning general English step by step, with Sinhala help. It works like a
 language-learning game: short lessons, XP, a daily streak and hearts. It is a separate app from the
-nanny interview practice app, with its own progress, its own level estimate and its own icon.
+nanny interview practice app, with its own progress, its own level estimate and its own icon (Kiki on pink). The folder, code names and saved-data keys keep
+the working name English Steps (`english/`, `es1.`, `english-steps-v…`), so the link and saved progress stay the same.
 
 Live at: https://teejay772.github.io/nursery-journal/english/
 

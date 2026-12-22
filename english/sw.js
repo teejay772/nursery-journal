@@ -1,5 +1,5 @@
-/* Keeps English Steps working without internet. Bump CACHE when index.html or a level file changes. */
-const CACHE = "english-steps-v1";
+/* Keeps Kiki working without internet. Bump CACHE when index.html or a level file changes. */
+const CACHE = "english-steps-v2";
 const ASSETS = ["./", "index.html", "review.html", "manifest.webmanifest", "levels/beginner.js", "levels/intermediate.js", "levels/advanced.js", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
