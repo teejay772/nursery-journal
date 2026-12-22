@@ -62,6 +62,83 @@ const UNSCORED = ['speak', 'pairs', 'line', 'scene'];
 const scoreOf = (item, ok, lv) => UNSCORED.includes(item.t) || item.again ? null : { lv, ok: !!ok };
 const ieltsText = level => ['not on the IELTS scale yet', 'not on the IELTS scale yet', 'about IELTS 3–3.5', 'about IELTS 4–5', 'about IELTS 5.5–6.5'][level];
 const toeflText = level => level >= 4 ? 'about TOEFL iBT 72–94' : level === 3 ? 'about TOEFL iBT 42–71' : 'below the TOEFL range';
+/* ======================================================================
+   TEXT: lowercase, phone-keyboard apostrophes (’ ‘ ʼ) made straight,
+   everything but letters, digits, ' and spaces turned into spaces.
+   ====================================================================== */
+const normText = s => String(s).toLowerCase().replace(/[’‘ʼ]/g, "'").replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/* ======================================================================
+   GRADING A SPOKEN ANSWER (copied from the nanny app)
+   Speech recognition mishears, so this is gentle:
+   a heard word matches a key word if it is the same, starts with it (keys of 4+
+   letters: "playing" counts for "play"), or for keys of 5+ letters starts with
+   their first 5 letters ("bakery" counts for "baker"). "yeah", "yep" count as "yes".
+   A key of several words counts as a phrase, or when 2/3 of its words match.
+   Good = 3+ words and at least half the key words (minimum one).
+   ====================================================================== */
+function gradeSpoken(text, k) {
+  const heard = normText(text).split(' ').filter(Boolean).map(w => SAME[w] || w);
+  if (!heard.length) return { empty: true };
+  const flat = ' ' + heard.join(' ') + ' ';
+  const hit = kw => heard.some(h => h === kw || (kw.length >= 4 && h.startsWith(kw)) || (kw.length >= 5 && h.startsWith(kw.slice(0, 5))));
+  const has = key => {
+    const kws = key.toLowerCase().split(/\s+/).filter(Boolean);
+    if (kws.length === 1) return hit(kws[0]);
+    return flat.includes(' ' + kws.join(' ') + ' ') || kws.filter(hit).length >= Math.ceil(kws.length * 2 / 3);
+  };
+  const used = k.filter(has), missed = k.filter(x => !used.includes(x));
+  return { good: heard.length >= 3 && used.length >= Math.max(1, Math.ceil(k.length / 2)), used, missed, words: heard.length };
+}
+const SAME = { yeah: 'yes', yep: 'yes', yup: 'yes', ya: 'yes', okay: 'ok' };
+/* A whole call turn: its key words, or any of its other good ways of answering (alt),
+   and on an "any questions?" turn (ask) any real question of 3+ words. */
+const QWORDS = ['what','when','where','why','how','who','which','whose','do','does','did','can','could','is','are','will','would','may','should'];
+const FILLERS = ['yes','no','ok','um','uh','so','well','sure','and','oh'];
+function gradeTurn(text, t) {
+  const g = gradeSpoken(text, t.k);
+  if (g.empty || g.good) return g;
+  for (const k of t.alt || []) { const g2 = gradeSpoken(text, k); if (g2.good) return g2; }
+  if (t.ask && g.words >= 3) {
+    const w = normText(text).split(' ').filter(Boolean).map(x => SAME[x] || x);
+    const first = w.find(x => !FILLERS.includes(x));
+    if (String(text).includes('?') || QWORDS.includes(first)) return { ...g, good: true };
+  }
+  return g;
+}
+/* Stars for a call: share of good turns, out of 5. XP: 15, or 20 for a perfect call. */
+const callStars = (good, turns) => turns ? Math.round(5 * good / turns) : 0;
+const callXp = stars => stars === 5 ? 20 : 15;
+/* How long to wait for the caller's voice before opening the mic anyway (some phones never say they finished). */
+const speakTimeout = text => 1000 + 70 * String(text).length;
+/* The sentence a "build" exercise uses: a whole sentence of 3-12 words, or the start of a long one cut at a comma */
+function buildSentence(a) {
+  const wc = x => x.split(' ').length;
+  const clip = x => { if (wc(x) <= 12) return wc(x) >= 3 ? x : ''; let acc = ''; for (const part of x.split(/,\s*/)) { const c = acc ? acc + ', ' + part : part; if (wc(c) > 12) break; acc = c; } return wc(acc) >= 4 ? acc : ''; };
+  return a.split(/(?<=[.!?])\s+/).filter(x => !x.includes('_')).map(clip).find(Boolean) || '';
+}
+
+/* ======================================================================
+   GRADING A WRITTEN ANSWER
+   First the level's length rule (longEnough), then the key words: at least half
+   of them (minimum one), matched as whole words. Never costs a heart.
+   ====================================================================== */
+/* Is the text long enough for this level? min is 3 (Beginner), 12 (Intermediate) or 30 (Advanced).
+   Returns { ok: boolean, words: number }. */
+function longEnough(text, min) {
+  const words = normText(text).split(' ').filter(Boolean).length;
+  return { ok: words > 0 && words >= min, words };
+}
+function gradeWriting(text, task, min) {
+  const len = longEnough(text, min);
+  if (!len.ok) return { ok: false, words: len.words, en: `A bit longer, please: write at least ${min} words.`, si: `තව ටිකක් දිගට ලියන්න: අඩුම තරමේ වචන ${min}ක් ලියන්න.` };
+  const flat = ' ' + normText(text) + ' ';
+  const used = task.k.filter(k => flat.includes(' ' + k.toLowerCase() + ' '));
+  const missed = task.k.filter(k => !used.includes(k));
+  if (used.length >= Math.max(1, Math.ceil(task.k.length / 2)))
+    return { ok: true, words: len.words, en: missed.length ? 'Great answer! You could also use: ' + missed.join(', ') : 'Perfect! You used all the key words.', si: missed.length ? 'හොඳ පිළිතුරක්! මේ වචනත් පාවිච්චි කරන්න පුළුවන්: ' + missed.join(', ') : 'නියමයි! ඔබ සියලු වැදගත් වචන පාවිච්චි කළා.' };
+  return { ok: false, words: len.words, en: 'Nice try! Try to use: ' + missed.join(', '), si: 'හොඳ උත්සාහයක්! මේ වචන පාවිච්චි කරන්න: ' + missed.join(', ') };
+}
 /* PURE:END */
 </script>
 </body>
