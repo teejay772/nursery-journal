@@ -114,27 +114,48 @@ function placeHtml(PLACE, PCAST) {
   const rows = PLACE.flatMap((p, i) => {
     const k = `Check ${i + 1} · ${['', 'A1', 'A2', 'B1', 'B2'][p.lv]}`;
     if (p.t === 'meaning') return [[`${k} · word`, p.en, p.ans], [`${k} · wrong options`, '', p.opts.filter(o => o !== p.ans).join(' / ')]];
-    if (p.t === 'listen') return [[`${k} · listen`, p.opts.join(' / '), null]];
+    if (p.t === 'listen') return [[`${k} · listen`, p.opts.join(' / '), null],
+      ...(p.quiet?.t === 'meaning' ? [[`${k} · without sound`, p.quiet.en, p.quiet.ans], ['Wrong options', '', p.quiet.opts.filter(o => o !== p.quiet.ans).join(' / ')]] : []),
+      ...(p.quiet?.q ? [[`${k} · without sound`, p.quiet.q, p.quiet.qs]] : [])];
     if (p.t === 'build') return [[`${k} · build`, p.en, p.si]];
     return [...(p.lines || []).map(l => [`${k} · ${PCAST[l.who]?.n || l.who}`, l.en, l.si]), [`${k} · question`, p.q, p.qs],
       ['Right answer', p.ans, p.as ?? null], ['Wrong options', p.opts.filter(o => o !== p.ans).join(' / '), null]];
   });
   return `<h2 id="placement">Placement check <span class="si">· මට්ටම් පරීක්ෂණය</span></h2>${table('P', rows)}`;
 }
-async function placement() {
-  /* the 12 check items live in the app itself; read them from there so there is one copy only */
+/* The app's own Sinhala (buttons, instructions, praise, feedback), read from its code so nothing is copied.
+   [English, Sinhala] pairs come first; any other Sinhala text shows the nearest English before it. */
+function appRows(h) {
+  const code = h.slice(0, h.indexOf('const PCAST = {')) + h.slice(h.indexOf('const placeList'));
+  const src = code.replace(/'\s*\+\s*[\w.()[\]?:' ]{1,40}?\s*\+\s*'/g, '…').replace(/\$\{[^}'"`]*\}/g, '…'); /* only fill-ins like ${min}, not ${siP('…')} */
+  const SI = /[\u0D80-\u0DFF]/, rows = [], seen = new Set();
+  for (const m of src.matchAll(/\[\s*'((?:[^'\\]|\\.)*)'\s*,\s*'((?:[^'\\]|\\.)*)'\s*\]/g))
+    if (SI.test(m[2]) && !seen.has(m[2])) { seen.add(m[2]); rows.push(['App text', m[1].replace(/\\'/g, "'"), m[2].replace(/\\'/g, "'")]); }
+  for (const m of src.matchAll(/[^<>'"`\n]*[\u0D80-\u0DFF][^<>'"`\n]*/g)) {
+    const t = m[0].replace(/^[\s·:,|]+|[\s·|]+$/g, '');
+    if (!t || [...seen].some(x => x.includes(t))) continue;
+    seen.add(t);
+    const before = src.slice(Math.max(0, m.index - 400), m.index).replace(/<[^>]*>/g, ' ');
+    const en = [...before.matchAll(/[A-Z][A-Za-z ,’'!?.:;()–-]{6,}/g)].pop()?.[0].trim() || '';
+    rows.push(['App text', en, t]);
+  }
+  return rows;
+}
+async function fromApp() {
+  /* the 12 check items and the app's own text live in the app itself; read them from there so there is one copy only */
   try {
     const h = await (await fetch('index.html')).text();
     const a = h.indexOf('/* PURE:START */'), b = h.indexOf('/* PURE:END */');
     const { PLACE, PCAST } = new Function(h.slice(a, b) + ';return { PLACE, PCAST };')();
-    return placeHtml(PLACE, PCAST);
-  } catch { return '<h2>Placement check</h2><p class="missing">Open this page from the app\'s web address to see the placement check.</p>'; }
+    return placeHtml(PLACE, PCAST) + `<h2 id="screens">Screens and buttons <span class="si">· තිර සහ බොත්තම්</span></h2>
+      <p class="note">Text from the app itself. "…" is a part the app fills in, like a number or a name.</p>${table('UI', appRows(h))}`;
+  } catch { return '<h2>Placement check</h2><p class="missing">Open this page from the app\'s web address to see the placement check and the app\'s own text.</p>'; }
 }
 (async () => {
   const toc = IDS.filter(id => ALL[id]).flatMap(id => { const c = ALL[id];
     return [`<li><a href="#${id}"><b>${esc(c.t)}</b></a></li>`, ...c.sections.flatMap((sec, s) => sec.units.map((u, i) => `<li><a href="#${c.code.toUpperCase()}-S${s + 1}-U${i + 1}">${c.code.toUpperCase()}-S${s + 1}-U${i + 1} ${esc(u.t)}</a></li>`))]; });
-  document.getElementById('out').innerHTML = `<ul class="toc noprint">${toc.join('')}<li><a href="#placement"><b>Placement check</b></a></li></ul>`
-    + IDS.map(courseHtml).join('') + await placement()
+  document.getElementById('out').innerHTML = `<ul class="toc noprint">${toc.join('')}<li><a href="#placement"><b>Placement check</b></a></li><li><a href="#screens"><b>Screens and buttons</b></a></li></ul>`
+    + IDS.map(courseHtml).join('') + await fromApp()
     + `<p class="note">Lessons in each unit: ${STEP_NAMES.join(' · ')}.</p>`;
 })();
 }

@@ -114,3 +114,11 @@ test('checkCourse: a right answer is never also a wrong option, and questions si
   u.story.qs[0].no = ['Tom', 'Sam']; u.story.qs[1].after = 9; u.scene.hear = 7;
   const p = checkCourse(c).join('\n'); assert.match(p, /also a wrong/); assert.match(p, /after/); assert.match(p, /hear/);
 });
+
+test('wordItems without speech: no "tap what you hear" items, still 8 items', () => {
+  const quiet = wordItems(U, false), loud = wordItems(U, true);
+  assert.equal(quiet.length, 8);
+  assert.equal(quiet.filter(x => x.t === 'listen').length, 0);
+  assert.equal(quiet.filter(x => x.t === 'meaning').length, 7);
+  assert.equal(loud.filter(x => x.t === 'listen').length, 3);
+});

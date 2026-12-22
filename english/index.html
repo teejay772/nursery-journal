@@ -451,10 +451,10 @@ const mk = {
     return { tg, tiles: shuffle([...tg, ...pick(pool, 3)]).map(w => ({ w })), b: [] };
   }
 };
-/* Words: the nanny app's lesson 0 mix */
-function wordItems(unit) {
-  const x = unit.w, w = shuffle(x);
-  return [mk.meaning(w[0], x), mk.meaning(w[1], x), mk.listen(w[2], x), mk.meaning(w[3], x), mk.listen(w[4], x), mk.pairs(x), mk.meaning(w[5], x), mk.listen(w[6], x)];
+/* Words: the nanny app's lesson 0 mix. Without a voice, "tap what you hear" becomes "what does this word mean?" */
+function wordItems(unit, canSpeak = true) {
+  const x = unit.w, w = shuffle(x), ear = canSpeak ? mk.listen : mk.meaning;
+  return [mk.meaning(w[0], x), mk.meaning(w[1], x), ear(w[2], x), mk.meaning(w[3], x), ear(w[4], x), mk.pairs(x), mk.meaning(w[5], x), ear(w[6], x)];
 }
 /* Story: each line in turn, and each question right after the line it follows */
 function storyItems(unit) {
@@ -554,7 +554,8 @@ const PCAST = {
 };
 const PLACE = [
   { lv: 1, t: 'meaning', en: 'thank you', ans: 'ස්තූතියි', opts: ['ස්තූතියි', 'සුබ උදෑසනක්', 'සමාවෙන්න'] },
-  { lv: 1, t: 'listen', en: 'water', ans: 'water', opts: ['water', 'winter', 'waiter'] },
+  { lv: 1, t: 'listen', en: 'water', ans: 'water', opts: ['water', 'winter', 'waiter'],
+    quiet: { t: 'meaning', en: 'water', ans: 'වතුර', opts: ['වතුර', 'කිරි', 'තේ'] } },
   { lv: 1, t: 'build', who: 'lina', q: 'How do you say this in English?', qs: 'මම හොඳින් ඉන්නවා.', en: 'I am fine', si: 'මම හොඳින් ඉන්නවා.', extra: ['is', 'you'] },
   { lv: 2, t: 'pick', who: 'lina', lines: [
       { who: 'lina', en: 'I am going to the shop. Do you need anything?', si: 'මම කඩේට යනවා. ඔයාට මොනවා හරි ඕනද?' },
@@ -567,7 +568,8 @@ const PLACE = [
       { who: 'omar', en: 'Oh no! Were you late for the meeting?', si: 'අයියෝ! ඔයා රැස්වීමට පරක්කු වුණාද?' },
       { who: 'lina', en: 'Only a little. Luckily, it started late.', si: 'ටිකක් විතරයි. වාසනාවට, ඒක පටන් ගත්තෙත් පරක්කු වෙලා.' }],
     q: 'Why did Lina take a taxi?', qs: 'ලීනා ටැක්සියක් ගත්තේ ඇයි?', ans: 'She missed the bus.', as: 'එයාට බස් එක මඟ හැරුණා.', opts: ['She missed the bus.', 'She was early.', 'The meeting was cancelled.'] },
-  { lv: 3, t: 'listen', en: 'I have never been to Japan', ans: 'I have never been to Japan', opts: ['I have never been to Japan', 'I have been to Japan twice', 'I am never going to Japan'] },
+  { lv: 3, t: 'listen', en: 'I have never been to Japan', ans: 'I have never been to Japan', opts: ['I have never been to Japan', 'I have been to Japan twice', 'I am never going to Japan'],
+    quiet: { t: 'pick', who: 'lina', q: 'Choose the correct sentence.', qs: 'හරි වාක්‍යය තෝරන්න.', ans: 'I have never been to Japan.', opts: ['I have never been to Japan.', 'I have never go to Japan.', 'I never have been went to Japan.'] } },
   { lv: 3, t: 'build', who: 'lina', q: 'How do you say this in English?', qs: 'වැස්සොත් අපි ගෙදර ඉන්නවා.', en: 'If it rains we will stay home', si: 'වැස්සොත් අපි ගෙදර ඉන්නවා.', extra: ['would', 'rained'] },
   { lv: 4, t: 'pick', who: 'lina', lines: [
       { who: 'omar', en: "Honestly, I'm not convinced the new bus route will help.", si: 'ඇත්තටම, අලුත් බස් මාර්ගය උදව් වෙයි කියලා මට විශ්වාස නෑ.' },
@@ -577,6 +579,8 @@ const PLACE = [
   { lv: 4, t: 'meaning', en: 'reluctant', ans: 'අකමැත්තෙන් ඉන්න', opts: ['අකමැත්තෙන් ඉන්න', 'උනන්දුවෙන් ඉන්න', 'ඉක්මන් වෙන්න'] },
   { lv: 4, t: 'pick', who: 'omar', q: 'Choose the correct sentence.', qs: 'හරි වාක්‍යය තෝරන්න.', ans: 'She said she would call me later.', opts: ['She said she would call me later.', 'She said she will called me later.', 'She say she would calling me later.'] }
 ];
+/* Without a voice, each listen item is swapped for its quiet twin at the same level */
+const placeList = canSpeak => canSpeak ? PLACE : PLACE.map(p => p.quiet ? { lv: p.lv, ...p.quiet } : p);
 /* PURE:END */
 
 /* ======================================================================
@@ -621,7 +625,7 @@ const store = {
 const P = { name: store.get('name', ''), course: store.get('course', null), done: store.get('done', []), xp: store.get('xp', 0),
   streak: store.get('streak', 0), best: store.get('best', 0), last: store.get('last', ''), day: store.get('day', { d: '', xp: 0 }),
   ans: store.get('ans', []), place: store.get('place', null), lvShown: store.get('lvShown', null), tricky: store.get('tricky', {}),
-  calls: store.get('calls', {}), si: store.get('si', { intermediate: true, advanced: false }) };
+  calls: store.get('calls', {}), wpend: store.get('wpend', {}), si: store.get('si', { intermediate: true, advanced: false }) };
 const save = () => { for (const k in P) store.set(k, P[k]); };
 let dev = store.get('dev', ''); if (!dev) { dev = Math.random().toString(36).slice(2, 7); store.set('dev', dev); }
 if (P.course && !ALL[P.course]) P.course = null;
@@ -638,7 +642,7 @@ const PFACE = { n: 'Kiki', r: '', bg: '#efe8ff', sk: '#f2c9a8', h: '#3a2618', st
 const person = who => (S?.les?.place ? PCAST[who] : cur()?.cast?.[who]) || PCAST[who] || PFACE;
 /* Sinhala: always on for Beginner; a switch for the others (on for Intermediate, off for Advanced, where each line can be tapped) */
 const siMode = () => cur()?.si || 'always';
-const siOn = () => siMode() === 'always' || !!P.si[P.course];
+const siOn = () => !!S?.les?.place || siMode() === 'always' || !!P.si[P.course]; /* the placement check always has Sinhala */
 /* si(text): the Sinhala line when it is on; when it is off at Advanced, a small button that shows it */
 const si = (t, cls) => !t ? '' : siOn() ? `<span class="si ${cls || ''}">${esc(t)}</span>`
   : siMode() === 'tap' ? `<button class="sitap" data-act="sitap" aria-label="Show Sinhala">සිංහල</button><span class="si ${cls || ''}" hidden>${esc(t)}</span>` : '';
@@ -693,7 +697,7 @@ const levelName = () => { const e = estimate(); return e == null ? '' : LEVELS[e
 const refreshLevel = () => { P.lvShown = shownLevel(P.lvShown, estimate()); save(); };
 const addAns = x => { if (x) P.ans = [...P.ans, x].slice(-200); };
 /* Placement: A1 questions first, then A2, B1, B2; order and options shuffled inside each group. */
-const placeItems = () => { const it = PLACE.map(p => p.opts ? { ...p, opts: shuffle(p.opts) } : p.t === 'build' ? { ...p, ...mk.tiles(p.en, p.extra || []) } : { ...p }); return STEPS_UP.flatMap(l => shuffle(it.filter(p => p.lv === l))); };
+const placeItems = () => { const it = placeList(canSpeak).map(p => p.opts ? { ...p, opts: shuffle(p.opts) } : p.t === 'build' ? { ...p, ...mk.tiles(p.en, p.extra || []) } : { ...p }); return STEPS_UP.flatMap(l => shuffle(it.filter(p => p.lv === l))); };
 const NEXT_LV = [['Next: A1 · simple words and phrases', 'ඊළඟට: A1 · සරල වචන සහ වාක්‍ය කොටස්'], ['Next: A2 · short everyday talks', 'ඊළඟට: A2 · කෙටි එදිනෙදා කතාබහ'],
   ['Next: B1 · most daily situations and work talk', 'ඊළඟට: B1 · බොහෝ එදිනෙදා අවස්ථා සහ වැඩ ගැන කතාබහ'],
   ['Next: B2 · opinions, news and longer talks', 'ඊළඟට: B2 · අදහස්, පුවත් සහ දිගු කතාබහ'],
@@ -901,8 +905,8 @@ function startLesson(id) {
     renderLesson(); return autoSpeak();
   }
   const f = findLesson(cur(), id); if (!f) return;
-  if (f.l === 3) return startCall(id);
-  const items = f.l === 0 ? wordItems(f.unit) : f.l === 1 ? storyItems(f.unit) : sceneItems(f.unit, canSpeak);
+  if (f.l === 3) return P.wpend[id] ? startWrite(id) : startCall(id); /* call done earlier: go straight to the writing */
+  const items = f.l === 0 ? wordItems(f.unit, canSpeak) : f.l === 1 ? storyItems(f.unit) : sceneItems(f.unit, canSpeak);
   S.les = { id, l: f.l, lv: f.lv, unit: f.unit, items, k: 0, hearts: HEARTS, right: 0, wrong: 0, st: 'ask', sel: null, fb: null, trk: [], res: [] };
   renderLesson(); autoSpeak();
 }
@@ -911,6 +915,7 @@ function startWrite(id) {
   const f = findLesson(cur(), id); if (!f) return;
   S.call = null; renderCall();
   S.les = { id, l: 3, lv: f.lv, unit: f.unit, write: true, items: [{ t: 'write', ...f.unit.write, text: '' }], k: 0, hearts: Infinity, right: 0, wrong: 0, st: 'ask', sel: null, fb: null, trk: [], res: [], callGain: S.callGain || 0 };
+  S.callGain = 0;
   renderLesson();
 }
 const ex = () => S.les.items[S.les.k];
@@ -952,7 +957,7 @@ function exBody(e) {
     case 'pick': {
       const lines = sceneLines();
       const replay = s.l === 2 && lines && s.items[0].play ? `<div class="crow" style="justify-content:flex-start;margin:6px 0"><button class="btn" style="--c:var(--panel);--cd:var(--line);color:var(--ink)" data-act="play">${IC.play} Play the scene again</button></div>` : '';
-      const story = s.l === 1 ? storySoFar() : e.lines ? transcript(e.lines) : '';
+      const story = s.l === 1 ? storySoFar() : e.lines ? transcript(e.lines) : s.l === 2 && lines && !s.items[0].play ? transcript(lines) : '';
       return story + replay + said(e.who, e.q, e.qs) + optList(e, false);
     }
     case 'scene': {
@@ -1072,7 +1077,7 @@ function check() {
   else ok = e.opts[s.sel] === e.ans;
   s.cheer = rnd(ok ? PRAISE : OOPS);
   if (s.place) s.res.push({ lv: e.lv, ok });
-  else addAns(scoreOf(e, ok, itemLevel(s.lv, s.l)));
+  else { addAns(scoreOf(e, ok, itemLevel(s.lv, s.l))); if (e.t === 'write') e.again = true; /* a rewrite is practice, not a new answer */ }
   if (ok) { s.right++; s.st = 'right'; }
   else {
     s.st = 'wrong'; s.wrong++;
@@ -1121,7 +1126,7 @@ function finish() {
   }
   if (s.write) {
     s.k = 0; const ok = !!s.fb?.ok;
-    s.gain = ok ? 5 : 0; award(s.id, s.gain); refreshLevel();
+    s.gain = ok ? 5 : 0; delete P.wpend[s.id]; award(s.id, s.gain); refreshLevel();
     report(ok ? 'Complete' : 'Try again');
     s.gain += s.callGain; s.st = 'end'; ding(true);
     renderLesson(); return render();
@@ -1219,7 +1224,7 @@ function callRow(result, stars, gain) {
 function endCall() {
   const c = S.call, stars = callStars(c.good.filter(Boolean).length, callOf().turns.length), gain = callXp(stars);
   award(null, gain); S.callGain = gain;
-  P.calls[c.id] = Math.max(P.calls[c.id] || 0, stars); refreshLevel();
+  P.calls[c.id] = Math.max(P.calls[c.id] || 0, stars); P.wpend[c.id] = true; refreshLevel();
   callRow('Complete', stars, gain);
   Object.assign(c, { phase: 'end', stars, gain, fb: null });
   callSay(callOf().bye);

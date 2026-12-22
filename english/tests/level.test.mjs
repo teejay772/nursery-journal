@@ -101,3 +101,13 @@ test('PLACE: 12 items, 3 at each level from A1 to B2, every question has Sinhala
   }
   assert.ok(new Set(PLACE.map(p => p.t)).size >= 4, 'mixes all four kinds');
 });
+
+test('placeList without speech swaps each listen item for a quiet one at the same level', () => {
+  const { PLACE, placeList } = pure(['PLACE', 'placeList']);
+  assert.equal(placeList(true), PLACE);
+  const q = placeList(false);
+  assert.equal(q.length, 12);
+  assert.equal(q.filter(p => p.t === 'listen').length, 0);
+  for (const l of [1, 2, 3, 4]) assert.equal(q.filter(p => p.lv === l).length, 3, `lv ${l}`);
+  for (const p of q) { if (p.opts) assert.ok(p.opts.includes(p.ans)); if (p.q) assert.ok(p.qs); }
+});
