@@ -1,4 +1,4 @@
-/* English Steps · Beginner (about A1–A2). Sinhala always shown, slower voice.
+/* Kiki · Beginner (about A1–A2). Sinhala always shown, slower voice.
    Format: see "THE COURSE" in index.html. Run the tests after any change: node --test "english/tests/*.test.mjs" */
 (globalThis.STEPS = globalThis.STEPS || {}).beginner = {
   id: 'beginner', code: 'b', t: 'Beginner', ts: 'ආරම්භක', si: 'always', min: 3, rate: 0.8,

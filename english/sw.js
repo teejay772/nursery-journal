@@ -1,12 +1,13 @@
-/* Keeps Kiki working without internet. Bump CACHE when index.html or a level file changes. */
-const CACHE = "english-steps-v2";
+/* Keeps Kiki working without internet. Bump CACHE when index.html or a level file changes.
+   Old copies are deleted, including ones saved under the app's first name ("english-steps-…"). */
+const CACHE = "kiki-v3";
 const ASSETS = ["./", "index.html", "review.html", "manifest.webmanifest", "levels/beginner.js", "levels/intermediate.js", "levels/advanced.js", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("english-steps-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => (k.startsWith("kiki-") || k.startsWith("english-steps-")) && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
   );
 });
 self.addEventListener("fetch", (e) => {

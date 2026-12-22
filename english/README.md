@@ -1,9 +1,9 @@
-# Kiki (English Steps)
+# Kiki
 
 A home-screen app called **Kiki**, after its coach cat, for learning general English step by step, with Sinhala help. It works like a
 language-learning game: short lessons, XP, a daily streak and hearts. It is a separate app from the
-nanny interview practice app, with its own progress, its own level estimate and its own icon (Kiki on pink). The folder, code names and saved-data keys keep
-the working name English Steps (`english/`, `es1.`, `english-steps-v…`), so the link and saved progress stay the same.
+nanny interview practice app, with its own progress, its own level estimate and its own icon (Kiki on pink). The folder `english/` and the saved-progress keys
+(`es1.`) keep their first names, so the link and saved progress stay the same.
 
 Live at: https://teejay772.github.io/nursery-journal/english/
 
@@ -75,4 +75,4 @@ its Sinhala, numbered like `B-S1-U2 #14`, for a native speaker to check. It can 
 2. Change the text. Every English line needs its Sinhala partner, and the sizes must fit the level
    (the tests say which).
 3. Run `node --test "english/tests/*.test.mjs"`. `checkCourse` names anything missing or wrong.
-4. Bump `CACHE` in `sw.js` (for example `english-steps-v2`) so phones get the new file.
+4. Bump `CACHE` in `sw.js` (for example `kiki-v4`) so phones get the new file.

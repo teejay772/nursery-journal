@@ -1,4 +1,4 @@
-/* English Steps · Advanced (about B1–B2). Sinhala hidden until tapped, normal-speed voice.
+/* Kiki · Advanced (about B1–B2). Sinhala hidden until tapped, normal-speed voice.
    Format: see "THE COURSE" in index.html. Run the tests after any change: node --test "english/tests/*.test.mjs" */
 (globalThis.STEPS = globalThis.STEPS || {}).advanced = {
   id: "advanced", code: "a", t: "Advanced", ts: "උසස්", si: "tap", min: 30, rate: 1,

@@ -1,4 +1,4 @@
-// Loads the parts of English Steps that the tests check, without a browser.
+// Loads the parts of Kiki that the tests check, without a browser.
 // pure(names): the code between /* PURE:START */ and /* PURE:END */ in index.html.
 // course(id): one level file (levels/<id>.js), run against a fresh global object.
 import { readFileSync } from 'node:fs';

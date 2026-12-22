@@ -1,4 +1,4 @@
-/* English Steps · Intermediate (about A2–B1). Sinhala shown under each line, normal voice.
+/* Kiki · Intermediate (about A2–B1). Sinhala shown under each line, normal voice.
    Format: see "THE COURSE" in index.html. Run the tests after any change: node --test "english/tests/*.test.mjs" */
 (globalThis.STEPS = globalThis.STEPS || {}).intermediate = {
   id: 'intermediate', code: 'i', t: 'Intermediate', ts: 'මධ්‍යම', si: 'shown', min: 12, rate: 0.9,

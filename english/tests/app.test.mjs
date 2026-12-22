@@ -8,7 +8,10 @@ const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 
 test('own storage and cache, nothing shared with the nanny app', () => {
   assert.match(html, /localStorage\.(get|set)Item\('es1\.'/); assert.doesNotMatch(html, /nip2\./);
-  assert.match(sw, /const CACHE = "english-steps-v\d+"/); assert.match(sw, /k\.startsWith\("english-steps-"\) && k !== CACHE/);
+  assert.match(sw, /const CACHE = "kiki-v\d+"/);
+  /* deletes its own old copies, including those saved under the old name, and nothing else */
+  assert.match(sw, /\(k\.startsWith\("kiki-"\) \|\| k\.startsWith\("english-steps-"\)\) && k !== CACHE/);
+  assert.doesNotMatch(sw, /nanny-english-|nursery-journal-/);
 });
 test('every level file is loaded and cached', () => {
   for (const id of ['beginner', 'intermediate', 'advanced']) { assert.match(html, new RegExp(`src="levels/${id}\\.js"`)); assert.ok(sw.includes(`levels/${id}.js`)); }

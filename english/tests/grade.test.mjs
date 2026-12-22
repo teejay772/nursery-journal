@@ -52,7 +52,7 @@ test('buildSentence keeps the lesson behavior', () => {
   assert.equal(buildSentence('Hi!'), '');
 });
 
-/* ---- new for English Steps ---- */
+/* ---- new for Kiki ---- */
 test('curly apostrophes become straight ones', () => {
   assert.equal(normText('I’m OK, Mia‘s ʼfine’!'), "i'm ok mia's 'fine'");
 });
