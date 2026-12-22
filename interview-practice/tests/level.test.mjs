@@ -7,9 +7,9 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = html.indexOf('/* PURE:START */'), b = html.indexOf('/* PURE:END */');
 if (a < 0 || b < 0) throw new Error('PURE markers not found in index.html');
-const names = ['LEVELS', 'levelOf', 'levelProgress', 'shownLevel', 'placementLevel', 'itemLevel', 'scoreOf', 'ieltsText', 'toeflText'];
+const names = ['LEVELS', 'levelKnown', 'levelOf', 'levelProgress', 'shownLevel', 'placementLevel', 'itemLevel', 'scoreOf', 'ieltsText', 'toeflText'];
 const pure = new Function(html.slice(a, b) + '; return {' + names.map(n => `${n}: typeof ${n} === 'undefined' ? undefined : ${n}`).join(',') + '};')();
-const { LEVELS, levelOf, levelProgress, shownLevel, placementLevel, itemLevel, scoreOf, ieltsText, toeflText } = pure;
+const { LEVELS, levelKnown, levelOf, levelProgress, shownLevel, placementLevel, itemLevel, scoreOf, ieltsText, toeflText } = pure;
 
 const A = (lv, ok, n) => Array.from({ length: n }, () => ({ lv, ok }));
 
@@ -60,4 +60,12 @@ test('IELTS and TOEFL wording is always approximate', () => {
   assert.equal(ieltsText(0), 'not on the IELTS scale yet'); assert.equal(ieltsText(1), 'not on the IELTS scale yet');
   assert.equal(ieltsText(2), 'about IELTS 3–3.5'); assert.equal(ieltsText(3), 'about IELTS 4–5');
   assert.equal(toeflText(3), 'about TOEFL iBT 42–71'); assert.equal(toeflText(2), 'below the TOEFL range');
+});
+
+test('the level is known only after the placement check or 8 A1 answers', () => {
+  assert.equal(levelKnown([], null), false);
+  assert.equal(levelKnown(A(2, true, 12), null), false); /* lots of A2 answers say nothing about A1 yet */
+  assert.equal(levelKnown(A(1, true, 7), null), false);
+  assert.equal(levelKnown(A(1, false, 8), null), true);  /* 8 A1 answers: Pre-A1 is real evidence */
+  assert.equal(levelKnown([], 0), true);
 });

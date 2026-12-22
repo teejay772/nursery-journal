@@ -35,3 +35,13 @@ are lost. A call earns 0-5 stars and 15 XP (20 for 5 stars). Its row in the Goog
 "Call: ..." in the Lesson column and her answers in the Tricky words column, starting
 "She said:". The scripts are in `CALLS` in `index.html`. Tests:
 `node --test "interview-practice/tests/*.test.mjs"`.
+
+## Life in Dubai (Part 4) and the English level
+
+**Life in Dubai** has 7 sections: shopping, getting around, health, money and phone, living with the family, papers and visa, and emergencies. Each section has 3 topics (Words, Understand and Speak lessons, like Parts 1–2) and one video call. Home has a tab for each Part.
+
+The Phrasebook starts with an emergency card: 999 police, 998 ambulance and 997 fire, which you can tap to call, plus four lines to say on the phone. The address line is a template ("villa ___, street ___, area ___"), and she fills it in with the real address. The app stores no address.
+
+**English level.** "Find your level" on home runs a 10-question placement check. After that, the level is worked out from how often she answers correctly in lessons and calls. It is shown as Pre-A1, A1, A2 or B1 with a rough IELTS guide. It is an estimate from her practice, not an official score. The level shown on screen never goes down. The sheet always gets the current estimate.
+
+**Level column in the sheet.** To get it, paste the new `progress-sheet.gs` into the sheet's Apps Script editor, then go to Deploy → Manage deployments → Edit → Version: *New version* → Deploy. The link stays the same. The script adds the "Level" header to the existing sheet by itself.

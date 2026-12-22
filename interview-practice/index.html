@@ -66,6 +66,23 @@ button:disabled{cursor:default}
 .hero .btn{--c:#fff;--cd:#d8c9ff;color:var(--purd)}
 /* path */
 .path{max-width:720px;margin:0 auto;padding:8px 16px 60px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0 0}
+.tab{border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:8px 4px;font:inherit;font-weight:800;font-size:15px;color:var(--ink);cursor:pointer;line-height:1.2;box-shadow:0 3px 0 var(--line)}
+.tab small{display:block;font-weight:600;font-size:11px;color:var(--soft);margin-top:2px}
+.tab[aria-selected=true]{background:var(--pur);border-color:var(--purd);box-shadow:0 3px 0 var(--purd);color:#fff}
+.tab[aria-selected=true] small{color:#fff}
+.sec{margin:18px 0}
+.shead{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;background:var(--c);color:#fff;border:0;border-radius:20px;padding:14px 18px;box-shadow:0 4px 0 var(--cd);font:inherit;cursor:pointer}
+.shead h3{font-size:22px;margin:0}.shead .si{margin:0;opacity:.92}
+.shead .cnt{font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:4px}.shead .cnt svg{width:22px;height:22px}
+.shead .cast{grid-column:1/-1;margin-top:6px}
+.emg{background:var(--badbg);border:2px solid var(--bad);border-radius:20px;padding:14px 16px;margin-top:18px}
+.emg h2{margin:0 0 10px !important;color:var(--bad)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.num{display:grid;justify-items:center;background:var(--panel);border:2px solid var(--bad);border-radius:16px;padding:10px 6px;color:var(--ink);text-decoration:none;text-align:center}
+.num b{font-size:30px;color:var(--bad)}.num span{font-weight:700;font-size:15px}.num .si{font-size:12px}
+.emg .row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;font-weight:700}
+.emg p{margin:2px 0 0}
 .lvl{max-width:720px;margin:18px auto 0;padding:0 16px}
 .lvl .in{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px 18px;display:grid;gap:10px}
 .lvl h2{font-size:20px}.lvl p{margin:0}
@@ -404,7 +421,7 @@ const CAST = {
   ali:   { n:'Ali', r:'Building guard', bg:'#e6ecf2', sk:'#b98457', h:'#222', st:'cap', cap:'#33415c', beard:1, sh:'#33415c', p:0.6 },
   rosa:  { n:'Rosa', r:'Nurse', bg:'#ffe3ec', sk:'#c98b5f', h:'#4a2c1a', st:'bun', sh:'#ffffff', p:0.95 },
   maya:  { n:'Maya', r:'Typing center', bg:'#fff0d9', sk:'#e0ad86', h:'#1f1410', st:'long', glasses:1, sh:'#ff7a2f', p:0.9 },
-  amb:   { n:'998', r:'Ambulance line', bg:'#ffe0e0', sk:'#c68a5e', h:'#2b2b2b', st:'head', sh:'#d92f53', p:0.8 },
+  amb:   { n:'998', r:'Ambulance (practice)', bg:'#ffe0e0', sk:'#c68a5e', h:'#2b2b2b', st:'head', sh:'#d92f53', p:0.8 },
   pol:   { n:'999', r:'Police', bg:'#dde6ff', sk:'#e8b98f', h:'#222', st:'cap', cap:'#1f3d7a', sh:'#1f3d7a', p:0.65 },
   op:    { n:'911', r:'Emergency line', bg:'#ffd0d6', sk:'#e8b98f', h:'#3a2a20', st:'head', sh:'#d92f53', p:0.85 }
 };
@@ -521,6 +538,8 @@ const isCall = id => /^c\d+$/.test(id);
 const LEVELS = ['Pre-A1', 'A1', 'A2', 'B1'];
 const WINDOW = 60, MIN_N = 8, PASS = 0.7;
 const atLevel = (ans, L) => { const xs = ans.slice(-WINDOW).filter(x => x.lv === L); return { n: xs.length, acc: xs.length ? xs.filter(x => x.ok).length / xs.length : 0 }; };
+/* Without the placement check, levelOf stays at 0 until there are MIN_N A1 answers to judge, so only then is the level known. */
+const levelKnown = (ans, place) => place != null || atLevel(ans, 1).n >= MIN_N;
 function levelOf(ans, place) {
   if (!ans.length && place == null) return null;
   let level = 0;
@@ -1068,11 +1087,20 @@ const PLACE = [
 ];
 /* PURE:END */
 
+/* ---------- Part 4 · Life in Dubai: its topics are ordinary units after Parts 1–2, three per section ---------- */
+const LIFE_U0 = SRC.length;
+SRC.push(...LIFE.flatMap(s => s.topics));
+const secOf = u => u < LIFE_U0 ? -1 : Math.floor((u - LIFE_U0) / 3);
+const secUnits = i => [0, 1, 2].map(t => LIFE_U0 + i * 3 + t);
+
 /* ---------- Look and game rules ---------- */
 const UC = [['#7c4dff','#5a2fd6'],['#ff4fa3','#d6337f'],['#2f80ff','#1f5fcc'],['#ff7a2f','#cf5a14'],['#12b3a0','#0b8a7a'],
             ['#e64f8f','#b8336c'],['#3d6bff','#2a4fc4'],['#f08a00','#bf6c00'],['#9b5cff','#7638e0'],['#0aa3c2','#077f98']];
 const MOCKC = ['#5b2bd1','#3f1a9e'];
-const colorOf = u => u < 0 ? MOCKC : UC[u];
+/* one color per Life section: Shopping, Getting around, Health, Money and phone, Living with the family, Papers and visa, Emergencies */
+const SC = [['#e6458a','#b82d68'],['#2f80ff','#1f5fcc'],['#12a594','#0b7f71'],['#d97706','#a85a04'],['#9b5cff','#7638e0'],['#4f5fe0','#3443b3'],['#e0384f','#b1223a']];
+const colorOf = u => u < 0 ? MOCKC : u >= LIFE_U0 ? SC[secOf(u)] : UC[u];
+const unitTitle = u => u < LIFE_U0 ? `Unit ${u + 1} · ${L[u].t}` : `${LIFE[secOf(u)].t} · ${L[u].t}`;
 const LES = [['Words','වචන'],['Understand','තේරුම් ගන්න'],['Speak','කතා කරන්න']];
 const GOAL = 20, HEARTS = 5;
 const PRAISE = [['Great job!','නියමයි!'],['Correct!','හරි!'],['Nice!','හොඳයි!'],['You got it!','ඔබ දන්නවා!'],['Amazing!','අපූරුයි!']];
@@ -1121,8 +1149,7 @@ applyName();
 
 /* ---------- English level: an estimate from her answers (levelOf) and the placement check ---------- */
 const unitLv = u => u < 0 ? 2 : u < 5 ? 1 : u < 10 ? 2 : L[u].lv;
-/* No level until there is enough to judge: a placement result, or MIN_N answers at some level. */
-const estimate = () => P.place == null && ![1, 2, 3].some(l => atLevel(P.ans, l).n >= MIN_N) ? null : levelOf(P.ans, P.place);
+const estimate = () => levelKnown(P.ans, P.place) ? levelOf(P.ans, P.place) : null;
 const levelName = () => { const e = estimate(); return e == null ? '' : LEVELS[e]; };
 const refreshLevel = () => { P.lvShown = shownLevel(P.lvShown, estimate()); save(); };
 const addAns = x => { if (x) P.ans = [...P.ans, x].slice(-200); };
@@ -1255,10 +1282,15 @@ function lessonItems(u, l) {
 
 /* ---------- Lesson ids: 'u-l' for units, 'm' for the mock interview ---------- */
 const unitNodes = u => LES.map((_, l) => u + '-' + l);
-const NODES = [...[0, 1, 2, 3, 4].flatMap(unitNodes), 'm', ...[5, 6, 7, 8, 9].flatMap(unitNodes)];
-const nextNode = () => NODES.find(id => !P.done.includes(id)) || CALLS.find(c => !P.done.includes(c.id))?.id || 'm';
+/* the whole course in order: Part 1, mock, Part 2, Part 3 calls, then each Life section's topics and its call */
+const ORDER = [...[0, 1, 2, 3, 4].flatMap(unitNodes), 'm', ...[5, 6, 7, 8, 9].flatMap(unitNodes), ...CALLS.slice(0, 5).map(c => c.id),
+  ...LIFE.flatMap((sec, i) => [...secUnits(i).flatMap(unitNodes), sec.call])];
+const NODES = ORDER.filter(id => !isCall(id));
+const nextNode = () => ORDER.find(id => !P.done.includes(id)) || 'm';
+const secOfNode = id => isCall(id) ? LIFE.findIndex(x => x.call === id) : secOf(parseId(id)[0]);
+const tabOf = id => secOfNode(id) >= 0 ? 'life' : isCall(id) ? 'calls' : id === 'm' || parseId(id)[0] < 5 ? 'job' : 'work';
 const parseId = id => id === 'm' ? [-1, 0] : id === 'p' ? [-2, 0] : id.split('-').map(Number);
-const nodeName = id => { if (isCall(id)) return 'Video call · ' + CL.find(c => c.id === id).t; if (id === 'p') return 'Placement check'; const [u, l] = parseId(id); return u < 0 ? 'Mock interview' : `Unit ${u + 1} · ${LES[l][0]}`; };
+const nodeName = id => { if (isCall(id)) return 'Video call · ' + CL.find(c => c.id === id).t; if (id === 'p') return 'Placement check'; const [u, l] = parseId(id); return u < 0 ? 'Mock interview' : `${u < LIFE_U0 ? 'Unit ' + (u + 1) : L[u].t} · ${LES[l][0]}`; };
 const castOf = u => [...new Set(L[u].qs.map(q => q.who))];
 
 /* ---------- Top bar ---------- */
@@ -1296,13 +1328,27 @@ function renderHome() {
       <span class="nl">${next ? '<span class="start">Start</span>' : ''}${esc(label)}${showSi ? `<small class="si">${esc(sub)}</small>` : ''}</span></div>`;
   };
   const unit = u => `
-    <div class="unit" style="--c:${UC[u][0]};--cd:${UC[u][1]}">
-      <h2>Unit ${u + 1} · ${esc(L[u].t)}</h2>${showSi ? `<p class="si">${esc(L[u].ts)}</p>` : ''}<p>${esc(L[u].tip[0])}</p>
+    <div class="unit" style="--c:${colorOf(u)[0]};--cd:${colorOf(u)[1]}">
+      <h2>${esc(unitTitle(u))}</h2>${showSi ? `<p class="si">${esc(L[u].ts)}</p>` : ''}<p>${esc(L[u].tip[0])}</p>
       <div class="cast">${castOf(u).map(face).join('')}</div></div>
     <div class="nodes">${LES.map((le, l) => node(u + '-' + l, le[0], le[1])).join('')}</div>`;
   const mock = `<div class="unit" style="--c:${MOCKC[0]};--cd:${MOCKC[1]}"><h2>Mock interview</h2>${showSi ? '<p class="si">සම්පූර්ණ සම්මුඛ පරීක්ෂණය</p>' : ''}<p>${MOCK.length} questions in the order a real family asks them.</p>
       <div class="cast">${face('sarah')}${face('david')}</div></div>
     <div class="nodes">${node('m', 'Mock interview', 'සම්මුඛ පරීක්ෂණය')}</div>`;
+  const ccard = c => `<div class="ccard">${face(c.who)}
+        <div><h3>${esc(c.t)}</h3>${showSi ? `<p class="si">${esc(c.ts)}</p>` : ''}<p>${esc(CAST[c.who].n)} · ${esc(CAST[c.who].r)}</p>${c.id in P.calls ? `<p>${starsHtml(P.calls[c.id])}</p>` : ''}</div>
+        <button class="btn" data-act="start" data-v="${c.id}">${IC.phone}Call</button></div>`;
+  const tab = S.tab || tabOf(nx), open = S.open === undefined ? secOfNode(nx) : S.open;
+  const section = (sec, i) => {
+    const us = secUnits(i), ids = [...us.flatMap(unitNodes), sec.call], n = ids.filter(id => P.done.includes(id)).length, [c, cd] = SC[i];
+    const cast = [...new Set([...us.flatMap(castOf), CL.find(x => x.id === sec.call).who])].slice(0, 6);
+    return `<div class="sec"><button class="shead" style="--c:${c};--cd:${cd}" data-act="sec" data-v="${i}" aria-expanded="${open === i}">
+        <span><h3>${esc(sec.t)}</h3>${showSi ? `<p class="si">${esc(sec.ts)}</p>` : ''}</span>
+        <span class="cnt">${n === ids.length ? IC.check : ''}${n} / ${ids.length} done</span>
+        <span class="cast">${cast.map(face).join('')}</span></button>
+      ${open === i ? `<p class="note" style="margin:12px 4px 0">${esc(sec.tip[0])}${showSi ? ` <span class="si">${esc(sec.tip[1])}</span>` : ''}</p>
+        ${us.map(unit).join('')}<div class="calls">${ccard(CL.find(x => x.id === sec.call))}</div>` : ''}</div>`;
+  };
   const xt = xpToday();
   const greet = xt >= GOAL ? "You reached today's goal. Amazing!" : P.done.length ? 'Ready for the next lesson?' : "Let's start with your first lesson!";
   $('app').innerHTML = `
@@ -1314,15 +1360,17 @@ function renderHome() {
     </div></section>
     ${levelCard()}
     <div class="path">
-      <h2 class="part">Part 1 · Get the job</h2>${showSi ? '<p class="si">පළමු කොටස · රැකියාව ලබාගන්න</p>' : ''}
-      ${[0, 1, 2, 3, 4].map(unit).join('')}${mock}
-      <h2 class="part">Part 2 · On the job</h2>${showSi ? '<p class="si">දෙවන කොටස · රැකියාවේදී</p>' : ''}
-      ${[5, 6, 7, 8, 9].map(unit).join('')}
-      <h2 class="part">Part 3 · Video calls</h2>${showSi ? '<p class="si">තෙවන කොටස · වීඩියෝ ඇමතුම්</p>' : ''}
+      <div class="tabs" role="tablist">${TABS.map(([v, en, si]) => `<button class="tab" role="tab" data-act="tab" data-v="${v}" aria-selected="${tab === v}">${en}${showSi ? `<small class="si">${si}</small>` : ''}</button>`).join('')}</div>
+      ${tab === 'job' ? `<h2 class="part">Part 1 · Get the job</h2>${showSi ? '<p class="si">පළමු කොටස · රැකියාව ලබාගන්න</p>' : ''}
+      ${[0, 1, 2, 3, 4].map(unit).join('')}${mock}` : ''}
+      ${tab === 'work' ? `<h2 class="part">Part 2 · On the job</h2>${showSi ? '<p class="si">දෙවන කොටස · රැකියාවේදී</p>' : ''}
+      ${[5, 6, 7, 8, 9].map(unit).join('')}` : ''}
+      ${tab === 'calls' ? `<h2 class="part">Part 3 · Video calls</h2>${showSi ? '<p class="si">තෙවන කොටස · වීඩියෝ ඇමතුම්</p>' : ''}
       <p class="note" style="margin:8px 0 0">Someone calls you. Listen, then answer out loud.${showSi ? ' <span class="si">කවුරුහරි ඔබට කතා කරනවා. අහලා, ශබ්ද නඟා පිළිතුරු දෙන්න.</span>' : ''}</p>
-      <div class="calls">${CL.map(c => `<div class="ccard">${face(c.who)}
-        <div><h3>${esc(c.t)}</h3>${showSi ? `<p class="si">${esc(c.ts)}</p>` : ''}<p>${esc(CAST[c.who].n)} · ${esc(CAST[c.who].r)}</p>${c.id in P.calls ? `<p>${starsHtml(P.calls[c.id])}</p>` : ''}</div>
-        <button class="btn" data-act="start" data-v="${c.id}">${IC.phone}Call</button></div>`).join('')}</div>
+      <div class="calls">${CL.slice(0, 5).map(ccard).join('')}</div>` : ''}
+      ${tab === 'life' ? `<h2 class="part">Part 4 · Life in Dubai</h2>${showSi ? '<p class="si">සිව්වන කොටස · ඩුබායි ජීවිතය</p>' : ''}
+      <p class="note" style="margin:8px 0 0">English for shops, taxis, doctors, the bank, your papers and emergencies.${showSi ? ' <span class="si">කඩ, ටැක්සි, දොස්තර, බැංකුව, ලියකියවිලි සහ හදිසි අවස්ථා සඳහා ඉංග්‍රීසි.</span>' : ''}</p>
+      ${LIFE.map(section).join('')}` : ''}
     </div>`;
 }
 
@@ -1344,6 +1392,8 @@ function levelCard() {
     ${info}</div></section>`;
 }
 
+const TABS = [['job', 'Get the job', 'රැකියාව'], ['work', 'On the job', 'වැඩේදී'], ['calls', 'Calls', 'ඇමතුම්'], ['life', 'Life in Dubai', 'ඩුබායි ජීවිතය']];
+
 /* ---------- Progress page ---------- */
 function renderProg() {
   const total = NODES.length, done = NODES.filter(id => P.done.includes(id)).length;
@@ -1359,12 +1409,14 @@ function renderProg() {
       <div class="t3" style="--c:var(--gold)"><small>Total XP</small><b>${P.xp}</b></div>
       <div class="t3" style="--c:#ff6a2b"><small>Streak · best ${P.best}</small><b>${streakNow()}</b></div>
       <div class="t3" style="--c:var(--pur)"><small>Lessons</small><b>${done}/${total}</b></div></div>
+    <p>My English level: <b>${P.place == null ? 'Not checked yet' : `${LEVELS[P.lvShown ?? P.place]} · ${esc(ieltsText(P.lvShown ?? P.place))} (estimate)`}</b>${showSi ? ` <span class="si">මගේ ඉංග්‍රීසි මට්ටම${P.place == null ? ': තවම බැලුවේ නෑ' : ''}</span>` : ''}</p>
     <p>You have practiced <b>${words}</b> words so far.${showSi ? ` <span class="si">ඔබ මේ වෙනකන් වචන ${words}ක් පුහුණු වුණා.</span>` : ''}</p>
     <h2>Last 7 days</h2>
     <div class="days">${days.map(d => { const v = P.hist[fmt(d)] || 0;
       return `<div class="day"><span>${d.toLocaleDateString('en-US', { weekday: 'short' })}</span><div class="track"><i style="width:${v / max * 100}%"></i></div><span>${v} XP</span></div>`; }).join('')}</div>
     <h2>Units</h2>
-    <div class="ulist">${[0, 1, 2, 3, 4].map(u => urow(u, `${u + 1}. ${L[u].t}`)).join('')}${urow(-1, 'Mock interview')}${[5, 6, 7, 8, 9].map(u => urow(u, `${u + 1}. ${L[u].t}`)).join('')}</div>
+    <div class="ulist">${[0, 1, 2, 3, 4].map(u => urow(u, `${u + 1}. ${L[u].t}`)).join('')}${urow(-1, 'Mock interview')}${[5, 6, 7, 8, 9].map(u => urow(u, `${u + 1}. ${L[u].t}`)).join('')}
+      ${LIFE.map((sec, i) => `<div class="urow" style="--c:${SC[i][0]}"><span>${esc(sec.t)}</span><span class="dots">${secUnits(i).flatMap(unitNodes).map(id => `<i class="${P.done.includes(id) ? 'on' : ''}"></i>`).join('')}</span></div>`).join('')}</div>
     <h2>Video calls</h2>
     <div class="ulist">${CL.map(c => `<div class="urow"><span>${esc(c.t)}</span>${c.id in P.calls ? starsHtml(P.calls[c.id]) : '<span class="note">Not yet</span>'}</div>`).join('')}</div>
     <h2>Tricky words and lines</h2>
@@ -1380,7 +1432,11 @@ function renderProg() {
 function renderBook() {
   $('app').innerHTML = `<div class="pg"><h1>Phrasebook</h1>
     ${showSi ? '<p class="si" style="margin:4px 0 0">සියලු වාක්‍ය සහ උදාහරණ පිළිතුරු</p>' : ''}
-    ${L.map((x, u) => `<h2 style="color:${UC[u][0]}">Unit ${u + 1} · ${esc(x.t)} ${siP(x.ts)}</h2>
+    <section class="emg"><h2>In an emergency in the UAE</h2>${showSi ? '<p class="si">UAE වල හදිසි අවස්ථාවකදී</p>' : ''}
+      <div class="nums">${EMERGENCY.nums.map(([n, en, si]) => `<a class="num" href="tel:${n}" aria-label="Call ${n}, ${en}"><b>${n}</b><span>${en}</span>${siP(si)}</a>`).join('')}</div>
+      ${EMERGENCY.lines.map(([en, si]) => `<div class="row"><span>${esc(en)}</span>${spk(en.replace(/_+/g, '…'), 'sm')}</div>${showSi ? `<p class="si">${esc(si)}</p>` : ''}`).join('')}
+      <p class="note" style="margin-top:10px">Fill in the address of the house where you work, and learn it by heart.${showSi ? ' <span class="si">ඔබ වැඩ කරන ගෙදර ලිපිනය පුරවලා, කටපාඩම් කරගන්න.</span>' : ''}</p></section>
+    ${L.map((x, u) => `<h2 style="color:${colorOf(u)[0]}">${esc(unitTitle(u))} ${siP(x.ts)}</h2>
       ${x.qs.map(q => `<div class="pq">
         <div class="who">${esc(CAST[q.who].n)} · ${esc(CAST[q.who].r)}</div>
         <div class="row"><span>${esc(q.q)}</span>${spk(q.q, 'sm', q.who)}</div>${showSi ? `<p class="si">${esc(q.qs)}</p>` : ''}
@@ -1537,7 +1593,7 @@ function check() {
 }
 function report(result) {
   const s = S.les, [u, l] = parseId(s.id);
-  track({ time: stamp(), name: P.name, lesson: s.place ? 'Placement check' : u < 0 ? 'Mock interview' : `Unit ${u + 1} ${L[u].t} · ${LES[l][0]}`, result,
+  track({ time: stamp(), name: P.name, lesson: s.place ? 'Placement check' : u < 0 ? 'Mock interview' : `${u < LIFE_U0 ? `Unit ${u + 1} ${L[u].t}` : unitTitle(u)} · ${LES[l][0]}`, result,
     correct: Math.round(s.right / Math.max(1, s.right + s.wrong) * 100) + '%', mistakes: s.wrong, xp: s.gain || 0, totalXp: P.xp,
     streak: streakNow(), tricky: [...new Set(s.trk)].join('; '), device: dev });
 }
@@ -1772,6 +1828,8 @@ document.addEventListener('click', ev => {
   if (a === 'setname') { const n = $('nm').value.trim().slice(0, 30); if (!n) return $('nm').focus(); P.name = n; save(); applyName(); S.view = 'home'; return render(); }
   if (a === 'start') { if (!P.name) { S.view = 'welcome'; return render(); } if (S.call) hangUp(); return isCall(v) ? startCall(v) : startLesson(v); }
   if (a === 'lvinfo') { S.lvInfo = !S.lvInfo; return render(); }
+  if (a === 'tab') { S.tab = v; return render(); }
+  if (a === 'sec') { const i = +v, open = S.open === undefined ? secOfNode(nextNode()) : S.open; S.open = open === i ? -1 : i; return render(); }
   if (a === 'answer') return answerCall();
   if (a === 'hang' || a === 'cclose') return hangUp();
   if (a === 'mic') return micTap();
