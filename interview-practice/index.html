@@ -397,6 +397,10 @@ const CAST = {
   noor:  { n:'Noor', r:'Pharmacist', bg:'#e0f7ea', sk:'#d9a679', h:'#3a2618', st:'long', sh:'#12b3a0', p:0.9 },
   joseph:{ n:'Joseph', r:'Money clerk', bg:'#e8e0ff', sk:'#6b4429', h:'#111', st:'short', glasses:1, sh:'#5a2fd6', p:0.7 },
   ali:   { n:'Ali', r:'Building guard', bg:'#e6ecf2', sk:'#b98457', h:'#222', st:'cap', cap:'#33415c', beard:1, sh:'#33415c', p:0.6 },
+  rosa:  { n:'Rosa', r:'Nurse', bg:'#ffe3ec', sk:'#c98b5f', h:'#4a2c1a', st:'bun', sh:'#ffffff', p:0.95 },
+  maya:  { n:'Maya', r:'Typing center', bg:'#fff0d9', sk:'#e0ad86', h:'#1f1410', st:'long', glasses:1, sh:'#ff7a2f', p:0.9 },
+  amb:   { n:'998', r:'Ambulance line', bg:'#ffe0e0', sk:'#c68a5e', h:'#2b2b2b', st:'head', sh:'#d92f53', p:0.8 },
+  pol:   { n:'999', r:'Police', bg:'#dde6ff', sk:'#e8b98f', h:'#222', st:'cap', cap:'#1f3d7a', sh:'#1f3d7a', p:0.65 },
   op:    { n:'911', r:'Emergency line', bg:'#ffd0d6', sk:'#e8b98f', h:'#3a2a20', st:'head', sh:'#d92f53', p:0.85 }
 };
 function face(id) {
@@ -714,6 +718,38 @@ const CALLS = [
    good:['Perfect, thank you for telling me.','නියමයි, මට කිව්වට ස්තූතියි.'], more:['Sorry, what time will you be home?','සමාවෙන්න, ඔයා ගෙදර එන්නේ කීයටද?']},
   {q:'Is there anything you need for your room?', qs:'ඔයාගේ කාමරේට මොනවා හරි ඕනද?', a:'Yes, please. I need a small lamp for reading.', as:'ඔව්. මට කියවන්න පොඩි ලාම්පුවක් ඕන.', k:['need','lamp'],
    good:['Sure, I will buy one this week.','හරි, මම මේ සතියේ එකක් ගන්නම්.'], more:['Do you need anything? You can tell me.','ඔයාට මොනවා හරි ඕනද? ඔයාට මට කියන්න පුළුවන්.']}
+  ]},
+{ id:'c10', lv:3, who:'maya', t:'Call from the typing center', ts:'ටයිපිං සෙන්ටර් එකෙන් ඇමතුමක්',
+  tip:['Listen for what is missing, and say it back to be sure.','මොකක්ද අඩු කියලා හොඳට අහලා, විශ්වාස වෙන්න ආයෙත් කියන්න.'],
+  hi:['Hello, this is Maya from the typing center. Is this {name}?','හෙලෝ, මම ටයිපිං සෙන්ටර් එකෙන් මායා. මේ {name}ද?'],
+  bye:['Thank you, {name}. See you on Sunday. Bye!','ස්තූතියි {name}. ඉරිදා හමුවෙමු. බායි!'],
+  turns:[
+  {q:'I am calling about your Emirates ID form. Can you talk now?', qs:'මම ඔබේ එමිරේට්ස් ID ෆෝම් එක ගැන කතා කරන්නේ. දැන් කතා කරන්න පුළුවන්ද?', a:'Yes, I can talk now. Is there a problem?', as:'ඔව්, මට දැන් කතා කරන්න පුළුවන්. ප්‍රශ්නයක් තියෙනවද?', k:['talk now','problem'],
+   good:['Just a small one. Don\'t worry.','පොඩි එකක් විතරයි. කරදර වෙන්න එපා.'], more:['Sorry, can you talk now?','සමාවෙන්න, දැන් කතා කරන්න පුළුවන්ද?']},
+  {q:'The copy of your passport is not clear.', qs:'ඔබේ පාස්පෝට් කොපිය පැහැදිලි නෑ.', a:'Okay. Should I bring a new copy of my passport?', as:'හරි. මම මගේ පාස්පෝට් එකේ අලුත් කොපියක් ගේන්නද?', k:['bring','copy'],
+   good:['Yes, please bring a new copy.','ඔව්, කරුණාකරලා අලුත් කොපියක් ගේන්න.'], more:['What can you do? You can bring a new copy.','ඔබට මොනවද කරන්න පුළුවන්? අලුත් කොපියක් ගේන්න පුළුවන්.']},
+  {q:'When can you come?', qs:'ඔබට එන්න පුළුවන් කවදද?', a:'I can come on Sunday, on my day off.', as:'මට ඉරිදා, මගේ නිවාඩු දවසේ එන්න පුළුවන්.', k:['come','sunday'],
+   good:['Sunday is fine. We are open.','ඉරිදා හරි. අපි ඇරලා.'], more:['Which day can you come?','ඔබට එන්න පුළුවන් මොන දවසෙද?']},
+  {q:'Please also bring your sponsor\'s paper.', qs:'කරුණාකරලා ඔබේ ස්පොන්සර්ගේ කොළෙත් ගේන්න.', a:'Okay. I will bring my passport copy and my sponsor\'s paper.', as:'හරි. මම මගේ පාස්පෝට් කොපියයි ස්පොන්සර්ගේ කොළෙයි ගේන්නම්.', k:['passport','sponsor'],
+   good:['Great. Thank you!','නියමයි. ස්තූතියි!'], more:['What will you bring? Please say it again.','ඔබ මොනවද ගේන්නේ? ආයෙත් කියන්න.']},
+  {q:'Do you have any questions?', qs:'ඔබට ප්‍රශ්න තියෙනවද?', a:'Yes. How long will it take after that?', as:'ඔව්. ඊට පස්සේ කොච්චර කල් යයිද?', k:['how long','take'], ask:true,
+   good:['About one week after that.','ඊට පස්සේ සතියක් විතර.'], more:['You can ask me anything about your form.','ඔබේ ෆෝම් එක ගැන ඕනම දෙයක් අහන්න පුළුවන්.']}
+  ]},
+{ id:'c11', lv:3, who:'amb', t:'Practice call: 998', ts:'පුහුණු ඇමතුම: 998',
+  tip:['Practice only. In a real emergency, call 998 from your phone. Say what happened first, then the address.','පුහුණුවට විතරයි. ඇත්ත හදිසියකදී ඔබේ ෆෝන් එකෙන් 998ට කෝල් කරන්න. මුලින් මොකද වුණේ කියලා, ඊට පස්සේ ලිපිනය කියන්න.'],
+  hi:['Ambulance service. I am here to help you. Please stay calm.','ගිලන් රථ සේවය. මම ඔබට උදව් කරන්න ඉන්නවා. කරුණාකරලා සන්සුන් වෙන්න.'],
+  bye:['You did very well, {name}. The ambulance is almost there. Bye.','ඔබ හරිම හොඳට කළා, {name}. ගිලන් රථය ළඟටම ඇවිත්. බායි.'],
+  turns:[
+  {q:'What is your emergency?', qs:'ඔබේ හදිසිය මොකක්ද?', a:'A little girl is very sick. She has a high fever.', as:'පොඩි දුවෙකුට හරිම අසනීපයි. එයාට උණ වැඩියි.', k:['sick','fever'],
+   good:['Okay. I will send help.','හරි. මම උදව් එවනවා.'], more:['Please tell me what happened.','කරුණාකරලා මොකද වුණේ කියන්න.']},
+  {q:'What is the address?', qs:'ලිපිනය මොකක්ද?', a:'The address is villa 12, Palm Street, Green Area.', as:'ලිපිනය විලා 12, පාම් වීදිය, ග්‍රීන් ප්‍රදේශය.', k:['address','street'],
+   good:['Thank you. The ambulance is on the way.','ස්තූතියි. ගිලන් රථය එන ගමන්.'], more:['I need the address. Where are you?','මට ලිපිනය ඕන. ඔබ ඉන්නේ කොහෙද?']},
+  {q:'How old is she?', qs:'එයාට වයස කීයද?', a:'She is five years old. Her name is Lily.', as:'එයාට අවුරුදු පහයි. එයාගේ නම ලිලී.', k:['years old','lily'],
+   good:['Thank you.','ස්තූතියි.'], more:['Sorry, how old is the child?','සමාවෙන්න, ළමයාට වයස කීයද?']},
+  {q:'Is she breathing normally?', qs:'එයා සාමාන්‍ය විදිහට හුස්ම ගන්නවද?', a:'Yes, she is breathing, but she is very hot.', as:'ඔව්, එයා හුස්ම ගන්නවා, ඒත් එයාගේ ඇඟ හරිම රත්.', k:['breathing','hot'],
+   good:['Good. Keep her cool and stay with her.','හොඳයි. එයාව සීතලට තියාගෙන එයා ළඟම ඉන්න.'], more:['Look at her. Is she breathing?','එයා දිහා බලන්න. හුස්ම ගන්නවද?']},
+  {q:'Did you call her parents?', qs:'ඔබ එයාගේ දෙමව්පියන්ට කෝල් කළාද?', a:'Yes, I called her mother. She is coming home now.', as:'ඔව්, මම එයාගේ අම්මට කෝල් කළා. එයා දැන් ගෙදර එනවා.', k:['called','mother'],
+   good:['Very good. Help is coming. Stay on the line.','හරිම හොඳයි. උදව් එනවා. ෆෝන් එක තියන්න එපා.'], more:['Do the parents know? Please call them.','දෙමව්පියන් දන්නවද? කරුණාකරලා එයාලට කෝල් කරන්න.']}
   ]}
 ];
 /* ---------- Part 4: Life in Dubai ----------
@@ -919,7 +955,111 @@ const LIFE = [
     ],
     w:[['guard','ගාඩ්','ආරක්ෂකයා'],['neighbor','නේබර්','අල්ලපු ගෙදර කෙනා'],['delivery','ඩිලිවරි','ගෙනාපු පාර්සලය'],['lift','ලිෆ්ට්','ලිෆ්ට් එක'],['stairs','ස්ටෙයාස්','පඩිපෙළ'],['floor','ෆ්ලෝ','තට්ටුව'],['upstairs','අප්ස්ටෙයාස්','උඩ තට්ටුවට'],['visitor','විසිටර්','අමුත්තා'],['park','පාර්ක්','උද්‍යානය'],['later','ලේටර්','පස්සේ']]
   }]
+},
+{ t:'Papers and visa', ts:'ලියකියවිලි සහ වීසා', call:'c10',
+  tip:['Always carry your passport copy and visa paper to these places. Ask the family which papers to bring.','මේ තැන්වලට යනකොට හැමවෙලේම පාස්පෝට් කොපියයි වීසා කොළෙයි අරන් යන්න. මොන ලියකියවිලි ගේන්න ඕනද කියලා පවුලෙන් අහන්න.'],
+  topics:[
+  { t:'The medical test', ts:'වෛද්‍ය පරීක්ෂණය', lv:2,
+    tip:['The medical test is for your residence visa. It is quick: a blood test and a chest X-ray.','මේ වෛද්‍ය පරීක්ෂණය ඔබේ පදිංචි වීසා එකට. ඒක ඉක්මනින් ඉවර වෙනවා: ලේ පරීක්ෂණයක් සහ පපුවේ X-ray එකක්.'],
+    qs:[
+    {who:'rosa', q:'Good morning. Do you have an appointment?', qs:'සුබ උදෑසනක්. ඔබට වෙලාවක් වෙන් කරලා තියෙනවද?', a:'Good morning. Yes, I have an appointment for the medical test.', as:'සුබ උදෑසනක්. ඔව්, මට වෛද්‍ය පරීක්ෂණයට වෙලාවක් තියෙනවා.', k:['appointment','medical test']},
+    {who:'rosa', q:'Can I see your passport and visa paper?', qs:'මට ඔබේ පාස්පෝට් එකයි වීසා කොළෙයි බලන්න පුළුවන්ද?', a:'Yes, here are my passport and my visa paper.', as:'ඔව්, මෙන්න මගේ පාස්පෝට් එකයි වීසා කොළෙයි.', k:['passport','visa']},
+    {who:'rosa', q:'Please sit down and wait for your number.', qs:'කරුණාකරලා වාඩිවෙලා ඔබේ අංකය එනකන් ඉන්න.', a:'Okay. How long do I need to wait?', as:'හරි. මට කොච්චර වෙලා ඉන්න වෙයිද?', k:['how long','wait']},
+    {who:'rosa', q:'First we take a little blood from your arm.', qs:'මුලින්ම අපි ඔබේ අතෙන් පොඩ්ඩක් ලේ ගන්නවා.', a:'Okay. I am a little scared, but I am ready.', as:'හරි. මට පොඩ්ඩක් බයයි, ඒත් මම ලෑස්තියි.', k:['scared','ready']},
+    {who:'rosa', q:'Now please go to the X-ray room.', qs:'දැන් කරුණාකරලා X-ray කාමරයට යන්න.', a:'Okay. Where is the X-ray room, please?', as:'හරි. X-ray කාමරය කොහෙද?', k:['where is','room']},
+    {who:'rosa', q:'All done! The results will come in a few days.', qs:'ඔක්කොම ඉවරයි! ප්‍රතිඵල දවස් කීපයකින් එනවා.', a:'Thank you. Will you send the results to my sponsor?', as:'ස්තූතියි. ඔබ ප්‍රතිඵල මගේ ස්පොන්සර්ට එවනවද?', k:['results','sponsor']}
+    ],
+    w:[['medical test','මෙඩිකල් ටෙස්ට්','වෛද්‍ය පරීක්ෂණය'],['appointment','ඇපොයින්ට්මන්ට්','වෙන් කළ වෙලාව'],['visa','වීසා','වීසා බලපත්‍රය'],['blood','බ්ලඩ්','ලේ'],['X-ray','එක්ස්-රේ','එක්ස්-රේ පරීක්ෂණය'],['arm','ආම්','අත'],['wait','වේට්','බලාගෙන ඉන්නවා'],['results','රිසල්ට්ස්','ප්‍රතිඵල'],['sponsor','ස්පොන්සර්','ඔබව වැඩට ගත්ත කෙනා (අනුග්‍රාහකයා)'],['scared','ස්කෙයාඩ්','බයයි']]
+  },
+  { t:'Emirates ID fingerprints and photo', ts:'එමිරේට්ස් ID ඇඟිලි සලකුණු සහ ෆොටෝ', lv:2,
+    tip:['The Emirates ID is your ID card in the UAE. They take your fingerprints and a photo.','එමිරේට්ස් ID එක UAE වල ඔබේ හැඳුනුම්පත. එයාලා ඔබේ ඇඟිලි සලකුණු සහ ෆොටෝ එකක් ගන්නවා.'],
+    qs:[
+    {who:'maya', q:'Hello. What are you here for?', qs:'හෙලෝ. ඔබ මොකටද ආවේ?', a:'Hello. I am here for my Emirates ID.', as:'හෙලෝ. මම ආවේ මගේ එමිරේට්ස් ID එකට.', k:['here for','emirates id']},
+    {who:'maya', q:'Please put your fingers on the glass.', qs:'කරුණාකරලා ඔබේ ඇඟිලි වීදුරුව උඩ තියන්න.', a:'Like this? All my fingers on the glass?', as:'මෙහෙමද? මගේ ඇඟිලි ඔක්කොම වීදුරුව උඩද?', k:['fingers','glass']},
+    {who:'maya', q:'Now look at the camera, please.', qs:'දැන් කරුණාකරලා කැමරාව දිහා බලන්න.', a:'Okay. I am looking at the camera now.', as:'හරි. මම දැන් කැමරාව දිහා බලනවා.', k:['looking','camera']},
+    {who:'maya', q:'Please sign here.', qs:'කරුණාකරලා මෙතන අත්සන් කරන්න.', a:'Okay, I will sign here. Is this correct?', as:'හරි, මම මෙතන අත්සන් කරන්නම්. මේක හරිද?', k:['sign','correct']},
+    {who:'maya', q:'You are finished. Do you have a question?', qs:'ඔබේ වැඩ ඉවරයි. ප්‍රශ්නයක් තියෙනවද?', a:'Yes. When will my Emirates ID be ready?', as:'ඔව්. මගේ එමිරේට්ස් ID එක ලෑස්ති වෙන්නේ කවදද?', k:['when','ready']},
+    {who:'maya', q:'You will get a message on your phone.', qs:'ඔබේ ෆෝන් එකට මැසේජ් එකක් එනවා.', a:'Thank you. I will check my phone every day.', as:'ස්තූතියි. මම හැමදාම මගේ ෆෝන් එක බලන්නම්.', k:['check','phone']}
+    ],
+    w:[['ID card','අයි ඩී කාඩ්','හැඳුනුම්පත'],['fingerprints','ෆිංගර්ප්‍රින්ට්ස්','ඇඟිලි සලකුණු'],['fingers','ෆිංගර්ස්','ඇඟිලි'],['glass','ග්ලාස්','වීදුරුව'],['photo','ෆොටෝ','ඡායාරූපය'],['camera','කැමරා','කැමරාව'],['sign','සයින්','අත්සන් කරනවා'],['message','මැසේජ්','පණිවිඩය'],['ready','රෙඩි','ලෑස්තියි'],['look','ලුක්','බලනවා']]
+  },
+  { t:'Forms at the typing center', ts:'ටයිපිං සෙන්ටර් එකේ ෆෝම්', lv:3,
+    tip:['Spell your name slowly, letter by letter. Check every paper before you sign.','ඔබේ නම හෙමින්, අකුරෙන් අකුර කියන්න. අත්සන් කරන්න කලින් හැම කොළයක්ම බලන්න.'],
+    qs:[
+    {who:'maya', q:'What is your first name, please?', qs:'කරුණාකරලා ඔබේ මුල් නම මොකක්ද?', a:'My first name is {name}. Here it is on my passport.', as:'මගේ මුල් නම {name}. මෙන්න ඒක මගේ පාස්පෝට් එකේ.', k:['first name','passport']},
+    {who:'maya', q:'Do you have a copy of your passport?', qs:'ඔබ ළඟ පාස්පෝට් එකේ කොපියක් තියෙනවද?', a:'Yes, here is a copy of my passport.', as:'ඔව්, මෙන්න මගේ පාස්පෝට් එකේ කොපියක්.', k:['copy','passport']},
+    {who:'maya', q:'Who is your sponsor?', qs:'ඔබේ ස්පොන්සර් කවුද?', a:'My sponsor is David. Here is his paper.', as:'මගේ ස්පොන්සර් ඩේවිඩ්. මෙන්න එයාගේ කොළේ.', k:['sponsor','david']},
+    {who:'maya', q:'Please check the form. Is everything correct?', qs:'කරුණාකරලා ෆෝම් එක බලන්න. ඔක්කොම හරිද?', a:'Wait, please. My last name is spelled wrong.', as:'පොඩ්ඩක් ඉන්න. මගේ වාසගම වැරදියට ලියලා.', k:['last name','wrong']},
+    {who:'maya', q:'Sorry about that. I will fix it now.', qs:'ඒකට සමාවෙන්න. මම ඒක දැන් හදන්නම්.', a:'Thank you. Now it is correct. Where do I sign?', as:'ස්තූතියි. දැන් ඒක හරි. මම අත්සන් කරන්නේ කොහෙද?', k:['correct','sign']},
+    {who:'maya', q:'The fee is 70 dirhams. Who will pay?', qs:'ගාස්තුව දිර්හම් 70යි. කවුද ගෙවන්නේ?', a:'My sponsor will pay. He gave me the money.', as:'මගේ ස්පොන්සර් ගෙවනවා. එයා මට සල්ලි දුන්නා.', k:['sponsor','pay']}
+    ],
+    w:[['form','ෆෝම්','පෝරමය'],['spell','ස්පෙල්','අකුරෙන් අකුර කියනවා'],['first name','ෆස්ට් නේම්','මුල් නම'],['last name','ලාස්ට් නේම්','වාසගම'],['copy','කොපි','පිටපත'],['sponsor','ස්පොන්සර්','අනුග්‍රාහකයා'],['wrong','රෝං','වැරදි'],['fix','ෆික්ස්','හදනවා'],['check','චෙක්','පරීක්ෂා කරනවා'],['typing center','ටයිපිං සෙන්ටර්','ලියකියවිලි සකසන තැන']]
+  }]
+},
+{ t:'Emergencies', ts:'හදිසි අවස්ථා', call:'c11',
+  tip:['Stay calm and speak slowly. Say what happened, then where you are.','සන්සුන්ව හෙමින් කතා කරන්න. මොකද වුණේ කියලා, ඊට පස්සේ ඔබ ඉන්නේ කොහෙද කියලා කියන්න.'],
+  topics:[
+  { t:'Calling for help', ts:'උදව් ඉල්ලා කෝල් කිරීම', lv:3,
+    tip:['In the UAE: 999 police, 998 ambulance, 997 fire. Learn the address of the house by heart.','UAE වල: 999 පොලීසිය, 998 ගිලන් රථය, 997 ගිනි නිවීම. ගෙදර ලිපිනය කටපාඩම් කරගන්න.'],
+    qs:[
+    {who:'amb', q:'Ambulance. What is your emergency?', qs:'ගිලන් රථ සේවය. ඔබේ හදිසිය මොකක්ද?', a:'Please help. A little boy fell and hit his head.', as:'කරුණාකරලා උදව් කරන්න. පොඩි පුතෙක් වැටිලා ඔළුව වැදුණා.', k:['help','fell','head']},
+    {who:'amb', q:'What is the address?', qs:'ලිපිනය මොකක්ද?', a:'The address is villa 12, Palm Street, Green Area.', as:'ලිපිනය විලා 12, පාම් වීදිය, ග්‍රීන් ප්‍රදේශය.', k:['address','street']},
+    {who:'amb', q:'Is he awake? Is he breathing?', qs:'එයා සිහියෙන්ද? හුස්ම ගන්නවද?', a:'Yes, he is awake and breathing. He is crying.', as:'ඔව්, එයා සිහියෙන් ඉන්නවා, හුස්ම ගන්නවා. එයා අඬනවා.', k:['awake','breathing']},
+    {who:'amb', q:'Is he bleeding?', qs:'ලේ යනවද?', a:'Yes, a little. I am pressing a clean towel on it.', as:'ඔව්, පොඩ්ඩක්. මම පිරිසිදු තුවායක් ඒක උඩ තදකරලා තියාගෙන ඉන්නවා.', k:['little','towel']},
+    {who:'amb', q:'Good. Stay with him. Do not move him.', qs:'හොඳයි. එයා ළඟ ඉන්න. එයාව හොලවන්න එපා.', a:'Okay. I will stay with him and not move him.', as:'හරි. මම එයා ළඟ ඉන්නම්, එයාව හොලවන්නේ නෑ.', k:['stay','not move']},
+    {who:'amb', q:'The ambulance is coming. Can someone open the door?', qs:'ගිලන් රථය එනවා. කාට හරි දොර අරින්න පුළුවන්ද?', a:'Yes, I will ask the guard to open the door. Please come quickly.', as:'ඔව්, මම ගාඩ්ට දොර අරින්න කියන්නම්. කරුණාකරලා ඉක්මනට එන්න.', k:['open the door','quickly']}
+    ],
+    w:[['emergency','එමර්ජන්සි','හදිසි අවස්ථාව'],['ambulance','ඇම්බියුලන්ස්','ගිලන් රථය'],['help','හෙල්ප්','උදව්'],['fell','ෆෙල්','වැටුණා'],['awake','අවේක්','සිහියෙන්'],['breathing','බ්‍රීදිං','හුස්ම ගන්නවා'],['bleeding','බ්ලීඩිං','ලේ යනවා'],['address','ඇඩ්‍රස්','ලිපිනය'],['quickly','ක්වික්ලි','ඉක්මනට'],['calm','කාම්','සන්සුන්']]
+  },
+  { t:'A lost child or a lost phone', ts:'ළමයෙක් හෝ ෆෝන් එකක් නැතිවීම', lv:3,
+    tip:['If you can\'t find a child, ask for help at once and call the parents. Every minute matters.','ළමයෙක්ව හොයාගන්න බැරි නම්, වහාම උදව් ඉල්ලලා දෙමව්පියන්ට කෝල් කරන්න. හැම විනාඩියක්ම වැදගත්.'],
+    qs:[
+    {who:'ali', q:'What happened? You look worried.', qs:'මොකද වුණේ? ඔබ කලබල වෙලා වගේ.', a:'I can\'t find Lily. She was here a minute ago.', as:'මට ලිලීව හොයාගන්න බෑ. විනාඩියකට කලින් එයා මෙතන හිටියා.', k:['can\'t find','lily']},
+    {who:'ali', q:'What is she wearing?', qs:'එයා ඇඳගෙන ඉන්නේ මොනවද?', a:'She is wearing a pink dress and white shoes.', as:'එයා රෝස පාට ගවුමක් සහ සුදු සපත්තු ඇඳගෙන ඉන්නවා.', k:['wearing','dress']},
+    {who:'pol', q:'Police. Where did you see her last?', qs:'පොලීසිය. ඔබ එයාව අන්තිමට දැක්කේ කොහෙද?', a:'I saw her last near the swings in the park.', as:'මම එයාව අන්තිමට දැක්කේ පාර්ක් එකේ ඔන්චිල්ල ළඟ.', k:['saw her','swings']},
+    {who:'pol', q:'Did you call the parents?', qs:'ඔබ දෙමව්පියන්ට කෝල් කළාද?', a:'Yes, I called her mother. She is coming now.', as:'ඔව්, මම එයාගේ අම්මට කෝල් කළා. එයා දැන් එනවා.', k:['called','mother']},
+    {who:'ali', q:'Look, is that Lily near the gate?', qs:'බලන්න, අර ගේට්ටුව ළඟ ඉන්නේ ලිලීද?', a:'Yes! That is Lily. Thank you so much!', as:'ඔව්! ඒ ලිලී. ගොඩක් ස්තූතියි!', k:['yes','thank you']},
+    {who:'pol', q:'Can I help you with something else?', qs:'තව මොකකට හරි උදව් කරන්නද?', a:'Yes. I lost my phone in the park too.', as:'ඔව්. මගේ ෆෝන් එකත් පාර්ක් එකේදී නැතිවුණා.', k:['lost','phone']}
+    ],
+    w:[['lost','ලොස්ට්','නැතිවුණා'],['find','ෆයින්ඩ්','හොයාගන්නවා'],['wearing','වෙයාරිං','ඇඳගෙන'],['dress','ඩ්‍රෙස්','ගවුම'],['police','පොලීස්','පොලීසිය'],['last','ලාස්ට්','අන්තිමට'],['swings','ස්වින්ග්ස්','ඔන්චිල්ල'],['worried','වරීඩ්','කලබලයි / බයයි'],['parents','පේරන්ට්ස්','දෙමව්පියන්'],['minute','මිනිට්','විනාඩිය']]
+  },
+  { t:'A small accident at home', ts:'ගෙදරදී පොඩි අනතුරක්', lv:2,
+    tip:['Clean a small cut, then tell the parents. Always tell them, even if it is small.','පොඩි තුවාලයක් පිරිසිදු කරලා, දෙමව්පියන්ට කියන්න. පොඩි දෙයක් වුණත් හැමවෙලේම කියන්න.'],
+    qs:[
+    {who:'max', q:'Ow! My finger!', qs:'අයියෝ! මගේ ඇඟිල්ල!', a:'Oh no, Max. Let me see your finger.', as:'අයියෝ මැක්ස්. මට ඔයාගේ ඇඟිල්ල බලන්න දෙන්න.', k:['let me see','finger']},
+    {who:'max', q:'It hurts!', qs:'රිදෙනවා!', a:'It is a small cut. I will wash it with water.', as:'ඒ පොඩි තුවාලයක්. මම ඒක වතුරෙන් හෝදන්නම්.', k:['small cut','wash']},
+    {who:'max', q:'Is it bleeding?', qs:'ලේ යනවද?', a:'Only a little. I will put a plaster on it.', as:'පොඩ්ඩයි. මම ඒකට ප්ලාස්ටරයක් දාන්නම්.', k:['plaster']},
+    {who:'sarah', q:'Hi {name}, is everything okay at home?', qs:'හායි {name}, ගෙදර ඔක්කොම හරිද?', a:'Max cut his finger a little, but he is okay now.', as:'මැක්ස්ගේ ඇඟිල්ල පොඩ්ඩක් කැපුණා, ඒත් දැන් එයා හොඳින්.', k:['cut','okay now']},
+    {who:'sarah', q:'Oh! What did you do?', qs:'අයියෝ! ඔයා මොකද කළේ?', a:'I washed it and put a plaster on it.', as:'මම ඒක හෝදලා ප්ලාස්ටරයක් දැම්මා.', k:['washed','plaster']},
+    {who:'sarah', q:'Thank you for telling me.', qs:'මට කිව්වට ස්තූතියි.', a:'Of course. I will always tell you everything.', as:'අනිවාර්යයෙන්. මම හැමවෙලේම ඔක්කොම ඔයාට කියනවා.', k:['always','tell you']}
+    ],
+    w:[['accident','ඇක්සිඩන්ට්','අනතුර'],['cut','කට්','කැපුම / තුවාලය'],['finger','ෆිංගර්','ඇඟිල්ල'],['bleeding','බ්ලීඩිං','ලේ යනවා'],['plaster','ප්ලාස්ටර්','ප්ලාස්ටරය'],['wash','වොෂ්','හෝදනවා'],['hurts','හර්ට්ස්','රිදෙනවා'],['first aid','ෆස්ට් එයිඩ්','ප්‍රථමාධාර'],['careful','කෙයාෆුල්','පරිස්සමෙන්'],['everything','එව්රිතිං','ඔක්කොම']]
+  }]
 }
+];
+/* The emergency card on the Phrasebook page. The address line is a fill-in template:
+   no real address is stored anywhere. */
+const EMERGENCY = {
+  nums:[['999','Police','පොලීසිය'],['998','Ambulance','ගිලන් රථය'],['997','Fire','ගිනි නිවීම']],
+  lines:[
+  ['Please help. There is an emergency.','කරුණාකරලා උදව් කරන්න. හදිසි අවස්ථාවක්.'],
+  ['A child is hurt. He fell and hit his head.','ළමයෙකුට තුවාල වෙලා. එයා වැටිලා ඔළුව වැදුණා.'],
+  ['The address is villa ___, street ___, area ___.','ලිපිනය: විලා ___, වීදිය ___, ප්‍රදේශය ___.'],
+  ['Please come quickly.','කරුණාකරලා ඉක්මනට එන්න.']]
+};
+/* Placement check: 10 questions, 3 at A1 (lv 1), 4 at A2 (lv 2), 3 at B1 (lv 3), in lesson-item form. */
+const PLACE = [
+{lv:1, t:'meaning', en:'thank you', ans:'ස්තූතියි', opts:['ස්තූතියි','සමාවෙන්න','ආයුබෝවන්','කරුණාකරලා']},
+{lv:1, t:'listen', en:'water', ans:'water', opts:['water','winter','waiter','weather']},
+{lv:1, t:'reply', who:'sam', q:'How are you?', qs:'ඔබට කොහොමද?', ans:'I\'m fine, thank you.', as:'මම හොඳින්, ස්තූතියි.', opts:['I\'m fine, thank you.','I\'m twenty.','It\'s Monday.']},
+{lv:2, t:'meaning', en:'receipt', ans:'රිසිට් පත', opts:['රිසිට් පත','ඉතුරු සල්ලි','මිල','බෑග් එක']},
+{lv:2, t:'qmean', who:'imran', q:'Where should I stop?', ans:'මම කොහෙද නවත්තන්න ඕන?', opts:['මම කොහෙද නවත්තන්න ඕන?','ඔබ කොහෙද යන්නේ?','ඔබ කොහොමද ගෙවන්නේ?']},
+{lv:2, t:'reply', who:'noor', q:'Do you have a fever?', qs:'ඔබට උණ තියෙනවද?', ans:'No, but I have a headache.', as:'නෑ, ඒත් මට ඔළුව රිදෙනවා.', opts:['No, but I have a headache.','Yes, I have a bag.','No, I am from Sri Lanka.']},
+{lv:2, t:'listen', en:'expensive', ans:'expensive', opts:['expensive','experience','explain','extensive']},
+{lv:3, t:'reply', who:'david', q:'What would you do if the baby cries at night?', qs:'බබා රෑට ඇඬුවොත් ඔබ මොකද කරන්නේ?', ans:'I would check if he is hungry or needs a new diaper.', as:'එයාට බඩගිනිද, නැත්නම් ඩයපර් එක මාරු කරන්න ඕනද කියලා මම බලනවා.', opts:['I would check if he is hungry or needs a new diaper.','I would go to sleep because it is late.','I would call the baby on the phone.']},
+{lv:3, t:'qmean', who:'rivera', q:'Could you pick her up a little earlier tomorrow?', ans:'හෙට එයාව ටිකක් කලින් එක්කන් යන්න පුළුවන්ද?', opts:['හෙට එයාව ටිකක් කලින් එක්කන් යන්න පුළුවන්ද?','හෙට එයාව ටිකක් පරක්කු වෙලා එක්කන් යන්න පුළුවන්ද?','හෙට එයාට ඉස්කෝලේ එන්න බෑ නේද?']},
+{lv:3, t:'write', who:'sarah', q:'What will you do on your first day of work?', qs:'වැඩ කරන පළමු දවසේ ඔබ මොනවද කරන්නේ?', text:'',
+  item:{ a:'I will meet the children, learn their routine and keep them safe.', as:'මම ළමයින්ව හමුවෙලා, එයාලගේ දිනචරියාව ඉගෙනගෙන, එයාලව ආරක්ෂිතව තියාගන්නවා.', k:['meet','routine','safe'] }}
 ];
 /* PURE:END */
 

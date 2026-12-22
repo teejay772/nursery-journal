@@ -59,3 +59,32 @@ test('the first five calls keep their order and gain a level', () => {
 test('Life sections so far', () => {
   assert.deepEqual(LIFE.map(s => s.t).slice(0, 5), ['Shopping', 'Getting around', 'Health', 'Money and phone', 'Living with the family']);
 });
+
+test('all seven sections', () => {
+  assert.deepEqual(LIFE.map(s => s.t), ['Shopping', 'Getting around', 'Health', 'Money and phone', 'Living with the family', 'Papers and visa', 'Emergencies']);
+  assert.deepEqual(LIFE.map(s => s.call), ['c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11']);
+});
+test('emergency card has the UAE numbers and a fill-in address', () => {
+  const { EMERGENCY } = pure;
+  assert.deepEqual(EMERGENCY.nums.map(n => n[0]), ['999', '998', '997']);
+  assert.ok(EMERGENCY.nums.every(n => n[1] && n[2]));
+  assert.equal(EMERGENCY.lines.length, 4);
+  assert.ok(EMERGENCY.lines.some(([en]) => en.includes('villa ___') && en.includes('street ___') && en.includes('area ___')));
+  assert.ok(EMERGENCY.lines.every(([en, si]) => en && si));
+});
+test('placement check: ten items, 3 / 4 / 3 by level', () => {
+  const { PLACE } = pure;
+  assert.equal(PLACE.length, 10);
+  assert.deepEqual([1, 2, 3].map(l => PLACE.filter(p => p.lv === l).length), [3, 4, 3]);
+  for (const p of PLACE) {
+    assert.ok(['meaning', 'listen', 'reply', 'qmean', 'write'].includes(p.t), p.t);
+    if (p.t !== 'write') assert.ok(p.opts.includes(p.ans) && p.opts.length >= 3 && new Set(p.opts).size === p.opts.length, JSON.stringify(p));
+  }
+  const w = PLACE.filter(p => p.t === 'write');
+  assert.equal(w.length, 1); assert.equal(w[0].lv, 3);
+  assert.ok(w[0].q && w[0].qs && w[0].who && feedbackFor(w[0].item.a, w[0].item).ok);
+});
+test('papers and emergencies: no real numbers except 999 / 998 / 997', () => {
+  const all = JSON.stringify(LIFE.slice(5)) + JSON.stringify(CALLS.filter(c => c.id === 'c10' || c.id === 'c11'));
+  assert.ok(!/\b\d{3,}\b/.test(all.replace(/\b99[789]\b/g, '')));
+});
